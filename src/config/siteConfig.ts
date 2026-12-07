@@ -5,7 +5,7 @@ const SITE_LANG = "zh_CN"; // 语言代码，例如：'en', 'zh_CN', 'ja' 等。
 
 const rawSiteUrl =
 	(typeof process !== "undefined" ? process.env?.SITE_URL : undefined) ||
-	"https://levifree.com/";
+	"https://czy13724.github.io/";
 const SITE_URL = rawSiteUrl.endsWith("/") ? rawSiteUrl : `${rawSiteUrl}/`;
 
 export const siteConfig: SiteConfig = {
@@ -25,12 +25,12 @@ export const siteConfig: SiteConfig = {
 	featurePages: {
 		anime: false, // 番剧页面开关（AdSense 审核期关闭，避免第三方版权与采集内容违规）
 		diary: true, // 日记页面开关（已开启并充实原创生活随笔与折腾实录）
-		friends: true, // 友链页面开关
+		friends: false, // 友链页面开关（AdSense 审核期关闭，避免外链工具站与友链导航误判）
 		projects: false, // 项目页面开关
 		skills: false, // 技能页面开关
 		timeline: false, // 时间线页面开关
 		albums: false, // 相册页面开关
-		devices: true, // 设备页面开关（已更新对应设备真实渲染图）
+		devices: false, // 设备页面开关（AdSense 审核期关闭，避免卡片外跳官网）
 		aiTools: false, // AI 工具页面开关
 	},
 

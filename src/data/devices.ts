@@ -34,7 +34,7 @@ export const devicesData: DeviceCategory = {
 			image: "/images/device/macbookpro2018.webp",
 			specs: "双系统",
 			description: "曾经的主力笔记本，曾在台式电脑上尝试过安装黑苹果。",
-			link: "https://support.apple.com/kb/SP776",
+			link: "https://support.apple.com/en-us/111949",
 		},
 		{
 			name: "iPad 2021",
@@ -75,7 +75,7 @@ export const devicesData: DeviceCategory = {
 			image: "/images/device/honor9lite.webp",
 			specs: "已刷入类原生系统",
 			description: "已刷入类原生系统，用起来比EMUI较流畅。",
-			link: "https://www.hihonor.com/cn/",
+			link: "https://www.honor.com/cn/",
 		},
 	],
 };

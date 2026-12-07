@@ -10,5 +10,5 @@ const { data } = Astro.props;
 	is:inline
 	slot="head"
 	type="application/ld+json"
-	set:html={JSON.stringify(data)}
+	set:html={JSON.stringify(data).replace(/</g, "\\u003c")}
 />

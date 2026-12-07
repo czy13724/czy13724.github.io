@@ -320,17 +320,25 @@ const useJapaneseBadge = siteConfig.toc.useJapaneseBadge;
 				(item) => document.getElementById(item.id)!,
 			);
 
+			const escapeHtml = (value: string) =>
+				value
+					.replace(/&/g, "&amp;")
+					.replace(/</g, "&lt;")
+					.replace(/>/g, "&gt;")
+					.replace(/"/g, "&quot;")
+					.replace(/'/g, "&#39;");
+
 			const html = tocItems
 				.map((item) => {
 					const indent = 0.5 + item.depth;
 					const badge =
 						item.depth === 0
-							? `<span class="floating-toc-badge">${item.badge || ""}</span>`
+							? `<span class="floating-toc-badge">${escapeHtml(item.badge || "")}</span>`
 							: item.depth === 1
 								? '<span class="floating-toc-dot"></span>'
 								: '<span class="floating-toc-dot-small"></span>';
 
-					return `<a href="#${item.id}" class="floating-toc-item" style="padding-left: ${indent}rem" data-level="${item.depth}">${badge}<span class="floating-toc-text">${item.text}</span></a>`;
+					return `<a href="#${escapeHtml(item.id)}" class="floating-toc-item" style="padding-left: ${indent}rem" data-level="${item.depth}">${badge}<span class="floating-toc-text">${escapeHtml(item.text)}</span></a>`;
 				})
 				.join("");
 

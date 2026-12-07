@@ -14,7 +14,7 @@ dayjs.extend(utc);
 
 const { updatedDate, class: className } = Astro.props;
 
-const lastModified = dayjs(updatedDate).utc().format("YYYY-MM-DDTHH:mm:ss");
+const lastModified = dayjs(updatedDate).utc().format("YYYY-MM-DDTHH:mm:ss[Z]");
 ---
 
 <>
@@ -34,62 +34,68 @@ const lastModified = dayjs(updatedDate).utc().format("YYYY-MM-DDTHH:mm:ss");
 
 	<div class:list={["card-base p-6 mb-4", className]}>
 		<script is:inline>
-			function runtime() {
-				const lastModifiedElement =
-					document.getElementById("last-modified");
-				if (!lastModifiedElement) {
-					return;
+			(function () {
+				if (window.__lastModifiedTimer) {
+					clearInterval(window.__lastModifiedTimer);
+					window.__lastModifiedTimer = null;
 				}
 
-				const startDate = new Date(
-					lastModifiedElement.dataset.lastModified,
-				);
-				const currentDate = new Date();
-				const diff = currentDate - startDate;
-				const seconds = Math.floor(diff / 1000);
-				const days = Math.floor(seconds / 86400);
-				const hours = Math.floor((seconds % 86400) / 3600);
-				const minutes = Math.floor((seconds % 3600) / 60);
-				const secs = seconds % 60;
+				function runtime() {
+					const lastModifiedElement =
+						document.getElementById("last-modified");
+					const modifiedTimeElement =
+						document.getElementById("modifiedtime");
+					if (!lastModifiedElement || !modifiedTimeElement) {
+						if (window.__lastModifiedTimer) {
+							clearInterval(window.__lastModifiedTimer);
+							window.__lastModifiedTimer = null;
+						}
+						return;
+					}
 
-				const years = Math.floor(days / 365);
-				const months = Math.floor((days % 365) / 30);
-				const remainingDays = days % 30;
+					const startDate = new Date(
+						lastModifiedElement.dataset.lastModified || "",
+					);
+					const rawDiff = Date.now() - startDate.getTime();
+					const diff = Number.isNaN(rawDiff) ? 0 : Math.max(0, rawDiff);
+					const seconds = Math.floor(diff / 1000);
+					const days = Math.floor(seconds / 86400);
+					const hours = Math.floor((seconds % 86400) / 3600);
+					const minutes = Math.floor((seconds % 3600) / 60);
+					const secs = seconds % 60;
 
-				const prefix = lastModifiedElement.dataset.prefix;
-				const yearKey = lastModifiedElement.dataset.year;
-				const monthKey = lastModifiedElement.dataset.month;
-				const dayKey = lastModifiedElement.dataset.day;
-				const hourKey = lastModifiedElement.dataset.hour;
-				const minuteKey = lastModifiedElement.dataset.minute;
-				const secondKey = lastModifiedElement.dataset.second;
+					const years = Math.floor(days / 365);
+					const months = Math.floor((days % 365) / 30);
+					const remainingDays = days % 30;
 
-				let runtimeString = prefix + " ";
-				if (years > 0) {
-					runtimeString += `${years} ${yearKey} `;
-				}
-				if (months > 0) {
-					runtimeString += `${months} ${monthKey} `;
-				}
-				if (remainingDays > 0) {
-					runtimeString += `${remainingDays} ${dayKey} `;
-				}
-				runtimeString += `${hours} ${hourKey} `;
-				if (minutes < 10) {
-					runtimeString += `0${minutes} ${minuteKey} `;
-				} else {
-					runtimeString += `${minutes} ${minuteKey} `;
-				}
-				if (secs < 10) {
-					runtimeString += `0${secs} ${secondKey}`;
-				} else {
-					runtimeString += `${secs} ${secondKey}`;
+					const prefix = lastModifiedElement.dataset.prefix || "";
+					const yearKey = lastModifiedElement.dataset.year || "";
+					const monthKey = lastModifiedElement.dataset.month || "";
+					const dayKey = lastModifiedElement.dataset.day || "";
+					const hourKey = lastModifiedElement.dataset.hour || "";
+					const minuteKey = lastModifiedElement.dataset.minute || "";
+					const secondKey = lastModifiedElement.dataset.second || "";
+
+					let runtimeString = prefix + " ";
+					if (years > 0) {
+						runtimeString += `${years} ${yearKey} `;
+					}
+					if (months > 0) {
+						runtimeString += `${months} ${monthKey} `;
+					}
+					if (remainingDays > 0) {
+						runtimeString += `${remainingDays} ${dayKey} `;
+					}
+					runtimeString += `${hours} ${hourKey} `;
+					runtimeString += `${minutes < 10 ? "0" : ""}${minutes} ${minuteKey} `;
+					runtimeString += `${secs < 10 ? "0" : ""}${secs} ${secondKey}`;
+
+					modifiedTimeElement.textContent = runtimeString;
 				}
 
-				document.getElementById("modifiedtime").innerHTML =
-					runtimeString;
-			}
-			setInterval(runtime, 1000);
+				runtime();
+				window.__lastModifiedTimer = setInterval(runtime, 1000);
+			})();
 		</script>
 		<div class="flex items-center gap-3">
 			<div

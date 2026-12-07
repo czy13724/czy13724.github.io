@@ -87,7 +87,7 @@ Telegram 渠道的核心是：
 ## 参考链接
 
 - Telegram 渠道文档：https://docs.openclaw.ai/channels/telegram
-- Channels 总览：https://docs.openclaw.ai/channels/index
+- Channels 总览：https://docs.openclaw.ai/channels
 - Pairing 机制：https://docs.openclaw.ai/channels/pairing
 
 ## 延伸阅读

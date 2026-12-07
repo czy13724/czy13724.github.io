@@ -119,7 +119,7 @@ const jsonLd = {
 		is:inline
 		slot="head"
 		type="application/ld+json"
-		set:html={JSON.stringify(jsonLd)}
+		set:html={JSON.stringify(jsonLd).replace(/</g, "\\u003c")}
 	/>
 	<script>
 		import("../scripts/right-sidebar-layout.js");

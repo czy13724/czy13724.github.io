@@ -187,20 +187,21 @@ export class TOCManager {
 						: heading.id || "Heading";
 			}
 
+			const escapedHeadingId = this.escapeHtmlAttr(heading.id);
 			const escapedHeadingText = this.escapeHtmlAttr(headingText);
 
 			tocHTML += `
         <a 
-          href="#${heading.id}" 
+          href="#${escapedHeadingId}" 
 			  class="toc-item toc-level-${depthLevel}"
-          data-heading-id="${heading.id}"
+          data-heading-id="${escapedHeadingId}"
 		  aria-label="${escapedHeadingText}"
 		  title="${escapedHeadingText}"
         >
 			  <div class="toc-badge ${depth === this.minDepth ? "toc-badge-index" : ""}">
             ${badgeContent}
           </div>
-			  <div class="toc-label ${depth <= this.minDepth + 1 ? "toc-label-primary" : "toc-label-secondary"}">${headingText}</div>
+			  <div class="toc-label ${depth <= this.minDepth + 1 ? "toc-label-primary" : "toc-label-secondary"}">${escapedHeadingText}</div>
         </a>
       `;
 		});

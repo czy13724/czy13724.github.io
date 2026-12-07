@@ -69,7 +69,7 @@ AMH 是一款国内老牌的开源主机面板，特点是模块化、极简、�
 
 ### 1. 执行安装脚本
 
-访问 [AMH 官网安装页](https://amh.sh/install.htm) 获取最新命令，或直接使用以下定制命令（Nginx 1.20 + MySQL 5.6 + PHP 8.0）：
+访问 [AMH 官网安装页](https://amh.sh/) 获取最新命令，或直接使用以下定制命令（Nginx 1.20 + MySQL 5.6 + PHP 8.0）：
 
 ```bash
 wget http://dl.amh.sh/amh.sh && bash amh.sh nginx-1.20,mysql-5.6,php-8.0

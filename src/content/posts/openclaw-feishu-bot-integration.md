@@ -94,7 +94,7 @@ OpenClaw 插件安装在安全上也有官方说明（例如依赖安装策略�
 
 - 飞书渠道文档：https://docs.openclaw.ai/channels/feishu
 - 插件文档：https://docs.openclaw.ai/tools/plugin
-- Channels 总览：https://docs.openclaw.ai/channels/index
+- Channels 总览：https://docs.openclaw.ai/channels
 
 ## 延伸阅读
 

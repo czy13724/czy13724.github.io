@@ -10,52 +10,45 @@ let {
 	sortedPosts = [],
 }: ArchivePanelProps = $props();
 
-const params = new URLSearchParams(window.location.search);
-tags = params.has("tag") ? params.getAll("tag") : [];
-categories = params.has("category") ? params.getAll("category") : [];
-const uncategorized = params.get("uncategorized");
+function buildGroups(
+	postsList: Post[],
+	filterTags: string[],
+	filterCategories: string[],
+	filterUncategorized: string | null,
+): Group[] {
+	let filteredPosts: Post[] = postsList;
 
-let groups = $state<Group[]>([]);
-
-function formatDate(date: Date) {
-	const month = (date.getMonth() + 1).toString().padStart(2, "0");
-	const day = date.getDate().toString().padStart(2, "0");
-	return `${month}-${day}`;
-}
-
-function formatTag(tagList: string[]) {
-	return tagList.map((t) => `#${t}`).join(" ");
-}
-
-onMount(async () => {
-	let filteredPosts: Post[] = sortedPosts;
-
-	if (tags.length > 0) {
+	if (filterTags.length > 0) {
 		filteredPosts = filteredPosts.filter(
 			(post) =>
 				Array.isArray(post.data.tags) &&
-				post.data.tags.some((tag) => tags.includes(tag)),
+				post.data.tags.some((tag) => filterTags.includes(tag)),
 		);
 	}
 
-	if (categories.length > 0) {
+	if (filterCategories.length > 0) {
 		filteredPosts = filteredPosts.filter(
-			(post) => post.data.category && categories.includes(post.data.category),
+			(post) =>
+				post.data.category && filterCategories.includes(post.data.category),
 		);
 	}
 
-	if (uncategorized) {
+	if (filterUncategorized) {
 		filteredPosts = filteredPosts.filter((post) => !post.data.category);
 	}
 
 	// 按发布时间倒序排序，确保不受置顶影响
 	filteredPosts = filteredPosts
 		.slice()
-		.sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
+		.sort(
+			(a, b) =>
+				new Date(b.data.published).getTime() -
+				new Date(a.data.published).getTime(),
+		);
 
 	const grouped = filteredPosts.reduce(
 		(acc, post) => {
-			const year = post.data.published.getFullYear();
+			const year = new Date(post.data.published).getFullYear();
 			if (!acc[year]) {
 				acc[year] = [];
 			}
@@ -71,8 +64,46 @@ onMount(async () => {
 	}));
 
 	groupedPostsArray.sort((a, b) => b.year - a.year);
+	return groupedPostsArray;
+}
 
-	groups = groupedPostsArray;
+if (typeof window !== "undefined") {
+	const params = new URLSearchParams(window.location.search);
+	tags = params.has("tag") ? params.getAll("tag") : [];
+	categories = params.has("category") ? params.getAll("category") : [];
+}
+
+let groups = $state<Group[]>(buildGroups(sortedPosts, [], [], null));
+
+function formatDate(date: Date | string) {
+	const d = new Date(date);
+	const month = (d.getMonth() + 1).toString().padStart(2, "0");
+	const day = d.getDate().toString().padStart(2, "0");
+	return `${month}-${day}`;
+}
+
+function formatTag(tagList: string[]) {
+	return tagList.map((t) => `#${t}`).join(" ");
+}
+
+function syncFromQuery() {
+	const params = new URLSearchParams(window.location.search);
+	tags = params.has("tag") ? params.getAll("tag") : [];
+	categories = params.has("category") ? params.getAll("category") : [];
+	groups = buildGroups(
+		sortedPosts,
+		tags,
+		categories,
+		params.get("uncategorized"),
+	);
+}
+
+onMount(() => {
+	syncFromQuery();
+	window.addEventListener("popstate", syncFromQuery);
+	return () => {
+		window.removeEventListener("popstate", syncFromQuery);
+	};
 });
 </script>
 

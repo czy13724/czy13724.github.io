@@ -81,13 +81,13 @@ const viewDetailsText = i18n(I18nKey.devicesViewDetails);
 				is:inline
 				id="devices-data"
 				type="application/json"
-				set:html={JSON.stringify(devices)}
+				set:html={JSON.stringify(devices).replace(/</g, "\\u003c")}
 			/>
 			<script
 				is:inline
 				id="i18n-data"
 				type="application/json"
-				set:html={JSON.stringify({ viewDetails: viewDetailsText })}
+				set:html={JSON.stringify({ viewDetails: viewDetailsText }).replace(/</g, "\\u003c")}
 			/>
 		</div>
 	</div>

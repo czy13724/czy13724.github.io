@@ -88,8 +88,8 @@ Discord 接入的核心不是“步骤多”，而是“权限要对齐”。
 ## 参考链接
 
 - Discord 渠道文档：https://docs.openclaw.ai/channels/discord
-- Slash Commands：https://docs.openclaw.ai/slash-commands
-- Channels 总览：https://docs.openclaw.ai/channels/index
+- Slash Commands：https://docs.openclaw.ai/tools/slash-commands
+- Channels 总览：https://docs.openclaw.ai/channels
 
 ## 延伸阅读
 

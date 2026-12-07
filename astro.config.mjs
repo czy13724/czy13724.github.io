@@ -1,3 +1,5 @@
+import fs from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 import sitemap from "@astrojs/sitemap";
 import mdx from '@astrojs/mdx';
 import { unified } from '@astrojs/markdown-remark';
@@ -128,6 +130,12 @@ export default defineConfig({
 			globalInstance: true,
 			// 滚动相关配置优化
 			resolveUrl: (url) => url,
+			ignore: (targetUrl) => {
+				const targetPath = new URL(targetUrl, window.location.origin).pathname;
+				const currentIsPost = window.location.pathname.startsWith("/posts/");
+				const targetIsPost = targetPath.startsWith("/posts/");
+				return currentIsPost !== targetIsPost;
+			},
 			animateHistoryBrowsing: false,
 			skipPopStateHandling: (event) => {
 				// 跳过锚点链接的处理，让浏览器原生处理
@@ -218,6 +226,33 @@ export default defineConfig({
 			},
 		}),
 		mdx(),
+		{
+			name: "prune-disabled-feature-pages",
+			hooks: {
+				"astro:build:done": async ({ dir }) => {
+					const outDir = fileURLToPath(dir);
+					const featureDirMap = {
+						anime: "anime",
+						diary: "diary",
+						friends: "friends",
+						projects: "projects",
+						skills: "skills",
+						timeline: "timeline",
+						albums: "albums",
+						devices: "devices",
+						aiTools: "ai-tools",
+					};
+					for (const [key, folder] of Object.entries(featureDirMap)) {
+						if (!siteConfig.featurePages[key]) {
+							await fs.rm(`${outDir}/${folder}`, {
+								recursive: true,
+								force: true,
+							});
+						}
+					}
+				},
+			},
+		},
 	],
 	markdown: {
 		processor: unified({

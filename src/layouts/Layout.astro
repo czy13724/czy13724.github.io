@@ -4,7 +4,12 @@ import { PageProgressBar } from "@components/control/PageProgressBar";
 import Pio from "@components/features/pio/Pio.astro";
 import ConfigCarrier from "@components/misc/ConfigCarrier.astro";
 import MusicPlayer from "@components/widgets/music-player/MusicPlayer.svelte";
-import { pioConfig, profileConfig, siteConfig } from "@/config";
+import {
+	musicPlayerConfig,
+	pioConfig,
+	profileConfig,
+	siteConfig,
+} from "@/config";
 
 const BANNER_HEIGHT = 35;
 const BANNER_HEIGHT_EXTEND = 30;
@@ -243,8 +248,8 @@ const bannerOffset =
 		/>
 		<slot />
 
-		<!-- Music Player - 核心始终加载（当enable=true），UI通过showFloatingPlayer控制 -->
-		<MusicPlayer client:idle />
+		<!-- Music Player - 仅在启用时加载组件 -->
+		{musicPlayerConfig.enable && <MusicPlayer client:idle />}
 
 		<!-- Pio 看板娘组件 - 仅在进入视口时加载 -->
 		{pioConfig.enable && <Pio config={pioConfig} />}

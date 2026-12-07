@@ -67,12 +67,6 @@ const toggleDesktopSearch = () => {
 	}
 };
 
-const collapseDesktopSearch = () => {
-	if (!keywordDesktop) {
-		isDesktopSearchExpanded = false;
-	}
-};
-
 const handleBlur = () => {
 	// 延迟处理以允许搜索结果的点击事件先于折叠逻辑执行
 	blurTimer = setTimeout(() => {
@@ -161,6 +155,10 @@ onMount(() => {
 		const handlePagefindReady = () => {
 			console.log("Pagefind ready event received.");
 			initializeSearch();
+			const keyword = keywordDesktop || keywordMobile;
+			if (keyword) {
+				search(keyword, !!keywordDesktop || isDesktopSearchExpanded);
+			}
 		};
 		const handlePagefindError = () => {
 			console.warn(
@@ -241,40 +239,37 @@ onDestroy(() => {
 	}
 	clearTimeout(debounceTimer);
 	clearTimeout(focusTimer);
+	clearTimeout(blurTimer);
 });
 </script>
 
 <!-- search bar for desktop view (collapsed by default) -->
 <div class="hidden lg:block relative w-11 h-11 shrink-0">
-	<button
+	<div
 		id="search-bar"
-		class="flex transition-all items-center h-11 rounded-lg absolute right-0 top-0 shrink-0 border-0 bg-transparent cursor-pointer
+		role="search"
+		class="flex transition-all items-center h-11 rounded-lg absolute right-0 top-0 shrink-0 border-0 bg-transparent
             {isDesktopSearchExpanded
 			? 'bg-black/4 hover:bg-black/6 focus-within:bg-black/6 dark:bg-white/5 dark:hover:bg-white/10 dark:focus-within:bg-white/10'
 			: 'btn-plain active:scale-90'}
             {isDesktopSearchExpanded ? 'w-48' : 'w-11'}"
-		aria-label="Search"
-		onmouseenter={() => {
-			if (!isDesktopSearchExpanded) {
-				toggleDesktopSearch();
-			}
-		}}
-		onmouseleave={collapseDesktopSearch}
-		onclick={() => {
-			const input = document.getElementById(
-				"search-input-desktop",
-			) as HTMLInputElement;
-			input?.focus();
-		}}
 	>
-		<Icon
-			icon="material-symbols:search"
-			class="absolute text-[1.25rem] pointer-events-none {isDesktopSearchExpanded
-				? 'left-3'
-				: 'left-1/2 -translate-x-1/2'} transition top-1/2 -translate-y-1/2 {isDesktopSearchExpanded
+		<button
+			type="button"
+			aria-label="Search"
+			onclick={() => {
+				if (!isDesktopSearchExpanded) {
+					toggleDesktopSearch();
+				} else {
+					document.getElementById("search-input-desktop")?.focus();
+				}
+			}}
+			class="flex items-center justify-center h-11 w-11 shrink-0 border-0 bg-transparent cursor-pointer {isDesktopSearchExpanded
 				? 'text-black/30 dark:text-white/30'
 				: ''}"
-		></Icon>
+		>
+			<Icon icon="material-symbols:search" class="text-[1.25rem]"></Icon>
+		</button>
 		<input
 			id="search-input-desktop"
 			placeholder={i18n(I18nKey.search)}
@@ -287,12 +282,12 @@ onDestroy(() => {
 				search(keywordDesktop, true);
 			}}
 			onblur={handleBlur}
-			class="transition-all pl-10 text-sm bg-transparent outline-0
+			class="transition-all text-sm bg-transparent outline-0
                 h-full {isDesktopSearchExpanded
-				? 'w-36'
-				: 'w-0'} text-black/50 dark:text-white/50"
+				? 'w-36 pr-2'
+				: 'w-0 p-0 pointer-events-none'} text-black/50 dark:text-white/50"
 		/>
-	</button>
+	</div>
 </div>
 
 <!-- toggle btn for phone/tablet view -->

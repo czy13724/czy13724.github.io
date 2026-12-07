@@ -106,4 +106,4 @@ OpenClaw 的平台选择没有“唯一正确答案”，只有“是否匹配�
 - Render：https://docs.openclaw.ai/install/render
 - Fly.io：https://docs.openclaw.ai/install/fly
 - VPS 总览：https://docs.openclaw.ai/vps
-- 安装总览：https://docs.openclaw.ai/install/index
+- 安装总览：https://docs.openclaw.ai/install

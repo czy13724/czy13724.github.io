@@ -1,6 +1,7 @@
 ---
 title: "技术博客如何维护旧文章：用版本、验证日期和失效处理保住内容可信度"
 published: 2026-07-07
+updated: 2026-12-07
 description: "旧教程不会自动过期，但会自动失去可信度；这套维护流程帮助你系统建立时效性标记、自动化死链巡检与退役分级机制"
 tags: ["技术写作", "内容维护", "博客运营", "SEO", "可信度"]
 category: "内容运营"
@@ -80,6 +81,8 @@ status: "active" # active | deprecated | archived
 # 使用 markdown-link-check 自动化巡检所有文章中的外链与本地图片
 npx markdown-link-check src/content/posts/*.md --config .linkcheck.json
 ```
+
+注意：状态码仅用于批量初筛，关键引用再记录最终地址、是否读完以及预期标题或正文标记；临时网络错误留作复核。
 
 配置文件示例 `.linkcheck.json`：
 

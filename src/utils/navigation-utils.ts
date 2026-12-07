@@ -27,7 +27,7 @@ export function navigateToPage(
 		url.startsWith("https://") ||
 		url.startsWith("//")
 	) {
-		window.open(url, "_blank");
+		window.open(url, "_blank", "noopener,noreferrer");
 		return;
 	}
 
@@ -37,6 +37,22 @@ export function navigateToPage(
 		if (element) {
 			element.scrollIntoView({ behavior: "smooth" });
 		}
+		return;
+	}
+
+	// 跨过文章页与非文章页边界时强制整页加载，防止 AdSense 脚本状态跨区泄漏
+	let crossesAdBoundary = false;
+	try {
+		const targetPath = new URL(url, window.location.origin).pathname;
+		crossesAdBoundary =
+			window.location.pathname.startsWith("/posts/") !==
+			targetPath.startsWith("/posts/");
+	} catch {
+		crossesAdBoundary = false;
+	}
+
+	if (crossesAdBoundary || options?.force) {
+		fallbackNavigation(url, options);
 		return;
 	}
 

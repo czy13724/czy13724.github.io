@@ -132,8 +132,8 @@ OpenClaw 的安装不复杂，难点在于“系统差异 + 运行方式 + 安�
 
 ## 参考链接
 
-- 安装（中文）：https://docs.openclaw.ai/zh-CN/install/index
-- 安装（英文）：https://docs.openclaw.ai/install/index
+- 安装（中文）：https://docs.openclaw.ai/zh-CN/install
+- 安装（英文）：https://docs.openclaw.ai/install
 - 平台说明（中文）：https://docs.openclaw.ai/zh-CN/platforms
 - Railway 部署：https://docs.openclaw.ai/install/railway
 - Render 部署：https://docs.openclaw.ai/install/render

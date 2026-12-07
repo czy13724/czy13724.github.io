@@ -44,15 +44,15 @@ export async function GET(context: APIContext) {
 	initPostIdMap(posts);
 
 	// 创建Atom feed头部
+	const feedLang = escapeXml(siteConfig.lang.replace("_", "-"));
 	let atomFeed = `<?xml version="1.0" encoding="utf-8"?>
-<feed xmlns="http://www.w3.org/2005/Atom">
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="${feedLang}">
   <title>${escapeXml(siteConfig.title)}</title>
   <subtitle>${escapeXml(siteConfig.subtitle || "No description")}</subtitle>
   <link href="${context.site}" rel="alternate" type="text/html"/>
   <link href="${new URL("atom.xml", context.site)}" rel="self" type="application/atom+xml"/>
   <id>${context.site}</id>
-  <updated>${new Date().toISOString()}</updated>
-  <language>${escapeXml(siteConfig.lang)}</language>`;
+  <updated>${new Date().toISOString()}</updated>`;
 
 	for (const post of posts) {
 		// convert markdown to html string, ensure post.body is a string
@@ -98,7 +98,7 @@ export async function GET(context: APIContext) {
 		}
 
 		// 添加Atom条目
-		const postUrl = new URL(getPostUrl(post), context.site).href;
+		const postUrl = escapeXml(new URL(getPostUrl(post), context.site).href);
 		const content = sanitizeHtml(html.toString(), {
 			allowedTags: sanitizeHtml.defaults.allowedTags.concat(["img"]),
 		}).replace(/]]>/g, "]]]]><![CDATA[>");
