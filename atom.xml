@@ -1,16 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<feed xmlns="http://www.w3.org/2005/Atom">
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="zh-CN">
   <title>Levi Blog</title>
   <subtitle>你若盛开，清风自来</subtitle>
-  <link href="https://levifree.com/" rel="alternate" type="text/html"/>
-  <link href="https://levifree.com/atom.xml" rel="self" type="application/atom+xml"/>
-  <id>https://levifree.com/</id>
-  <updated>2026-11-25T10:47:58.572Z</updated>
-  <language>zh_CN</language>
+  <link href="https://czy13724.github.io/" rel="alternate" type="text/html"/>
+  <link href="https://czy13724.github.io/atom.xml" rel="self" type="application/atom+xml"/>
+  <id>https://czy13724.github.io/</id>
+  <updated>2026-12-07T07:11:27.162Z</updated>
   <entry>
     <title>静态站技术 SEO 与可抓取性核验手册：从状态码、规范链接到结构化数据</title>
-    <link href="https://levifree.com/posts/static-site-technical-seo-crawlability-checklist/" rel="alternate" type="text/html"/>
-    <id>https://levifree.com/posts/static-site-technical-seo-crawlability-checklist/</id>
+    <link href="https://czy13724.github.io/posts/static-site-technical-seo-crawlability-checklist/" rel="alternate" type="text/html"/>
+    <id>https://czy13724.github.io/posts/static-site-technical-seo-crawlability-checklist/</id>
     <published>2026-11-25T00:00:00.000Z</published>
     <updated>2026-11-25T00:00:00.000Z</updated>
     <summary>一份可直接执行的静态网站技术 SEO 与 AdSense 审核自检 SOP：覆盖重定向链、robots/sitemap 一致性、canonical、Feed 合法性与死链扫描。</summary>
@@ -126,8 +125,8 @@ done
   </entry>
   <entry>
     <title>Docker Compose 生产级反向代理与 HTTPS 自动签发部署手册</title>
-    <link href="https://levifree.com/posts/docker-compose-reverse-proxy-https-deployment/" rel="alternate" type="text/html"/>
-    <id>https://levifree.com/posts/docker-compose-reverse-proxy-https-deployment/</id>
+    <link href="https://czy13724.github.io/posts/docker-compose-reverse-proxy-https-deployment/" rel="alternate" type="text/html"/>
+    <id>https://czy13724.github.io/posts/docker-compose-reverse-proxy-https-deployment/</id>
     <published>2026-11-24T00:00:00.000Z</published>
     <updated>2026-11-24T00:00:00.000Z</updated>
     <summary>单台 VPS 生产环境零痛点上线 SOP：用 Caddy + Docker Compose 实现内部网络隔离、ACME 自动 HTTPS、日志轮转与配置热重载。</summary>
@@ -303,8 +302,8 @@ echo | openssl s_client -servername app.example.com -connect app.example.com:443
   </entry>
   <entry>
     <title>Astro 静态站上线前自动化验收与 CI 流水线：拦截死链、构建回归与合规漏洞</title>
-    <link href="https://levifree.com/posts/astro-ci-prelaunch-verification-pipeline/" rel="alternate" type="text/html"/>
-    <id>https://levifree.com/posts/astro-ci-prelaunch-verification-pipeline/</id>
+    <link href="https://czy13724.github.io/posts/astro-ci-prelaunch-verification-pipeline/" rel="alternate" type="text/html"/>
+    <id>https://czy13724.github.io/posts/astro-ci-prelaunch-verification-pipeline/</id>
     <published>2026-11-23T00:00:00.000Z</published>
     <updated>2026-11-23T00:00:00.000Z</updated>
     <summary>构建完整的 Astro 静态站上线前质量门禁：整合 TypeScript、Biome、Pagefind 以及针对 dist/ 产物的死链、XML、无刷新隔离断言脚本。</summary>
@@ -439,8 +438,8 @@ if __name__ == "__main__":
   </entry>
   <entry>
     <title>静态博客反向代理与域名替换实战：Nginx 与 Cloudflare Workers 零重定向回环方案</title>
-    <link href="https://levifree.com/posts/static-site-reverse-proxy-domain-rewrite-guide/" rel="alternate" type="text/html"/>
-    <id>https://levifree.com/posts/static-site-reverse-proxy-domain-rewrite-guide/</id>
+    <link href="https://czy13724.github.io/posts/static-site-reverse-proxy-domain-rewrite-guide/" rel="alternate" type="text/html"/>
+    <id>https://czy13724.github.io/posts/static-site-reverse-proxy-domain-rewrite-guide/</id>
     <published>2026-11-22T00:00:00.000Z</published>
     <updated>2026-11-22T00:00:00.000Z</updated>
     <summary>解决静态博客反代换域名的常见痛点：前端根相对路径解耦、Nginx/Workers 回源配置与响应改写，以及彻底消除 301/308 跨域重定向回环。</summary>
@@ -636,8 +635,8 @@ curl -sS https://proxy.example.com/robots.txt
   </entry>
   <entry>
     <title>站长日记：在喧嚣的信息时代，给自己的数字领地做一次深度断舍离</title>
-    <link href="https://levifree.com/posts/site-migration-and-digital-minimalism-diary/" rel="alternate" type="text/html"/>
-    <id>https://levifree.com/posts/site-migration-and-digital-minimalism-diary/</id>
+    <link href="https://czy13724.github.io/posts/site-migration-and-digital-minimalism-diary/" rel="alternate" type="text/html"/>
+    <id>https://czy13724.github.io/posts/site-migration-and-digital-minimalism-diary/</id>
     <published>2026-10-25T00:00:00.000Z</published>
     <updated>2026-10-25T00:00:00.000Z</updated>
     <summary>整理杂乱的域名、清理弃用的云服务、重构博客技术架构；记录一次让数字生活回归清爽的断舍离心路历程</summary>
@@ -680,8 +679,8 @@ curl -sS https://proxy.example.com/robots.txt
   </entry>
   <entry>
     <title>折腾日记：一个周末搞定家庭轻量级工作流与自托管服务</title>
-    <link href="https://levifree.com/posts/weekend-homelab-and-terminal-tinkering-diary/" rel="alternate" type="text/html"/>
-    <id>https://levifree.com/posts/weekend-homelab-and-terminal-tinkering-diary/</id>
+    <link href="https://czy13724.github.io/posts/weekend-homelab-and-terminal-tinkering-diary/" rel="alternate" type="text/html"/>
+    <id>https://czy13724.github.io/posts/weekend-homelab-and-terminal-tinkering-diary/</id>
     <published>2026-09-20T00:00:00.000Z</published>
     <updated>2026-09-20T00:00:00.000Z</updated>
     <summary>翻出一台闲置的小主机，用 Docker Compose 搭建属于自己的轻量私有云与个人运维工作流，记录一次愉悦的周末折腾实录</summary>
@@ -731,8 +730,8 @@ PubkeyAuthentication yes
   </entry>
   <entry>
     <title>思考日记：为什么在算法时代，我依然选择坚持慢写作？</title>
-    <link href="https://levifree.com/posts/static-blog-content-writing-reflection-diary/" rel="alternate" type="text/html"/>
-    <id>https://levifree.com/posts/static-blog-content-writing-reflection-diary/</id>
+    <link href="https://czy13724.github.io/posts/static-blog-content-writing-reflection-diary/" rel="alternate" type="text/html"/>
+    <id>https://czy13724.github.io/posts/static-blog-content-writing-reflection-diary/</id>
     <published>2026-08-15T00:00:00.000Z</published>
     <updated>2026-08-15T00:00:00.000Z</updated>
     <summary>在碎片化与快餐信息充斥的今天，重拾两千字长文写作的意义；聊聊独立技术博客带给我的深度心流与思维复利</summary>
@@ -776,10 +775,10 @@ PubkeyAuthentication yes
   </entry>
   <entry>
     <title>技术博客如何维护旧文章：用版本、验证日期和失效处理保住内容可信度</title>
-    <link href="https://levifree.com/posts/technical-blog-update-policy/" rel="alternate" type="text/html"/>
-    <id>https://levifree.com/posts/technical-blog-update-policy/</id>
+    <link href="https://czy13724.github.io/posts/technical-blog-update-policy/" rel="alternate" type="text/html"/>
+    <id>https://czy13724.github.io/posts/technical-blog-update-policy/</id>
     <published>2026-07-07T00:00:00.000Z</published>
-    <updated>2026-07-07T00:00:00.000Z</updated>
+    <updated>2026-12-07T00:00:00.000Z</updated>
     <summary>旧教程不会自动过期，但会自动失去可信度；这套维护流程帮助你系统建立时效性标记、自动化死链巡检与退役分级机制</summary>
     <content type="html"><![CDATA[<p>技术博客随着时间推移，最危险的状态往往不是“文章数量少”，而是<strong>旧文章的内容腐化（Content Decay）</strong>。当读者通过搜索引擎或站内推荐进入一篇发布于两年前的教程，按照文中的命令行步骤一步步敲下去，却遭遇依赖安装报错、API 接口返回 404 或弃用提示，站点的专业可信度会瞬间降至冰点。更严重的是，Google 等搜索引擎在评估网站整体 EEAT（经验、专业、权威、信任）和 AdSense 审核时，会将包含大量陈旧失效命令的站点判定为缺乏维护的“低价值内容”。</p>
 <p>如何以最小的时间成本，让技术博客的长尾文章持续保持可验证、高可用的状态？本文结合本站实际运营经验，梳理一套完整的旧文章内容维护流程与可落地规范。</p>
@@ -862,6 +861,7 @@ status: "active" # active | deprecated | archived
 <pre><code># 使用 markdown-link-check 自动化巡检所有文章中的外链与本地图片
 npx markdown-link-check src/content/posts/*.md --config .linkcheck.json
 </code></pre>
+<p>注意：状态码仅用于批量初筛，关键引用再记录最终地址、是否读完以及预期标题或正文标记；临时网络错误留作复核。</p>
 <p>配置文件示例 <code>.linkcheck.json</code>：</p>
 <pre><code>{
   "ignorePatterns": [
@@ -891,8 +891,8 @@ npx markdown-link-check src/content/posts/*.md --config .linkcheck.json
   </entry>
   <entry>
     <title>Astro 本地预览验收清单：发布前用 15 分钟发现导航、资源与交互问题</title>
-    <link href="https://levifree.com/posts/astro-local-preview-regression-checklist/" rel="alternate" type="text/html"/>
-    <id>https://levifree.com/posts/astro-local-preview-regression-checklist/</id>
+    <link href="https://czy13724.github.io/posts/astro-local-preview-regression-checklist/" rel="alternate" type="text/html"/>
+    <id>https://czy13724.github.io/posts/astro-local-preview-regression-checklist/</id>
     <published>2026-05-28T00:00:00.000Z</published>
     <updated>2026-05-28T00:00:00.000Z</updated>
     <summary>一份适用于现代 Astro 静态博客的高效回归清单，覆盖静态诊断、生产预览、SEO 探针与常见构建盲区排查</summary>
@@ -1031,8 +1031,8 @@ echo "=== [4/4] 验证完成，可安全执行推送 ==="
   </entry>
   <entry>
     <title>Astro 静态站图片 404 排查：从引用路径到浏览器回归的完整流程</title>
-    <link href="https://levifree.com/posts/astro-static-assets-404-debugging/" rel="alternate" type="text/html"/>
-    <id>https://levifree.com/posts/astro-static-assets-404-debugging/</id>
+    <link href="https://czy13724.github.io/posts/astro-static-assets-404-debugging/" rel="alternate" type="text/html"/>
+    <id>https://czy13724.github.io/posts/astro-static-assets-404-debugging/</id>
     <published>2026-04-18T00:00:00.000Z</published>
     <updated>2026-10-28T00:00:00.000Z</updated>
     <summary>深入解析 Astro 静态资源引用的三大底层机制；彻底解决 GitHub Pages 下划线目录拦截、Base URL 漂移与图片动态加载 404</summary>
@@ -1132,8 +1132,8 @@ checkDistAssets();
   </entry>
   <entry>
     <title>OpenClaw 入门与安全实战：为什么它火，以及个人用户该怎么用</title>
-    <link href="https://levifree.com/posts/openclaw-practical-guide/" rel="alternate" type="text/html"/>
-    <id>https://levifree.com/posts/openclaw-practical-guide/</id>
+    <link href="https://czy13724.github.io/posts/openclaw-practical-guide/" rel="alternate" type="text/html"/>
+    <id>https://czy13724.github.io/posts/openclaw-practical-guide/</id>
     <published>2026-03-08T00:00:00.000Z</published>
     <updated>2026-03-08T00:00:00.000Z</updated>
     <summary>从 0 到 1 跑通 OpenClaw，并用最小风险方式接入真实消息渠道</summary>
@@ -1245,8 +1245,8 @@ openclaw onboard --install-daemon
   </entry>
   <entry>
     <title>OpenClaw 部署平台选择指南：Railway / Render / Fly.io / VPS 怎么选</title>
-    <link href="https://levifree.com/posts/openclaw-deploy-platforms-comparison/" rel="alternate" type="text/html"/>
-    <id>https://levifree.com/posts/openclaw-deploy-platforms-comparison/</id>
+    <link href="https://czy13724.github.io/posts/openclaw-deploy-platforms-comparison/" rel="alternate" type="text/html"/>
+    <id>https://czy13724.github.io/posts/openclaw-deploy-platforms-comparison/</id>
     <published>2026-02-28T00:00:00.000Z</published>
     <updated>2026-02-28T00:00:00.000Z</updated>
     <summary>结合官方部署文档给出场景化建议：快速上线、长期稳定、私有化安全各怎么配</summary>
@@ -1335,7 +1335,7 @@ openclaw onboard --install-daemon
 <li>Render：https://docs.openclaw.ai/install/render</li>
 <li>Fly.io：https://docs.openclaw.ai/install/fly</li>
 <li>VPS 总览：https://docs.openclaw.ai/vps</li>
-<li>安装总览：https://docs.openclaw.ai/install/index</li>
+<li>安装总览：https://docs.openclaw.ai/install</li>
 </ul>
 ]]></content>
     <author>
@@ -1345,8 +1345,8 @@ openclaw onboard --install-daemon
   </entry>
   <entry>
     <title>OpenClaw 对接飞书机器人：配置与上线注意事项（含插件模式说明）</title>
-    <link href="https://levifree.com/posts/openclaw-feishu-bot-integration/" rel="alternate" type="text/html"/>
-    <id>https://levifree.com/posts/openclaw-feishu-bot-integration/</id>
+    <link href="https://czy13724.github.io/posts/openclaw-feishu-bot-integration/" rel="alternate" type="text/html"/>
+    <id>https://czy13724.github.io/posts/openclaw-feishu-bot-integration/</id>
     <published>2026-02-27T00:00:00.000Z</published>
     <updated>2026-02-27T00:00:00.000Z</updated>
     <summary>新版通常可直接接入；若你的环境是旧版本或精简构建，再按插件模式安装</summary>
@@ -1357,11 +1357,11 @@ openclaw onboard --install-daemon
 <pre><code>openclaw channels status --probe
 </code></pre>
 <p>如果飞书可用，可直接走 onboarding；如果不可用，再执行插件安装。</p>
-<p><img src="https://levifree.com/images/posts/openclaw-feishu-bot-integration/01-create-app.png" alt="创建飞书应用" />
+<p><img src="https://czy13724.github.io/images/posts/openclaw-feishu-bot-integration/01-create-app.png" alt="创建飞书应用" />
 <em>图：飞书应用创建页面（官方文档截图）。</em></p>
-<p><img src="https://levifree.com/images/posts/openclaw-feishu-bot-integration/02-get-credentials.png" alt="获取飞书应用凭据" />
+<p><img src="https://czy13724.github.io/images/posts/openclaw-feishu-bot-integration/02-get-credentials.png" alt="获取飞书应用凭据" />
 <em>图：飞书应用凭据获取位置（官方文档截图）。</em></p>
-<p><img src="https://levifree.com/images/posts/openclaw-feishu-bot-integration/03-configure-permissions.png" alt="配置飞书应用权限" />
+<p><img src="https://czy13724.github.io/images/posts/openclaw-feishu-bot-integration/03-configure-permissions.png" alt="配置飞书应用权限" />
 <em>图：飞书权限配置页面（官方文档截图）。</em></p>
 <h2>2. 旧版本/精简构建的插件安装路径</h2>
 <p>官方插件命令：</p>
@@ -1412,7 +1412,7 @@ openclaw logs --follow
 <ul>
 <li>飞书渠道文档：https://docs.openclaw.ai/channels/feishu</li>
 <li>插件文档：https://docs.openclaw.ai/tools/plugin</li>
-<li>Channels 总览：https://docs.openclaw.ai/channels/index</li>
+<li>Channels 总览：https://docs.openclaw.ai/channels</li>
 </ul>
 <h2>延伸阅读</h2>
 <ul>
@@ -1428,8 +1428,8 @@ openclaw logs --follow
   </entry>
   <entry>
     <title>OpenClaw 对接 Discord 机器人：Developer Portal 配置全流程</title>
-    <link href="https://levifree.com/posts/openclaw-discord-bot-integration/" rel="alternate" type="text/html"/>
-    <id>https://levifree.com/posts/openclaw-discord-bot-integration/</id>
+    <link href="https://czy13724.github.io/posts/openclaw-discord-bot-integration/" rel="alternate" type="text/html"/>
+    <id>https://czy13724.github.io/posts/openclaw-discord-bot-integration/</id>
     <published>2026-02-26T00:00:00.000Z</published>
     <updated>2026-02-26T00:00:00.000Z</updated>
     <summary>从应用创建、权限和 intents 到 OpenClaw 接入与排错</summary>
@@ -1500,8 +1500,8 @@ openclaw logs --follow
 <h2>参考链接</h2>
 <ul>
 <li>Discord 渠道文档：https://docs.openclaw.ai/channels/discord</li>
-<li>Slash Commands：https://docs.openclaw.ai/slash-commands</li>
-<li>Channels 总览：https://docs.openclaw.ai/channels/index</li>
+<li>Slash Commands：https://docs.openclaw.ai/tools/slash-commands</li>
+<li>Channels 总览：https://docs.openclaw.ai/channels</li>
 </ul>
 <h2>延伸阅读</h2>
 <ul>
@@ -1517,8 +1517,8 @@ openclaw logs --follow
   </entry>
   <entry>
     <title>OpenClaw 对接 Telegram 机器人：从 BotFather 到可用会话</title>
-    <link href="https://levifree.com/posts/openclaw-telegram-bot-integration/" rel="alternate" type="text/html"/>
-    <id>https://levifree.com/posts/openclaw-telegram-bot-integration/</id>
+    <link href="https://czy13724.github.io/posts/openclaw-telegram-bot-integration/" rel="alternate" type="text/html"/>
+    <id>https://czy13724.github.io/posts/openclaw-telegram-bot-integration/</id>
     <published>2026-02-25T00:00:00.000Z</published>
     <updated>2026-02-25T00:00:00.000Z</updated>
     <summary>从 BotFather 秘钥创建、网关通道绑定、群组隐私权限到配对白名单审批，全流程打通 Telegram 机器人</summary>
@@ -1578,7 +1578,7 @@ openclaw pairings approve &lt;pairing-id&gt;
 <h2>参考链接</h2>
 <ul>
 <li>Telegram 渠道文档：https://docs.openclaw.ai/channels/telegram</li>
-<li>Channels 总览：https://docs.openclaw.ai/channels/index</li>
+<li>Channels 总览：https://docs.openclaw.ai/channels</li>
 <li>Pairing 机制：https://docs.openclaw.ai/channels/pairing</li>
 </ul>
 <h2>延伸阅读</h2>
@@ -1595,8 +1595,8 @@ openclaw pairings approve &lt;pairing-id&gt;
   </entry>
   <entry>
     <title>OpenClaw 跨平台安装实战：Windows / Linux / macOS 一次讲清</title>
-    <link href="https://levifree.com/posts/openclaw-install-windows-linux-macos/" rel="alternate" type="text/html"/>
-    <id>https://levifree.com/posts/openclaw-install-windows-linux-macos/</id>
+    <link href="https://czy13724.github.io/posts/openclaw-install-windows-linux-macos/" rel="alternate" type="text/html"/>
+    <id>https://czy13724.github.io/posts/openclaw-install-windows-linux-macos/</id>
     <published>2026-02-24T00:00:00.000Z</published>
     <updated>2026-02-24T00:00:00.000Z</updated>
     <summary>按官方推荐路径完成安装、网关启动与基础健康检查，避免第一步就卡住</summary>
@@ -1698,8 +1698,8 @@ npm prefix -g
 把网关和日志先跑稳，再做渠道接入，你后面的效率会高很多。</p>
 <h2>参考链接</h2>
 <ul>
-<li>安装（中文）：https://docs.openclaw.ai/zh-CN/install/index</li>
-<li>安装（英文）：https://docs.openclaw.ai/install/index</li>
+<li>安装（中文）：https://docs.openclaw.ai/zh-CN/install</li>
+<li>安装（英文）：https://docs.openclaw.ai/install</li>
 <li>平台说明（中文）：https://docs.openclaw.ai/zh-CN/platforms</li>
 <li>Railway 部署：https://docs.openclaw.ai/install/railway</li>
 <li>Render 部署：https://docs.openclaw.ai/install/render</li>
@@ -1721,8 +1721,8 @@ npm prefix -g
   </entry>
   <entry>
     <title>Docker Compose 网络与 DNS 故障排查：容器互通失败怎么查</title>
-    <link href="https://levifree.com/posts/docker-compose-network-dns-troubleshooting/" rel="alternate" type="text/html"/>
-    <id>https://levifree.com/posts/docker-compose-network-dns-troubleshooting/</id>
+    <link href="https://czy13724.github.io/posts/docker-compose-network-dns-troubleshooting/" rel="alternate" type="text/html"/>
+    <id>https://czy13724.github.io/posts/docker-compose-network-dns-troubleshooting/</id>
     <published>2025-12-08T00:00:00.000Z</published>
     <updated>2025-12-08T00:00:00.000Z</updated>
     <summary>从服务名解析、端口映射到网络隔离，系统定位 `connection refused` 与 `name not resolved`</summary>
@@ -1803,8 +1803,8 @@ curl -I http://api:8080
   </entry>
   <entry>
     <title>SSH 密钥认证与登录加固实战：从生成 Ed25519 到防锁死验收</title>
-    <link href="https://levifree.com/posts/ssh-key-security/" rel="alternate" type="text/html"/>
-    <id>https://levifree.com/posts/ssh-key-security/</id>
+    <link href="https://czy13724.github.io/posts/ssh-key-security/" rel="alternate" type="text/html"/>
+    <id>https://czy13724.github.io/posts/ssh-key-security/</id>
     <published>2025-11-05T00:00:00.000Z</published>
     <updated>2026-11-25T00:00:00.000Z</updated>
     <summary>通过 drop-in 配置、双终端热加载验证与 Fail2Ban 加固 Linux SSH，彻底关闭密码暴力破解入口并规避 cloud-init 覆盖与锁死风险。</summary>
@@ -1957,8 +1957,8 @@ sudo fail2ban-client status sshd
   </entry>
   <entry>
     <title>技术博客内容集群怎么做：用现有文章建立读者能走通的阅读路径</title>
-    <link href="https://levifree.com/posts/static-blog-content-cluster-strategy/" rel="alternate" type="text/html"/>
-    <id>https://levifree.com/posts/static-blog-content-cluster-strategy/</id>
+    <link href="https://czy13724.github.io/posts/static-blog-content-cluster-strategy/" rel="alternate" type="text/html"/>
+    <id>https://czy13724.github.io/posts/static-blog-content-cluster-strategy/</id>
     <published>2025-10-14T00:00:00.000Z</published>
     <updated>2026-10-28T00:00:00.000Z</updated>
     <summary>拒绝孤岛式发文；从支柱页设计、上下文内链编织到长尾流量收敛，用 Topic Cluster 架构彻底摆脱低价值内容评级</summary>
@@ -2039,8 +2039,8 @@ sudo fail2ban-client status sshd
   </entry>
   <entry>
     <title>个人博客到底值不值得建：从写第一篇文章到稳定发布的实际判断</title>
-    <link href="https://levifree.com/posts/github-pages-personal-blog-guide/" rel="alternate" type="text/html"/>
-    <id>https://levifree.com/posts/github-pages-personal-blog-guide/</id>
+    <link href="https://czy13724.github.io/posts/github-pages-personal-blog-guide/" rel="alternate" type="text/html"/>
+    <id>https://czy13724.github.io/posts/github-pages-personal-blog-guide/</id>
     <published>2025-09-30T00:00:00.000Z</published>
     <updated>2026-10-28T00:00:00.000Z</updated>
     <summary>拒绝盲目跟风与虚假情怀；从数据所有权、静态技术选型、零成本部署链路到长期运营抗风险能力进行全景拆解</summary>
@@ -2156,8 +2156,8 @@ sudo fail2ban-client status sshd
   </entry>
   <entry>
     <title>Tailwind CSS v4 工程化实战：从 CSS-First 配置到设计令牌落地</title>
-    <link href="https://levifree.com/posts/why-tailwind-css/" rel="alternate" type="text/html"/>
-    <id>https://levifree.com/posts/why-tailwind-css/</id>
+    <link href="https://czy13724.github.io/posts/why-tailwind-css/" rel="alternate" type="text/html"/>
+    <id>https://czy13724.github.io/posts/why-tailwind-css/</id>
     <published>2025-08-05T00:00:00.000Z</published>
     <updated>2026-11-25T00:00:00.000Z</updated>
     <summary>复盘 Tailwind CSS v4 的 CSS-First 架构改造：@tailwindcss/vite 接入、@theme 设计令牌、暗黑模式变体及组件作用域 @reference 避坑。</summary>
@@ -2278,8 +2278,8 @@ grep -rnE "@apply|@reference|@theme" dist/_astro/*.css || echo "OK: no raw tailw
   </entry>
   <entry>
     <title>技术文档写作实战：把一次排错变成别人能复现的解决方案</title>
-    <link href="https://levifree.com/posts/developer-documentation-writing-guide/" rel="alternate" type="text/html"/>
-    <id>https://levifree.com/posts/developer-documentation-writing-guide/</id>
+    <link href="https://czy13724.github.io/posts/developer-documentation-writing-guide/" rel="alternate" type="text/html"/>
+    <id>https://czy13724.github.io/posts/developer-documentation-writing-guide/</id>
     <published>2025-07-22T00:00:00.000Z</published>
     <updated>2026-10-28T00:00:00.000Z</updated>
     <summary>拒绝写出‘照着敲依然跑不通’的低质教程；从环境基线设定、根因剖析、分步预期到回滚分支，构建真正具备生产复用价值的技术文章</summary>
@@ -2406,8 +2406,8 @@ category: "技术实战"
   </entry>
   <entry>
     <title>Nginx 502/504 排错指南：反向代理常见故障的定位与修复</title>
-    <link href="https://levifree.com/posts/nginx-502-504-troubleshooting/" rel="alternate" type="text/html"/>
-    <id>https://levifree.com/posts/nginx-502-504-troubleshooting/</id>
+    <link href="https://czy13724.github.io/posts/nginx-502-504-troubleshooting/" rel="alternate" type="text/html"/>
+    <id>https://czy13724.github.io/posts/nginx-502-504-troubleshooting/</id>
     <published>2025-06-28T00:00:00.000Z</published>
     <updated>2025-06-28T00:00:00.000Z</updated>
     <summary>从上游服务、超时配置到网络连通性，一步步排查 Bad Gateway 和 Gateway Timeout</summary>
@@ -2493,8 +2493,8 @@ df -h
   </entry>
   <entry>
     <title>WebP vs AVIF 实战指南：如何在真实项目里做图片格式选型</title>
-    <link href="https://levifree.com/posts/webp-vs-avif/" rel="alternate" type="text/html"/>
-    <id>https://levifree.com/posts/webp-vs-avif/</id>
+    <link href="https://czy13724.github.io/posts/webp-vs-avif/" rel="alternate" type="text/html"/>
+    <id>https://czy13724.github.io/posts/webp-vs-avif/</id>
     <published>2025-06-16T00:00:00.000Z</published>
     <updated>2025-06-16T00:00:00.000Z</updated>
     <summary>不只看压缩率：结合编码耗时、兼容性、CDN 成本和 Core Web Vitals 的完整决策方法</summary>
@@ -2683,8 +2683,8 @@ console.log('image build done');
   </entry>
   <entry>
     <title>个人站监控实战：用 Uptime Kuma 建立可行动的故障告警</title>
-    <link href="https://levifree.com/posts/self-hosted-monitoring-uptime-kuma-guide/" rel="alternate" type="text/html"/>
-    <id>https://levifree.com/posts/self-hosted-monitoring-uptime-kuma-guide/</id>
+    <link href="https://czy13724.github.io/posts/self-hosted-monitoring-uptime-kuma-guide/" rel="alternate" type="text/html"/>
+    <id>https://czy13724.github.io/posts/self-hosted-monitoring-uptime-kuma-guide/</id>
     <published>2025-05-21T00:00:00.000Z</published>
     <updated>2026-10-28T00:00:00.000Z</updated>
     <summary>拒绝告警疲劳；从独立部署架构、关键字防伪探针、SSL 提前预警到 Telegram 告警模板设计，全流程落地高可用监控</summary>
@@ -2800,8 +2800,8 @@ services:
   </entry>
   <entry>
     <title>macOS 终端效率工程化配置：Zsh、fzf、ripgrep 与排错常用命令组合</title>
-    <link href="https://levifree.com/posts/macos-terminal-tips/" rel="alternate" type="text/html"/>
-    <id>https://levifree.com/posts/macos-terminal-tips/</id>
+    <link href="https://czy13724.github.io/posts/macos-terminal-tips/" rel="alternate" type="text/html"/>
+    <id>https://czy13724.github.io/posts/macos-terminal-tips/</id>
     <published>2025-04-12T00:00:00.000Z</published>
     <updated>2026-11-25T00:00:00.000Z</updated>
     <summary>摆脱卡顿的 Oh My Zsh 插件堆砌：用 Homebrew 轻量工具链（fzf/ripgrep/zoxide）与实战排错命令组合，打造 100ms 启动的 macOS 终端。</summary>
@@ -2921,8 +2921,8 @@ which fzf rg fd jq zoxide
   </entry>
   <entry>
     <title>Cloudflare Pages 性能与安全配置：先验证默认行为，再做最小改动</title>
-    <link href="https://levifree.com/posts/cloudflare-pages-performance-security/" rel="alternate" type="text/html"/>
-    <id>https://levifree.com/posts/cloudflare-pages-performance-security/</id>
+    <link href="https://czy13724.github.io/posts/cloudflare-pages-performance-security/" rel="alternate" type="text/html"/>
+    <id>https://czy13724.github.io/posts/cloudflare-pages-performance-security/</id>
     <published>2025-03-18T00:00:00.000Z</published>
     <updated>2025-03-18T00:00:00.000Z</updated>
     <summary>从 Pages 默认缓存、静态响应头到上线后的验证，避免为了优化而制造陈旧内容或安全回归</summary>
@@ -2964,8 +2964,8 @@ curl -I https://example.com/assets/app.abc123.css
   </entry>
   <entry>
     <title>AdSense 低价值内容恢复实战：个人技术博客 30 天优化清单</title>
-    <link href="https://levifree.com/posts/adsense-low-value-content-recovery/" rel="alternate" type="text/html"/>
-    <id>https://levifree.com/posts/adsense-low-value-content-recovery/</id>
+    <link href="https://czy13724.github.io/posts/adsense-low-value-content-recovery/" rel="alternate" type="text/html"/>
+    <id>https://czy13724.github.io/posts/adsense-low-value-content-recovery/</id>
     <published>2025-03-09T00:00:00.000Z</published>
     <updated>2025-03-09T00:00:00.000Z</updated>
     <summary>从内容结构、站点信号到复审节奏，给出可执行的整改路径</summary>
@@ -3089,8 +3089,8 @@ curl -I https://example.com/assets/app.abc123.css
   </entry>
   <entry>
     <title>Jekyll 博客内容质量清单：发布前 15 分钟自检模板</title>
-    <link href="https://levifree.com/posts/jekyll-content-quality-checklist/" rel="alternate" type="text/html"/>
-    <id>https://levifree.com/posts/jekyll-content-quality-checklist/</id>
+    <link href="https://czy13724.github.io/posts/jekyll-content-quality-checklist/" rel="alternate" type="text/html"/>
+    <id>https://czy13724.github.io/posts/jekyll-content-quality-checklist/</id>
     <published>2025-03-09T00:00:00.000Z</published>
     <updated>2025-03-09T00:00:00.000Z</updated>
     <summary>把“写完就发”升级为“可复用资产”：覆盖可读性、SEO、可信度和合规</summary>
@@ -3198,8 +3198,8 @@ curl -I https://example.com/assets/app.abc123.css
   </entry>
   <entry>
     <title>Docker 部署 Nginx Proxy Manager: 小白也能搞定反向代理</title>
-    <link href="https://levifree.com/posts/nginx-proxy-manager/" rel="alternate" type="text/html"/>
-    <id>https://levifree.com/posts/nginx-proxy-manager/</id>
+    <link href="https://czy13724.github.io/posts/nginx-proxy-manager/" rel="alternate" type="text/html"/>
+    <id>https://czy13724.github.io/posts/nginx-proxy-manager/</id>
     <published>2025-02-20T00:00:00.000Z</published>
     <updated>2025-02-20T00:00:00.000Z</updated>
     <summary>告别繁琐的 Nginx 配置文件，用可视化面板轻松管理 SSL 证书与域名转发</summary>
@@ -3307,8 +3307,8 @@ services:
   </entry>
   <entry>
     <title>TypeScript 存量代码重构实战：用类型收窄与边界校验消除隐性 Bug</title>
-    <link href="https://levifree.com/posts/typescript-refactoring/" rel="alternate" type="text/html"/>
-    <id>https://levifree.com/posts/typescript-refactoring/</id>
+    <link href="https://czy13724.github.io/posts/typescript-refactoring/" rel="alternate" type="text/html"/>
+    <id>https://czy13724.github.io/posts/typescript-refactoring/</id>
     <published>2025-01-10T00:00:00.000Z</published>
     <updated>2026-11-25T00:00:00.000Z</updated>
     <summary>一套可直接落地的 TypeScript 存量代码重构 SOP：从开启严格编译基线、信任边界 unknown 收窄、可辨识联合替代标志位，到增量测试验证。</summary>
@@ -3452,8 +3452,8 @@ node --test tests/*.mjs
   </entry>
   <entry>
     <title>Python 批量文件重命名工程化实践：支持 Dry-Run、冲突保护与回滚日志</title>
-    <link href="https://levifree.com/posts/python-rename-script/" rel="alternate" type="text/html"/>
-    <id>https://levifree.com/posts/python-rename-script/</id>
+    <link href="https://czy13724.github.io/posts/python-rename-script/" rel="alternate" type="text/html"/>
+    <id>https://czy13724.github.io/posts/python-rename-script/</id>
     <published>2024-12-12T00:00:00.000Z</published>
     <updated>2026-11-25T00:00:00.000Z</updated>
     <summary>淘汰会静默覆盖文件的 os.rename 短脚本，用 Python 标准库 pathlib + 两阶段暂存重命名 + JSON 回滚清单打造零数据丢失的 CLI 工具。</summary>
@@ -3668,8 +3668,8 @@ ls -1 /tmp/rename_test &amp;&amp; rm -rf /tmp/rename_test
   </entry>
   <entry>
     <title>Git 冲突处理实战手册：从定位到收敛的一套标准流程</title>
-    <link href="https://levifree.com/posts/git-conflict-resolution-playbook/" rel="alternate" type="text/html"/>
-    <id>https://levifree.com/posts/git-conflict-resolution-playbook/</id>
+    <link href="https://czy13724.github.io/posts/git-conflict-resolution-playbook/" rel="alternate" type="text/html"/>
+    <id>https://czy13724.github.io/posts/git-conflict-resolution-playbook/</id>
     <published>2024-12-03T00:00:00.000Z</published>
     <updated>2024-12-03T00:00:00.000Z</updated>
     <summary>告别手忙脚乱：处理 merge/rebase 冲突时的步骤、命令与风险控制</summary>
@@ -3751,8 +3751,8 @@ git rebase --continue
   </entry>
   <entry>
     <title>GitHub Actions 静态博客 CI/CD 实战：从提交校验到自动发布</title>
-    <link href="https://levifree.com/posts/github-actions-blog-ci-cd/" rel="alternate" type="text/html"/>
-    <id>https://levifree.com/posts/github-actions-blog-ci-cd/</id>
+    <link href="https://czy13724.github.io/posts/github-actions-blog-ci-cd/" rel="alternate" type="text/html"/>
+    <id>https://czy13724.github.io/posts/github-actions-blog-ci-cd/</id>
     <published>2024-11-18T00:00:00.000Z</published>
     <updated>2026-11-25T00:00:00.000Z</updated>
     <summary>将博客自动化流水线升级到 Astro + pnpm 工程实践：分离 PR 质量门禁与生产部署，配置并发取消、最小权限与 GitHub Pages 兼容项。</summary>
@@ -3917,8 +3917,8 @@ test -f dist/.nojekyll &amp;&amp; test -f dist/robots.txt &amp;&amp; test -f dis
   </entry>
   <entry>
     <title>Obsidian vs Notion 深度对比：2026 年如何搭建真正可持续的第二大脑</title>
-    <link href="https://levifree.com/posts/obsidian-vs-notion/" rel="alternate" type="text/html"/>
-    <id>https://levifree.com/posts/obsidian-vs-notion/</id>
+    <link href="https://czy13724.github.io/posts/obsidian-vs-notion/" rel="alternate" type="text/html"/>
+    <id>https://czy13724.github.io/posts/obsidian-vs-notion/</id>
     <published>2024-10-10T00:00:00.000Z</published>
     <updated>2024-10-10T00:00:00.000Z</updated>
     <summary>不只聊功能清单：从数据所有权、协作成本到长期维护，给出可执行选型框架</summary>
@@ -4100,8 +4100,8 @@ test -f dist/.nojekyll &amp;&amp; test -f dist/robots.txt &amp;&amp; test -f dis
   </entry>
   <entry>
     <title>Git Rebase vs Merge：团队 PR 工作流如何选才不翻车</title>
-    <link href="https://levifree.com/posts/git-rebase-vs-merge-pr-workflow/" rel="alternate" type="text/html"/>
-    <id>https://levifree.com/posts/git-rebase-vs-merge-pr-workflow/</id>
+    <link href="https://czy13724.github.io/posts/git-rebase-vs-merge-pr-workflow/" rel="alternate" type="text/html"/>
+    <id>https://czy13724.github.io/posts/git-rebase-vs-merge-pr-workflow/</id>
     <published>2024-09-12T00:00:00.000Z</published>
     <updated>2024-09-12T00:00:00.000Z</updated>
     <summary>从提交历史可读性、冲突处理到回滚策略，给出可落地的协作规范</summary>
@@ -4178,8 +4178,8 @@ git push origin main
   </entry>
   <entry>
     <title>告别 git push -f：团队协作中的 Git Commit 规范指南</title>
-    <link href="https://levifree.com/posts/git-commit-convention/" rel="alternate" type="text/html"/>
-    <id>https://levifree.com/posts/git-commit-convention/</id>
+    <link href="https://czy13724.github.io/posts/git-commit-convention/" rel="alternate" type="text/html"/>
+    <id>https://czy13724.github.io/posts/git-commit-convention/</id>
     <published>2024-08-20T00:00:00.000Z</published>
     <updated>2024-08-20T00:00:00.000Z</updated>
     <summary>如何写出优雅的 Commit Message？Conventional Commits 最佳实践</summary>
@@ -4287,8 +4287,8 @@ git push origin main
   </entry>
   <entry>
     <title>Jekyll SEO 技术优化清单：从可抓取到可排名的实战配置</title>
-    <link href="https://levifree.com/posts/jekyll-seo-technical-optimization/" rel="alternate" type="text/html"/>
-    <id>https://levifree.com/posts/jekyll-seo-technical-optimization/</id>
+    <link href="https://czy13724.github.io/posts/jekyll-seo-technical-optimization/" rel="alternate" type="text/html"/>
+    <id>https://czy13724.github.io/posts/jekyll-seo-technical-optimization/</id>
     <published>2024-07-16T00:00:00.000Z</published>
     <updated>2024-07-16T00:00:00.000Z</updated>
     <summary>Sitemap、结构化数据、Canonical 与内容聚合页，给个人博客一套可执行的 SEO 基线</summary>
@@ -4378,8 +4378,8 @@ curl -I https://your-domain.com/sitemap.xml
   </entry>
   <entry>
     <title>Linux 服务器安全基线实战：新机上线前必须完成的 12 项加固</title>
-    <link href="https://levifree.com/posts/linux-server-security-baseline/" rel="alternate" type="text/html"/>
-    <id>https://levifree.com/posts/linux-server-security-baseline/</id>
+    <link href="https://czy13724.github.io/posts/linux-server-security-baseline/" rel="alternate" type="text/html"/>
+    <id>https://czy13724.github.io/posts/linux-server-security-baseline/</id>
     <published>2024-06-18T00:00:00.000Z</published>
     <updated>2024-06-18T00:00:00.000Z</updated>
     <summary>从账户、SSH、防火墙到日志审计，给个人站长一份可直接执行的上线清单</summary>
@@ -4472,8 +4472,8 @@ sudo systemctl list-unit-files --type=service
   </entry>
   <entry>
     <title>VS Code + GitHub Copilot 工程化工作流：自定义指令、上下文管理与代码审查</title>
-    <link href="https://levifree.com/posts/vscode-copilot-ai-coding-guide/" rel="alternate" type="text/html"/>
-    <id>https://levifree.com/posts/vscode-copilot-ai-coding-guide/</id>
+    <link href="https://czy13724.github.io/posts/vscode-copilot-ai-coding-guide/" rel="alternate" type="text/html"/>
+    <id>https://czy13724.github.io/posts/vscode-copilot-ai-coding-guide/</id>
     <published>2024-05-15T00:00:00.000Z</published>
     <updated>2026-11-25T00:00:00.000Z</updated>
     <summary>告别把 Copilot 当聊天玩具：配置仓库级 copilot-instructions.md、上下文引用边界与提交前类型/Diff 门禁的实操手册。</summary>
@@ -4587,8 +4587,8 @@ pnpm run type-check &amp;&amp; pnpm exec biome check ./src
   </entry>
   <entry>
     <title>Jekyll 构建报错排查手册：10 个最常见错误与修复步骤</title>
-    <link href="https://levifree.com/posts/jekyll-build-errors-troubleshooting/" rel="alternate" type="text/html"/>
-    <id>https://levifree.com/posts/jekyll-build-errors-troubleshooting/</id>
+    <link href="https://czy13724.github.io/posts/jekyll-build-errors-troubleshooting/" rel="alternate" type="text/html"/>
+    <id>https://czy13724.github.io/posts/jekyll-build-errors-troubleshooting/</id>
     <published>2024-04-22T00:00:00.000Z</published>
     <updated>2024-04-22T00:00:00.000Z</updated>
     <summary>从 Front Matter、依赖冲突到端口占用，给博客维护者一份可复制的故障处理流程</summary>
@@ -4702,8 +4702,8 @@ bundle exec jekyll serve
   </entry>
   <entry>
     <title>Next.js App Router 实战指南：服务端组件、缓存语义与数据边界设计</title>
-    <link href="https://levifree.com/posts/nextjs-app-router/" rel="alternate" type="text/html"/>
-    <id>https://levifree.com/posts/nextjs-app-router/</id>
+    <link href="https://czy13724.github.io/posts/nextjs-app-router/" rel="alternate" type="text/html"/>
+    <id>https://czy13724.github.io/posts/nextjs-app-router/</id>
     <published>2024-03-25T00:00:00.000Z</published>
     <updated>2026-11-25T00:00:00.000Z</updated>
     <summary>修正过时的 Next.js 14 默认缓存认知：详解 Next.js 15+ App Router 的默认动态策略、RSC/Client 边界隔离与 Server Actions 失效刷新。</summary>
@@ -4859,8 +4859,8 @@ pnpm exec tsc --noEmit
   </entry>
   <entry>
     <title>iPad 生产力指南：掌握这 5 个多任务处理技巧 (iPadOS 17+)</title>
-    <link href="https://levifree.com/posts/ipad-productivity-tips/" rel="alternate" type="text/html"/>
-    <id>https://levifree.com/posts/ipad-productivity-tips/</id>
+    <link href="https://czy13724.github.io/posts/ipad-productivity-tips/" rel="alternate" type="text/html"/>
+    <id>https://czy13724.github.io/posts/ipad-productivity-tips/</id>
     <published>2024-01-02T00:00:00.000Z</published>
     <updated>2024-01-02T00:00:00.000Z</updated>
     <summary>从分屏浏览到台前调度，彻底释放 iPad 的办公潜能</summary>
@@ -4911,8 +4911,8 @@ pnpm exec tsc --noEmit
   </entry>
   <entry>
     <title>AMH 面板建站实战：从零部署高性能 WordPress 博客</title>
-    <link href="https://levifree.com/posts/amh-wordpress-installation-guide/" rel="alternate" type="text/html"/>
-    <id>https://levifree.com/posts/amh-wordpress-installation-guide/</id>
+    <link href="https://czy13724.github.io/posts/amh-wordpress-installation-guide/" rel="alternate" type="text/html"/>
+    <id>https://czy13724.github.io/posts/amh-wordpress-installation-guide/</id>
     <published>2023-12-25T00:00:00.000Z</published>
     <updated>2023-12-25T00:00:00.000Z</updated>
     <summary>基于 Azure B1s / VPS 的 Linux 环境配置与 AMH 面板使用全指南</summary>
@@ -4963,7 +4963,7 @@ systemctl disable firewalld
 <h2>第二阶段：安装 AMH 主机面板</h2>
 <p>AMH 是一款国内老牌的开源主机面板，特点是模块化、极简、占用资源少。</p>
 <h3>1. 执行安装脚本</h3>
-<p>访问 <a href="https://amh.sh/install.htm">AMH 官网安装页</a> 获取最新命令，或直接使用以下定制命令（Nginx 1.20 + MySQL 5.6 + PHP 8.0）：</p>
+<p>访问 <a href="https://amh.sh/">AMH 官网安装页</a> 获取最新命令，或直接使用以下定制命令（Nginx 1.20 + MySQL 5.6 + PHP 8.0）：</p>
 <pre><code>wget http://dl.amh.sh/amh.sh &amp;&amp; bash amh.sh nginx-1.20,mysql-5.6,php-8.0
 </code></pre>
 <blockquote>
@@ -4971,7 +4971,7 @@ systemctl disable firewalld
 </blockquote>
 <h3>2. 登录面板</h3>
 <p>安装完成后，通过浏览器访问 <code>http://你的IP:8888</code> 或 <code>https://你的IP:9999</code>。使用终端输出的默认账号密码登录。</p>
-<p><img src="https://levifree.com/images/posts/amh-wordpress-installation-guide/01-amh-login.png" alt="AMH 登录界面" /></p>
+<p><img src="https://czy13724.github.io/images/posts/amh-wordpress-installation-guide/01-amh-login.png" alt="AMH 登录界面" /></p>
 <h3>3. 安装必要软件扩展</h3>
 <p>登录面板后，进入 <strong>软件商店</strong>，建议安装以下扩展以支持 WordPress 运行：</p>
 <ul>
@@ -4998,7 +4998,7 @@ systemctl disable firewalld
 rewrite /wp-admin$ $scheme://$host$uri/ permanent;
 </code></pre>
 </blockquote>
-<p><img src="https://levifree.com/images/posts/amh-wordpress-installation-guide/02-create-vhost.png" alt="新增虚拟主机" /></p>
+<p><img src="https://czy13724.github.io/images/posts/amh-wordpress-installation-guide/02-create-vhost.png" alt="新增虚拟主机" /></p>
 <h3>2. 申请 SSL 证书</h3>
 <p>进入 <strong>网站</strong> -&gt; <strong>SSL证书</strong> -&gt; <strong>AMSSL</strong>：</p>
 <ul>
@@ -5006,7 +5006,7 @@ rewrite /wp-admin$ $scheme://$host$uri/ permanent;
 <li>勾选 <strong>一键自动配置</strong> (推荐 Let's Encrypt)。</li>
 <li>点击创建，等待证书签发并自动部署。</li>
 </ul>
-<p><img src="https://levifree.com/images/posts/amh-wordpress-installation-guide/03-ssl-config.png" alt="SSL 证书配置" /></p>
+<p><img src="https://czy13724.github.io/images/posts/amh-wordpress-installation-guide/03-ssl-config.png" alt="SSL 证书配置" /></p>
 <h3>3. 安装 PHP 扩展</h3>
 <p>WordPress 及其插件通常需要以下 PHP 扩展支持。进入 <strong>网站</strong> -&gt; <strong>PHP扩展</strong>，为 <code>lnmp01</code> 环境安装：</p>
 <ul>
@@ -5044,7 +5044,7 @@ define( 'FS_METHOD', 'direct' );
 </ol>
 <h3>3. 权限修正</h3>
 <p>这一步至关重要：在 <strong>文件</strong> 管理中，勾选 <code>web</code> 目录，点击 <strong>权限</strong>，将所有者改为 <code>www</code>，用户组改为 <code>www</code>，并勾选 <strong>递归处理</strong>。</p>
-<p><img src="https://levifree.com/images/posts/amh-wordpress-installation-guide/04-web-permissions.png" alt="目录权限设置" /></p>
+<p><img src="https://czy13724.github.io/images/posts/amh-wordpress-installation-guide/04-web-permissions.png" alt="目录权限设置" /></p>
 <hr />
 <h2>第五阶段：完成安装</h2>
 <p>打开浏览器访问你的域名，你应该能看到 WordPress 的安装欢迎界面。设置好站点标题、管理员账号密码，点击安装即可！</p>
@@ -5073,8 +5073,8 @@ define( 'FS_METHOD', 'direct' );
   </entry>
   <entry>
     <title>acme.sh 证书申请指南：免费、自动续期的泛域名 SSL/TLS 证书</title>
-    <link href="https://levifree.com/posts/acme-sh-free-ssl-certificate-guide/" rel="alternate" type="text/html"/>
-    <id>https://levifree.com/posts/acme-sh-free-ssl-certificate-guide/</id>
+    <link href="https://czy13724.github.io/posts/acme-sh-free-ssl-certificate-guide/" rel="alternate" type="text/html"/>
+    <id>https://czy13724.github.io/posts/acme-sh-free-ssl-certificate-guide/</id>
     <published>2023-12-24T00:00:00.000Z</published>
     <updated>2023-12-24T00:00:00.000Z</updated>
     <summary>从零开始：通过 Cloudflare API 实现全自动化 HTTPS 配置</summary>
@@ -5225,8 +5225,8 @@ acme.sh --install-cert -d example.com --ecc \
   </entry>
   <entry>
     <title>前端开发实战：如何使用 Charles 脚本进行 API 数据 Mock</title>
-    <link href="https://levifree.com/posts/javascript-mock-api-tutorial/" rel="alternate" type="text/html"/>
-    <id>https://levifree.com/posts/javascript-mock-api-tutorial/</id>
+    <link href="https://czy13724.github.io/posts/javascript-mock-api-tutorial/" rel="alternate" type="text/html"/>
+    <id>https://czy13724.github.io/posts/javascript-mock-api-tutorial/</id>
     <published>2023-12-22T00:00:00.000Z</published>
     <updated>2023-12-22T00:00:00.000Z</updated>
     <summary>告别后端依赖，利用本地代理工具自行构造测试场景</summary>
@@ -5337,8 +5337,8 @@ $done({ body: JSON.stringify(obj) });
   </entry>
   <entry>
     <title>Git 实战：三种方法让你的 Fork 仓库与上游保持同步</title>
-    <link href="https://levifree.com/posts/git-sync-fork-upstream-guide/" rel="alternate" type="text/html"/>
-    <id>https://levifree.com/posts/git-sync-fork-upstream-guide/</id>
+    <link href="https://czy13724.github.io/posts/git-sync-fork-upstream-guide/" rel="alternate" type="text/html"/>
+    <id>https://czy13724.github.io/posts/git-sync-fork-upstream-guide/</id>
     <published>2023-12-06T00:00:00.000Z</published>
     <updated>2023-12-06T00:00:00.000Z</updated>
     <summary>从点击按钮到自动化脚本：全方位掌握 Git Upstream 同步技巧</summary>
@@ -5396,7 +5396,7 @@ git push origin main
 <h3>1. 创建工作流文件</h3>
 <p>在你的仓库中，点击 <strong>Actions</strong> -&gt; <strong>New workflow</strong>，创建一个名为 <code>.github/workflows/sync.yml</code> 的文件。</p>
 <p>如果你 Fork 的仓库里已存在其他工作流，点击 <code>Actions</code> 后可能需要先点击 <code>New workflow</code>，如下图所示：
-<img src="https://levifree.com/images/posts/git-sync-fork-upstream-guide/01-create-workflow.png" alt="新建工作流" /></p>
+<img src="https://czy13724.github.io/images/posts/git-sync-fork-upstream-guide/01-create-workflow.png" alt="新建工作流" /></p>
 <h3>2. 填入配置代码</h3>
 <p>复制以下 YAML 内容，并<strong>务必修改第四步中的上游仓库地址</strong>。</p>
 <pre><code>name: Upstream Sync
@@ -5443,9 +5443,9 @@ jobs:
           exit 1
 </code></pre>
 <p>请参考下图说明进行修改：
-<img src="https://levifree.com/images/posts/git-sync-fork-upstream-guide/02-edit-config.png" alt="修改工作流配置" /></p>
+<img src="https://czy13724.github.io/images/posts/git-sync-fork-upstream-guide/02-edit-config.png" alt="修改工作流配置" /></p>
 <p>以下是配置完成后的完整代码示例图（注意：部分密钥无需手动填写）：
-<img src="https://levifree.com/images/posts/git-sync-fork-upstream-guide/03-full-workflow.jpg" alt="完整工作流示例" /></p>
+<img src="https://czy13724.github.io/images/posts/git-sync-fork-upstream-guide/03-full-workflow.jpg" alt="完整工作流示例" /></p>
 <h3>3. 注意事项</h3>
 <ul>
 <li><strong>首次运行</strong>：创建完文件后，建议切到 Actions 页面手动触发一次（Run workflow）以验证配置是否正确。</li>
