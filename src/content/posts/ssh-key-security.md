@@ -1,7 +1,7 @@
 ---
 title: "SSH 密钥认证与登录加固实战：从生成 Ed25519 到防锁死验收"
 published: 2025-11-05
-updated: 2026-11-25
+updated: 2026-12-26
 description: "通过 drop-in 配置、双终端热加载验证与 Fail2Ban 加固 Linux SSH，彻底关闭密码暴力破解入口并规避 cloud-init 覆盖与锁死风险。"
 tags: ["Linux", "SSH", "安全加固", "运维"]
 category: "Linux"
@@ -181,5 +181,5 @@ sudo fail2ban-client status sshd
 
 ## 延伸阅读
 
-- [Linux 服务器安全基线实战：新机上线前必须完成的 12 项加固](/posts/linux-server-security-baseline/)
+- [Linux 服务器安全基线实战：上线前的 8 类检查](/posts/linux-server-security-baseline/)
 - [个人站监控实战：用 Uptime Kuma 建立可行动的故障告警](/posts/self-hosted-monitoring-uptime-kuma-guide/)

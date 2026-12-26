@@ -1,19 +1,20 @@
 ---
 title: "OpenClaw 跨平台安装实战：Windows / Linux / macOS 一次讲清"
 published: 2026-02-24
+updated: 2026-12-26
 description: "按官方推荐路径完成安装、网关启动与基础健康检查，避免第一步就卡住"
 tags: ["AI", "OpenClaw", "安装", "教程"]
 category: "AI"
 ---
 
 如果你想长期用 OpenClaw，第一步不是“先接一堆渠道”，而是把网关基础跑稳。
-本文结合在多端环境下的实机部署与运维经验，系统梳理 Windows、Linux、macOS 的跨平台安装要点、网关自愈守护与常见故障排错。
+本文按[安装文档](https://docs.openclaw.ai/install)梳理不同平台的安装入口。先确认命令行版本和网关状态，再单独测试消息渠道，避免把安装问题和平台配置混在一起。
 
 ## 1. 安装前准备与系统基线
 
 在安装网关之前，请先确认底层运行时与系统依赖：
 
-- **Node.js**：建议使用 Node.js 22 LTS 或更高版本
+- **Node.js**：手动安装前用 `node --version` 核对版本。本次修订时，官方列出的要求为 24.x 分支至少 24.16.0，或 26.1.0 及以上版本。使用旧版 OpenClaw 时请查对应版本的说明。
 - **操作系统**：macOS (Apple Silicon / Intel)、Linux (Ubuntu 22.04+/Debian 12+)、Windows (强烈建议基于 WSL2 环境运行)
 
 安装器会自动检测 Node 环境与全局 CLI 权限。
@@ -98,32 +99,9 @@ sudo loginctl enable-linger $USER
 
 这样排错成本最低。
 
-## 7. 云平台部署怎么选（官方文档汇总）
+## 7. 是否需要迁到云端
 
-如果你不想本机常驻，也可以直接上云。按官方文档，常见路线：
-
-1. Railway（最快上手）
-- 一键模板 + 浏览器 `/setup` 向导
-- 关键点：挂载 `/data` 持久卷，否则重部署会丢状态
-
-2. Render（更偏 IaC）
-- 官方提供 `render.yaml` Blueprint
-- 关键变量：`SETUP_PASSWORD`、`OPENCLAW_STATE_DIR`、`OPENCLAW_WORKSPACE_DIR`
-- 免费层会休眠且无持久盘，适合演示不适合长期生产
-
-3. Fly.io（可做私有化硬化）
-- 适合需要更细粒度网络控制的人
-- 官方有 private 模式（无公网 IP），安全性更高
-
-4. VPS（通用）
-- 官方 VPS hub 汇总了 Hetzner/GCP/Oracle/Fly/Railway 等路线
-- 自由度最高，但需要你自己管监控、更新和备份
-
-选择建议：
-- 想最快体验：Railway
-- 想声明式管理：Render
-- 想做网络硬化：Fly.io private
-- 想完全可控：VPS
+如果只在本机主动使用，先测试关闭终端和重启系统后的网关状态。需要全天接收消息时，再比较常驻成本、数据卷和恢复方式。各平台的取舍见文末部署指南。
 
 ## 总结
 
@@ -135,10 +113,6 @@ OpenClaw 的安装不复杂，难点在于“系统差异 + 运行方式 + 安�
 - 安装（中文）：https://docs.openclaw.ai/zh-CN/install
 - 安装（英文）：https://docs.openclaw.ai/install
 - 平台说明（中文）：https://docs.openclaw.ai/zh-CN/platforms
-- Railway 部署：https://docs.openclaw.ai/install/railway
-- Render 部署：https://docs.openclaw.ai/install/render
-- Fly.io 部署：https://docs.openclaw.ai/install/fly
-- VPS 总览：https://docs.openclaw.ai/vps
 
 ## 延伸阅读
 

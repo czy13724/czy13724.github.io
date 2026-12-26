@@ -1,6 +1,7 @@
 ---
 title: "Jekyll SEO 技术优化清单：从可抓取到可排名的实战配置"
 published: 2024-07-16
+updated: 2026-12-26
 description: "Sitemap、结构化数据、Canonical 与内容聚合页，给个人博客一套可执行的 SEO 基线"
 tags: ["Jekyll", "SEO", "博客", "Web"]
 category: "Jekyll"
@@ -29,10 +30,10 @@ curl -I https://your-domain.com/sitemap.xml
 Jekyll 很容易因为分页、分类页或参数链接出现重复 URL。
 建议每篇文章都输出 canonical，指向唯一正式地址。
 
-示例（放在 `<head>`）：
+先把站点的 `url` 和 `baseurl` 配置为实际发布地址。在 `<head>` 中用 [Jekyll 的 absolute_url 过滤器](https://jekyllrb.com/docs/liquid/filters/)生成完整网址。如果 SEO 插件已生成 canonical，请直接检查构建结果，避免输出两份。
 
 ```html
-<link rel="canonical" href="{{ page.url | replace:'index.html','' }}">
+<link rel="canonical" href="{{ page.url | replace:'index.html','' | absolute_url }}">
 ```
 
 ## 3. 结构化数据（JSON-LD）

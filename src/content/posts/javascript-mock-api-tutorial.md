@@ -1,13 +1,11 @@
 ---
 title: "前端开发实战：如何使用 Charles 脚本进行 API 数据 Mock"
 published: 2023-12-22
+updated: 2026-12-26
 description: "告别后端依赖，利用本地代理工具自行构造测试场景"
 tags: ["JavaScript", "前端开发", "API调试", "Mock"]
 category: "JavaScript"
 ---
-
-> "Quality is not an act, it is a habit."  
-> "质量不是一种行为，而是一种习惯。"
 
 <div class="alert alert-info" role="alert">
   <strong>面向人群：</strong> 本文主要面向 Web 前端和移动端开发者。你将学习如何配合抓包工具（如 Charles 或 Fiddler），利用简单的脚本逻辑，在本地拦截并修改服务器响应，从而高效地测试 App 或网页的 UI 表现。

@@ -1,6 +1,7 @@
 ---
 title: "告别 git push -f：团队协作中的 Git Commit 规范指南"
 published: 2024-08-20
+updated: 2026-12-26
 description: "如何写出优雅的 Commit Message？Conventional Commits 最佳实践"
 tags: ["Git", "团队协作", "规范", "DevOps"]
 category: "Git"
@@ -93,7 +94,7 @@ git cz
 ## 常见报错与解决
 
 1.  **Husky 不生效？**
-    *   确保你执行过 `npm install` 并且脚本中触发了 `husky install`。
+    *   先确认项目使用的 Husky 版本。新项目可按 [Husky 入门文档](https://typicode.github.io/husky/get-started.html) 初始化，已有项目核对 `prepare` 和 `.husky/commit-msg`，避免重新初始化覆盖已有配置。
     *   在 CI 环境中，可能需要显式执行 `npm run prepare`。
 
 2.  **Windows 下的乱码或换行符问题**

@@ -1,6 +1,7 @@
 ---
 title: "Jekyll 构建报错排查手册：10 个最常见错误与修复步骤"
 published: 2024-04-22
+updated: 2026-12-26
 description: "从 Front Matter、依赖冲突到端口占用，给博客维护者一份可复制的故障处理流程"
 tags: ["Jekyll", "排错", "Ruby", "博客"]
 category: "Jekyll"
@@ -136,7 +137,7 @@ bundle exec jekyll serve
 ## 总结
 
 Jekyll 排错的关键是流程化，而不是临时猜测。
-把这 10 条高频问题掌握后，90% 的构建故障都能快速定位。
+排查时保留第一条报错，在同一目录、相同的 Ruby 和依赖版本下重跑构建。一次只改一个条件，才能确认哪项修改生效。
 
 ## 延伸阅读
 

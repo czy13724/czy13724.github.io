@@ -1,6 +1,7 @@
 ---
 title: "Docker Compose 网络与 DNS 故障排查：容器互通失败怎么查"
 published: 2025-12-08
+updated: 2026-12-26
 description: "从服务名解析、端口映射到网络隔离，系统定位 `connection refused` 与 `name not resolved`"
 tags: ["Docker", "Compose", "排错", "网络"]
 category: "Docker"
@@ -88,7 +89,7 @@ curl -I http://api:8080
 ## 总结
 
 Compose 网络故障的本质是“认知模型错误”。
-只要你把“容器内 localhost 只指向自己”这件事吃透，80% 的互访问题都能一次定位。
+遇到服务互访失败，先记下请求从哪个容器发出。两个独立容器里的 `localhost` 通常指向各自的网络环境，排查时还要区分服务名解析、目标端口和服务就绪状态。
 
 ## 延伸阅读
 

@@ -1,6 +1,7 @@
 ---
 title: "OpenClaw 入门与安全实战：为什么它火，以及个人用户该怎么用"
 published: 2026-03-08
+updated: 2026-12-26
 description: "从 0 到 1 跑通 OpenClaw，并用最小风险方式接入真实消息渠道"
 tags: ["AI", "OpenClaw", "Agent", "安全"]
 category: "AI"
@@ -44,7 +45,7 @@ category: "AI"
 
 前置：
 
-- Node.js >= 22
+- 先用 `node --version` 对照[官方安装要求](https://docs.openclaw.ai/install)。具体版本与各系统的安装方式见[跨平台安装笔记](/posts/openclaw-install-windows-linux-macos/)。
 - 你选择的模型供应商凭据
 
 安装与初始化：

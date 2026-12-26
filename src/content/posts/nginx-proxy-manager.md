@@ -1,6 +1,7 @@
 ---
 title: "Docker 部署 Nginx Proxy Manager: 小白也能搞定反向代理"
 published: 2025-02-20
+updated: 2026-12-26
 description: "告别繁琐的 Nginx 配置文件，用可视化面板轻松管理 SSL 证书与域名转发"
 tags: ["Docker", "Nginx", "Server", "教程"]
 category: "Docker"
@@ -59,20 +60,18 @@ docker-compose up -d
 
 ## 3. 初始化配置
 
-1.  访问 `http://<服务器IP>:81`。
-2.  默认登录账号：`admin@example.com`，密码：`changeme`。
-3.  首次登录后务必修改邮箱和密码。
+按[官方安装说明](https://nginxproxymanager.com/setup/)在受信任的管理环境完成初始化。请确认管理端口仅向管理人员开放，使用当前版本的初始设置流程。
 
-## 4. 实战：转发 Portainer 面板
+## 4. 实战：转发同一 Docker 网络中的服务
 
-假设你的 Portainer 运行在 `http://127.0.0.1:9000`，你想用 `portainer.你的域名.com` 访问。
+以下示例假设代理和上游已经加入同一个自定义 Docker 网络，上游的服务名为 `blog`，并在容器内的 8080 端口提供 HTTP。两个独立 Compose 项目默认未必共享网络，请先核对[官方的 Docker 网络示例](https://nginxproxymanager.com/advanced-config/)。
 
 1.  **添加 Proxy Host**：点击 Dashboard 的 "Proxy Hosts" -> "Add Proxy Host"。
 2.  **Details 选项卡**：
-    *   Domain Names: `portainer.你的域名.com`
+    *   Domain Names: `blog.example.com`（替换为自己的域名）
     *   Scheme: `http`
-    *   Forward Hostname / IP: `172.17.0.1` (这是 Docker 网桥的宿主机 IP，或者填公网 IP)
-    *   Forward Port: `9000`
+    *   Forward Hostname / IP: `blog`
+    *   Forward Port: `8080`
     *   勾选 `Block Common Exploits` (基础防护)。
 3.  **SSL 选项卡**：
     *   SSL Certificate: 选择 "Request a new SSL Certificate"。
@@ -80,7 +79,7 @@ docker-compose up -d
     *   填写 Email 并同意协议。
 4.  **保存**：点击 Save。等待几秒钟，NPM 会自动验证域名并申请证书。
 
-搞定！现在你可以通过安全的 HTTPS 链接访问你的面板了。
+保存后确认域名的证书与页面内容，避免把代理管理页当成博客首页。
 
 ## 常见坑点与排查
 
@@ -91,7 +90,7 @@ docker-compose up -d
 
 2.  **502 Bad Gateway**
     *   **IP 填写错误**: 在 Forward Hostname 中，千万**不要填 `127.0.0.1`**（除非 NPM 网络模式为 host）。
-    *   **正确做法**: 填写 Docker 容器的局域网 IP，或者宿主机的内网 IP（如 `172.17.0.1`）。
+    *   **上游地址**　核对两个容器是否共享网络，服务名能否解析，端口是否为上游容器的监听端口。宿主机网桥的地址会因环境而异。
 
 3.  **上传文件限制**
     *   默认 Nginx 配置限制了上传大小。如果遇到上传大文件失败，需要在 NPM 的 Proxy Host 配置 -> **Advanced** 中添加：

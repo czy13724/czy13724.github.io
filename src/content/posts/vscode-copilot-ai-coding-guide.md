@@ -1,7 +1,7 @@
 ---
 title: "VS Code + GitHub Copilot 工程化工作流：自定义指令、上下文管理与代码审查"
 published: 2024-05-15
-updated: 2026-11-25
+updated: 2026-12-26
 description: "告别把 Copilot 当聊天玩具：配置仓库级 copilot-instructions.md、上下文引用边界与提交前类型/Diff 门禁的实操手册。"
 tags: ["VS Code", "AI 编程", "GitHub Copilot", "工作流"]
 category: "VS Code"
@@ -68,11 +68,12 @@ Copilot Chat 和代码生成会自动读取仓库根目录下的 `.github/copilo
 在 Copilot Chat 或 Inline Chat（`Cmd + I` / `Ctrl + I`）里，显式指定引用范围比依赖开放标签页靠谱得多：
 
 - **定位类型问题**：`#file:src/utils/url-utils.ts` + `#file:src/layouts/Layout.astro`，明确要求“只修改调用边界，保持其余导出签名不变”。
-- **先写失败测试再补实现**：选中目标函数接口定义 `#selection`，提示词模板：
+- **先写失败测试再补实现**：下面是以本站函数为例的提示词。`tests/url-utils.test.mjs` 是拟新增的示例路径，实际项目应先确认测试入口和 TypeScript 加载方式。
 
 ```text
 基于 #file:src/utils/url-utils.ts 的 isAdDisallowedPath 函数签名，
-在 #file:tests/url-utils.test.mjs 中补充边界测试用例（根路径、子路径、前缀相似但非同路径、含404路径），
+对照 src/config/siteConfig.ts 的 adPaths，在 tests/url-utils.test.mjs 中新增测试，
+包括允许路径、前缀相同的其他文章、首页和 404 页面，
 使用 Node 内置 node:test 与 node:assert/strict，不要引入第三方测试库。
 ```
 

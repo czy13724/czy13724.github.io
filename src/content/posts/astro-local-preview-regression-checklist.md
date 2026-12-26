@@ -1,6 +1,7 @@
 ---
 title: "Astro 本地预览验收清单：发布前用 15 分钟发现导航、资源与交互问题"
 published: 2026-05-28
+updated: 2026-12-26
 description: "一份适用于现代 Astro 静态博客的高效回归清单，覆盖静态诊断、生产预览、SEO 探针与常见构建盲区排查"
 tags: ["Astro", "静态网站", "质量工程", "前端运维", "CI/CD"]
 category: "Astro"
@@ -101,39 +102,16 @@ pnpm astro preview --port 4321
 
 ---
 
-## 四、自动化回归脚本封装
+## 四、本站如何复查生产产物
 
-为了将上述步骤标准化，可以在项目根目录编写自动化验收脚本 `scripts/verify-release.sh`：
+在本项目根目录运行下面的命令。它先生成 `dist`，再运行 `scripts/verify-dist.mjs`。如果刚刚已经完成构建，只需要单独执行第二条。
 
 ```bash
-#!/usr/bin/env bash
-set -e
-
-echo "=== [1/4] 运行 Astro 类型诊断 ==="
-./node_modules/.bin/astro check
-
-echo "=== [2/4] 执行生产构建 ==="
-pnpm build
-
-echo "=== [3/4] 验证 SEO 与发布文件 ==="
-for file in ads.txt robots.txt .nojekyll; do
-  if [ ! -f "dist/$file" ]; then
-    echo "错误：dist/$file 缺失！"
-    exit 1
-  fi
-done
-echo "所有必要探针文件检查通过！"
-
-echo "=== [4/4] 验证完成，可安全执行推送 ==="
+pnpm run verify
+# 复查现有 dist 时使用
+node scripts/verify-dist.mjs
 ```
 
-将该脚本配置到 `package.json` 的 `scripts` 中：
-```json
-{
-  "scripts": {
-    "verify": "bash scripts/verify-release.sh"
-  }
-}
-```
+脚本会逐页核对规范网址、站内图片和正文跨文章链接，并比较实际广告入口与配置清单。想验证脚本确实能发现错误，可以按[图片 404 排查示例](/posts/astro-static-assets-404-debugging/)在内存里替换一条头像路径，再观察退出码。
 
-每次在执行 `git push` 前运行 `pnpm verify`，15 分钟的严谨自检不仅能保护你的读者体验，更能让站点在面临搜索引擎与 AdSense 质量审计时，始终呈现出无死角、高水准的专业技术品质。
+构建检查不会点击菜单或切换主题。最后在生产预览里走一遍上表中的页面跳转，记录浏览器、访问路径和实际结果，再决定是否发布。

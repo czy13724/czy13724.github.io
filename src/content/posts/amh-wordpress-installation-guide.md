@@ -1,97 +1,30 @@
 ---
-title: "AMH 面板建站实战：从零部署高性能 WordPress 博客"
+title: "AMH 面板部署 WordPress：从空站点到文章页验收"
 published: 2023-12-25
-description: "基于 Azure B1s / VPS 的 Linux 环境配置与 AMH 面板使用全指南"
+updated: 2026-12-26
+description: "用站点目录、证书、数据库和固定链接四个检查点，定位首页能开但文章打不开等问题。"
 tags: ["WordPress", "AMH面板", "Linux", "建站教程"]
 category: "WordPress"
 ---
 
-> "A man is not old until his regrets take place of his dreams."
-> "只有当遗憾取代了梦想，人才算老。"
+这篇笔记最初记录了 2023 年在 Azure B1s 上建站的过程。旧面板中的环境名和目录只适用于当时的机器。下面以一个新建的空站点为例，按每一步能检查到的结果来说明。若要改已有站点，请先备份文件和数据库。
 
-<div class="alert alert-info" role="alert">
-  <strong>教程概览：</strong> 本文将手把手教你如何在一台全新的 Linux 服务器（如 Azure B1s）上，配置系统环境、安装 AMH 开源主机面板，并最终部署一个运行在 PHP 8.0 环境下的 WordPress 博客。
-</div>
+## 第一阶段：确认服务器能运行所选版本
 
-## 第一阶段：服务器基础环境配置
+先看 [WordPress 推荐环境](https://wordpress.org/about/requirements/)，再到 [AMH 官网](https://amh.sh/)核对系统支持和可安装组件。本次修订时，WordPress 推荐 PHP 8.3 或更高版本，数据库使用 MariaDB 10.11 或 MySQL 8.4 及以上版本，并支持 HTTPS。面板中能选到旧版 PHP，不代表它适合新站。
 
-在安装面板之前，我们需要对 Linux 服务器进行一些必要的初始化设置。本教程以 **Azure B1s** (CentOS/AlmaLinux 系) 为例，其他 VPS 操作类似。
+小内存机器先用 `free -h` 和 `df -h` 了解余量。保留系统已有的交换空间和防火墙配置。若资源不足，先确认数据库和 PHP 进程的实际占用，再决定是否调整配置。
 
-### 1. 更新系统与安装基础工具
+## 第二阶段：准备面板和站点信息
 
-```bash
-# 安装 YUM 增强工具并更新系统
-yum install -y yum-utils
-yum update -y
-```
+按 AMH 官网与当前系统匹配的说明安装，使用安装结果提供的管理入口。把下面四项记在自己的部署记录中，后续遇到默认欢迎页、证书不匹配或文章页 404 时，可以逐层排查。
 
-### 2. 配置 Swap 虚拟内存 (关键)
-
-对于像 Azure B1s 这样内存较小（1G）的服务器，开启 Swap 是防止数据库崩溃的关键，建议配置 4G - 8G Swap。
-
-```bash
-# 1. 停止并删除 Azure 默认的临时 Swap (如果有)
-swapoff /mnt/resource/swapfile
-rm -rf /mnt/resource/swapfile
-sed -i "/'\/mnt/resource/swapfile swap swap defaults 0 0'//" /etc/fstab
-
-# 2. 创建新的 Swap 文件 (8G)
-dd if=/dev/zero of=/swapfile bs=1024 count=8388608
-
-# 3. 设置权限并格式化
-chmod 600 /swapfile
-mkswap /swapfile
-swapon /swapfile
-
-# 4. 设置开机自动挂载
-echo '/swapfile swap swap sw 0 0' | tee -a /etc/fstab
-
-# 5. 验证
-free -m
-```
-
-### 3. 系统优化配置
-
-```bash
-# 设置时区为上海
-timedatectl set-timezone Asia/Shanghai
-
-# 关闭系统防火墙 (推荐使用云服务商的安全组管理端口)
-systemctl stop firewalld
-systemctl disable firewalld
-```
-
----
-
-## 第二阶段：安装 AMH 主机面板
-
-AMH 是一款国内老牌的开源主机面板，特点是模块化、极简、占用资源少。
-
-### 1. 执行安装脚本
-
-访问 [AMH 官网安装页](https://amh.sh/) 获取最新命令，或直接使用以下定制命令（Nginx 1.20 + MySQL 5.6 + PHP 8.0）：
-
-```bash
-wget http://dl.amh.sh/amh.sh && bash amh.sh nginx-1.20,mysql-5.6,php-8.0
-```
-
-> **提示**：如果提示 `wget: command not found`，请先执行 `yum install -y wget`。安装过程大约需要 15-30 分钟。
-
-### 2. 登录面板
-
-安装完成后，通过浏览器访问 `http://你的IP:8888` 或 `https://你的IP:9999`。使用终端输出的默认账号密码登录。
-
-![AMH 登录界面](/images/posts/amh-wordpress-installation-guide/01-amh-login.png)
-
-### 3. 安装必要软件扩展
-
-登录面板后，进入 **软件商店**，建议安装以下扩展以支持 WordPress 运行：
-*   **amrewrite**: 伪静态规则管理
-*   **amssl**: SSL 证书自动申请
-*   **pecl_redis / redis**: 缓存支持 (可选，性能优化)
-*   **php-generic**: PHP 通用扩展管理
-
----
+| 需要记录 | 示例 | 在哪里复核 |
+| --- | --- | --- |
+| 访问域名 | `example.com` | DNS 记录与虚拟主机绑定的域名 |
+| 运行环境 | `lnmp01` | 站点使用的 PHP 版本与扩展 |
+| 网站根目录 | 该站点的 `web/` | 面板中的虚拟主机详情 |
+| 数据库 | `wordpress_db` | 数据库管理中的实际库名与站点专用用户 |
 
 ## 第三阶段：部署 WordPress 网站
 
@@ -99,9 +32,9 @@ wget http://dl.amh.sh/amh.sh && bash amh.sh nginx-1.20,mysql-5.6,php-8.0
 
 进入 **网站** -> **虚拟主机** -> **新增虚拟主机**：
 *   **主标识域名**: 填写你的域名 (如 `example.com`)
-*   **运行环境**: 选择 `lnmp01`
+*   **运行环境**: 选择上一步核对过的环境
 *   **网络**: 勾选 `HTTPS`，端口自动设置为 443
-*   **URL重写规则**: 这里选择 `wordpress2` 规则（非常重要，否则文章页 404）
+*   **URL 重写规则**: 选择适用于 WordPress 的规则。旧环境中的名称是 `wordpress2`，具体以当前面板为准。
 
 > **WordPress Nginx 伪静态规则参考**:
 > ```nginx
@@ -111,8 +44,6 @@ wget http://dl.amh.sh/amh.sh && bash amh.sh nginx-1.20,mysql-5.6,php-8.0
 > rewrite /wp-admin$ $scheme://$host$uri/ permanent;
 > ```
 
-![新增虚拟主机](/images/posts/amh-wordpress-installation-guide/02-create-vhost.png)
-
 ### 2. 申请 SSL 证书
 
 进入 **网站** -> **SSL证书** -> **AMSSL**：
@@ -120,11 +51,11 @@ wget http://dl.amh.sh/amh.sh && bash amh.sh nginx-1.20,mysql-5.6,php-8.0
 *   勾选 **一键自动配置** (推荐 Let's Encrypt)。
 *   点击创建，等待证书签发并自动部署。
 
-![SSL 证书配置](/images/posts/amh-wordpress-installation-guide/03-ssl-config.png)
+用浏览器打开目标域名，核对证书覆盖的主机名。若计划同时使用根域名和 `www`，两个地址都要核对。
 
 ### 3. 安装 PHP 扩展
 
-WordPress 及其插件通常需要以下 PHP 扩展支持。进入 **网站** -> **PHP扩展**，为 `lnmp01` 环境安装：
+WordPress 及其插件通常需要以下 PHP 扩展支持。进入 **网站** -> **PHP扩展**，按实际运行环境与插件要求选择：
 *   `fileinfo`
 *   `exif`
 *   `imagick` (图像处理)
@@ -144,38 +75,26 @@ WordPress 及其插件通常需要以下 PHP 扩展支持。进入 **网站** ->
 https://cn.wordpress.org/latest-zh_CN.tar.gz
 ```
 
-下载完成后，选择文件点击 **智能解压**。解压后将 `wordpress` 文件夹内的所有文件 **移动** 到 `web` 根目录下，并删除默认的 `index.html`。
+下载完成后解压。若计划从域名根路径访问，先检查 `index.php` 和 `wp-admin/` 是否直接位于站点根目录。如果它们在 `web/wordpress/` 下，浏览器访问的入口就可能变成 `/wordpress/`。确认站点为空后再移动文件，保留原有文件的备份。
 
 ### 2. 配置数据库连接
 
-1.  将 `wp-config-sample.php` 重命名为 `wp-config.php`。
-2.  在线编辑该文件，填入数据库信息：
+在面板新建数据库与站点专用用户，授权范围限定为该站点的库。按 [WordPress 安装手册](https://developer.wordpress.org/advanced-administration/before-install/howto-install/) 打开安装向导，填写实际库名、用户名、密码与数据库主机。若无法自动生成 `wp-config.php`，按向导说明手动创建。
 
-```php
-define( 'DB_NAME', 'wordpress_db' ); // 你的数据库名
-define( 'DB_USER', 'root' );         // 你的数据库用户名
-define( 'DB_PASSWORD', '你的密码' ); // 你的数据库密码
-define( 'DB_HOST', 'localhost' );
-define( 'DB_CHARSET', 'utf8' );
+### 3. 核对目录权限
 
-// 性能优化参数
-define( 'WP_MEMORY_LIMIT', '256M' );
-define( 'FS_METHOD', 'direct' );
-```
+用媒体库上传一张测试图片。如果文章可访问而上传失败，先核对站点实际运行用户和 `wp-content/uploads` 的写入权限。不要直接对整个网站递归修改所有者。
 
-3.  回到面板 **数据库** 管理，创建一个名为 `wordpress_db` 的空数据库（名称需与配置文件一致）。
+## 第五阶段：验收首页与文章页
 
-### 3. 权限修正
+安装后发布一篇测试文章，保存固定链接设置，再用未登录的浏览器窗口分别打开首页、文章和媒体文件。
 
-这一步至关重要：在 **文件** 管理中，勾选 `web` 目录，点击 **权限**，将所有者改为 `www`，用户组改为 `www`，并勾选 **递归处理**。
-
-![目录权限设置](/images/posts/amh-wordpress-installation-guide/04-web-permissions.png)
-
----
-
-## 第五阶段：完成安装
-
-打开浏览器访问你的域名，你应该能看到 WordPress 的安装欢迎界面。设置好站点标题、管理员账号密码，点击安装即可！
+| 现象 | 优先检查 |
+| --- | --- |
+| 看到面板默认欢迎页 | 域名绑定、站点根目录和默认首页文件的优先级 |
+| 首页能开，只有文章固定链接返回 404 | 用默认链接格式对照，核对当前虚拟主机的重写规则 |
+| 文章正常，配图打不开 | 查看图片实际 URL、上传目录和文件读取权限 |
+| 切换到 `www` 后证书报错 | 先检查证书覆盖范围，再处理跳转 |
 
 ### 进阶优化建议：WWW 跳转
 

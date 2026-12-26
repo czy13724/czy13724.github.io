@@ -1,7 +1,7 @@
 ---
 title: "个人站监控实战：用 Uptime Kuma 建立可行动的故障告警"
 published: 2025-05-21
-updated: 2026-10-28
+updated: 2026-12-26
 description: "拒绝告警疲劳；从独立部署架构、关键字防伪探针、SSL 提前预警到 Telegram 告警模板设计，全流程落地高可用监控"
 tags: ["运维", "监控", "Docker", "Uptime Kuma", "高可用", "Telegram Bot"]
 category: "运维"
@@ -87,7 +87,7 @@ server {
 ### 1. HTTP(s) - 关键字探针（防御 CDN 虚假 200）
 - **常规误区**：单纯检测 HTTP 状态码 200。当遇到 Cloudflare 盾机拦截、验证码挑战页、或者反向代理返回了“403 Forbidden”但 HTTP 头写成 200 时，普通监控会误以为站点正常。
 - **最佳实践**：监控类型选择 `HTTP(s) - Keyword`。监控 URL 填写首页地址，关键字填写站点的独有文案（例如网站标题 `Levi Blog` 或博主昵称）。只有当响应体中真正渲染出该关键字时，探针才判定为正常。
-- **重试阈值**：检测间隔建议设为 **120 秒**，连续失败次数设为 **3 次**。既能避免瞬时丢包误报，又能保证在故障发生 6 分钟内准时送达通知。
+- **重试阈值**：检测间隔建议设为 **120 秒**，连续失败次数设为 **3 次**。这是一组示例值。实际延迟还包括请求超时、重试间隔和通知渠道耗时。用测试目标记录故障开始、状态变更、消息到达三个时刻，再按结果调整。
 
 ### 2. TLS/SSL 证书到期倒计时探针
 - **痛点**：acme.sh 或 Let's Encrypt 脚本可能因 DNS API Token 过期导致自动续期失败。
@@ -108,7 +108,7 @@ curl -fsS -m 10 --retry 3 "https://status.yourdomain.com/api/push/YOUR_PUSH_TOKE
 
 ## 四、打通 Telegram 机器人高优先级告警
 
-在个人通知渠道中，Telegram Bot 的推送可靠性远高于容易被丢进垃圾箱的普通邮件：
+我把 Telegram Bot 作为一个通知渠道。选用邮件或即时消息时，都要单独验证手机能收到通知。
 
 1. 在 Telegram 联系 `@BotFather` 创建属于你的告警机器人，获取 `Bot Token`；
 2. 获取你的私聊 `Chat ID`（可联系 `@userinfobot` 获取）；
@@ -130,6 +130,6 @@ curl -fsS -m 10 --retry 3 "https://status.yourdomain.com/api/push/YOUR_PUSH_TOKE
 Uptime Kuma 内置了非常美观的 Public Status Page。你可以将博客的主页监控、API 节点、RSS 源与图床状态汇聚成公开页面，挂载到博客页脚：
 
 - 增强访客和合作伙伴对你网站运维水平的信心；
-- 在向 Google AdSense 或赞助商展示站点健康度时，提供无可辩驳的高可用运行记录。
+- 按监控记录核对故障发生与恢复时间，注明检测间隔和监控未运行的时段。
 
 监控的终极目的从来不是制造焦虑，而是让你在安心工作与安稳睡眠的同时，对自己的数字资产保持百分之百的掌控力。

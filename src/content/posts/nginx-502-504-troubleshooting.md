@@ -1,6 +1,7 @@
 ---
 title: "Nginx 502/504 排错指南：反向代理常见故障的定位与修复"
 published: 2025-06-28
+updated: 2026-12-26
 description: "从上游服务、超时配置到网络连通性，一步步排查 Bad Gateway 和 Gateway Timeout"
 tags: ["Nginx", "排错", "运维", "Server"]
 category: "Nginx"
@@ -11,8 +12,8 @@ category: "Nginx"
 
 ## 1. 先区分 502 与 504
 
-- 502：Nginx 能联系上游，但上游返回异常或连接失败。
-- 504：Nginx 等待上游超时。
+- [502](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/502) 表示代理没有得到有效的上游响应。连接被拒绝也可能触发这个错误。
+- [504](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/504) 表示代理未能及时收到上游响应。
 
 这一区分会决定你排查的方向。
 
@@ -23,11 +24,13 @@ sudo tail -n 200 /var/log/nginx/error.log
 sudo tail -n 200 /var/log/nginx/access.log
 ```
 
-重点关注：
+按时间、请求路径和请求 ID（如果有）对齐访问日志与错误日志。下面是用于练习判断的示例片段，实际排查要以同一请求的日志为准。
 
-- `connect() failed`
-- `upstream timed out`
-- `no live upstreams`
+| 访问记录示例 | 同期错误关键词 | 先查什么 |
+| --- | --- | --- |
+| `GET /posts/ 502` | `connect() failed` | 报错的目标地址和端口是否与服务监听位置一致 |
+| `GET /posts/ 504` | `upstream timed out while reading response header` | 同一时段应用开始处理请求的时间与返回耗时 |
+| `GET /posts/ 502` | `no live upstreams` | 上游组是否还有可用实例 |
 
 ## 3. 验证上游服务是否存活
 

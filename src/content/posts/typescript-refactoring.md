@@ -1,7 +1,7 @@
 ---
 title: "TypeScript 存量代码重构实战：用类型收窄与边界校验消除隐性 Bug"
 published: 2025-01-10
-updated: 2026-11-25
+updated: 2026-12-26
 description: "一套可直接落地的 TypeScript 存量代码重构 SOP：从开启严格编译基线、信任边界 unknown 收窄、可辨识联合替代标志位，到增量测试验证。"
 tags: ["TypeScript", "重构", "代码质量", "类型系统"]
 category: "TypeScript"
@@ -76,6 +76,15 @@ export function parseFeedConfig(raw: string): FeedConfig | null {
 }
 ```
 
+可以用下面三个输入检查解析结果。第一条验证正常值，第二条是合法 JSON 但字段不合格，第三条连 JSON 语法都不完整。
+
+```ts
+import assert from "node:assert/strict";
+assert.deepEqual(parseFeedConfig('{"title":"Blog","limit":2}'), { title: "Blog", limit: 2 });
+assert.equal(parseFeedConfig('{"title":"Blog","limit":0}'), null);
+assert.equal(parseFeedConfig('{"title":'), null);
+```
+
 ### 3. 用可辨识联合（Discriminated Union）替换布尔标志位和魔术数字
 
 常见“坏味道”是把加载中、成功、失败全塞进一个大对象：`{ isLoading: boolean; data?: T; error?: string }`，结果经常出现 `isLoading === true` 且 `error !== undefined` 的非法状态。用 `status` 判别字段拆开，并加上 `never` 穷尽检查：
@@ -111,7 +120,7 @@ export function renderStatusLabel<T>(state: RequestState<T>): string {
 
 ### 4. 从混杂 I/O 的函数里抽离纯计算核心
 
-不要把“读配置 + 路径拼接 + 字符串解析 + 写文件”全写在一个 150 行的异步函数里。把纯逻辑（例如 URL 规范化、数据过滤、XML 转义）抽成不依赖 DOM 或文件系统的纯函数，测试直接测纯函数即可覆盖 90% 的分支漏洞。
+不要把“读配置 + 路径拼接 + 字符串解析 + 写文件”全写在一个 150 行的异步函数里。把纯逻辑（例如 URL 规范化、数据过滤、XML 转义）抽成不依赖 DOM 或文件系统的纯函数，可以直接给纯函数输入边界值，再单独验证读写文件的部分。
 
 ### 5. 小步验证并清除非空断言（`!`）
 

@@ -1,15 +1,15 @@
 ---
 title: "Next.js App Router 实战指南：服务端组件、缓存语义与数据边界设计"
 published: 2024-03-25
-updated: 2026-11-25
-description: "修正过时的 Next.js 14 默认缓存认知：详解 Next.js 15+ App Router 的默认动态策略、RSC/Client 边界隔离与 Server Actions 失效刷新。"
+updated: 2026-12-26
+description: "修正过时的 Next.js 14 默认缓存认知：详解 Next.js 15+ App Router 的数据获取与静态预渲染、RSC/Client 边界隔离与 Server Actions 失效刷新。"
 tags: ["React", "Next.js", "App Router", "全栈开发"]
 category: "React"
 ---
 
 ## 复盘背景
 
-旧版文章只写了 `fetch` 默认缓存（那是 Next.js 14 的旧行为）。从 **Next.js 15** 开始，官方已经扭转了这个最容易让开发者踩坑的默认值——**`fetch`、Route Handlers (`GET`) 与客户端路由缓存默认均不再激进缓存**，需要缓存时必须显式声明。
+在 App Router 里，单次 `fetch` 的缓存选项与整页何时生成是两个问题。按 [Next.js 的 fetch 说明](https://nextjs.org/docs/app/api-reference/functions/fetch)，默认模式下，开发环境和生产构建可能表现不同。静态预渲染时，构建阶段就能取到数据。使用请求时 API 的路由则可能在收到请求后才取数据。
 
 如果在 2025–2026 年还按旧文章认知去写项目，很容易出现两个极端：要么误以为 `fetch` 自动缓存导致数据库压力飙升，要么因为把 `"use client"` 加得太靠上层，把服务端密钥或庞大依赖意外打进浏览器 Bundle。这篇重写按照当前最新的 App Router 语义重做了一遍工程实践 SOP。
 
@@ -45,8 +45,8 @@ src/
 ### 2. 明确 Next.js 15+ 的 `fetch` 与路由缓存语义
 
 ```ts
-// 1) 默认行为（Next.js 15+）：每次请求实时拉取（等价于 no-store）
-const liveRes = await fetch("https://api.example.com/stats");
+// 1) 需要在请求时获取最新统计值，显式指定 no-store
+const liveRes = await fetch("https://api.example.com/stats", { cache: "no-store" });
 
 // 2) 静态/定时增量再生成（显式开启缓存与按 Tag 失效）
 const cachedRes = await fetch("https://api.example.com/posts", {
@@ -140,7 +140,7 @@ export async function likePostAction(slug: string): Promise<number> {
 
 ## 真实踩坑复盘与排查记录
 
-1. **现象：为了图省事在 `app/layout.tsx` 加了 `"use client"`，结果首屏 JS 暴涨且全站 SSR 失效**
+1. **现象：为了图省事在 `app/layout.tsx` 加了 `"use client"`，结果客户端需要下载更多 JS**
    - **定位**：App Router 中一旦父级文件声明 `"use client"`，其内部所有静态导入的子组件都会自动被拉入客户端打包边界。
    - **解决**：始终把 `layout.tsx` 和页面入口 `page.tsx` 保持为 Server Component，只把真正需要浏览器交互的局部组件拆出为叶子节点，或通过 `children` 插槽穿透服务端渲染结果。
 

@@ -1,8 +1,8 @@
 ---
 title: "Python 批量文件重命名工程化实践：支持 Dry-Run、冲突保护与回滚日志"
 published: 2024-12-12
-updated: 2026-11-25
-description: "淘汰会静默覆盖文件的 os.rename 短脚本，用 Python 标准库 pathlib + 两阶段暂存重命名 + JSON 回滚清单打造零数据丢失的 CLI 工具。"
+updated: 2026-12-26
+description: "用 pathlib 实现自然排序、预览与两阶段重命名。用缺失文件和同名冲突两个反例检查回滚是否会提前动到文件。"
 tags: ["Python", "自动化", "CLI", "脚本"]
 category: "Python"
 ---
@@ -15,17 +15,17 @@ category: "Python"
 2. 碰到 `a.jpg -> b.jpg` 和 `b.jpg -> a.jpg` 这种环状重命名，单步改名会直接撞车；
 3. 改完发现排序错了想还原，因为没有映射日志，只能对着文件名一条条手动猜。
 
-这次重写不引入任何第三方包，只用 Python 3.11+ 标准库（`pathlib`、`argparse`、`json`、`uuid`），把脚本改造成带 `--dry-run` 预览、两阶段安全改名和 `--rollback` 一键回滚的工程级 CLI 工具。
+这次重写不引入任何第三方包，只用 Python 3.11+ 标准库（`pathlib`、`argparse`、`json`、`uuid`），把脚本改造成带 `--dry-run` 预览、两阶段安全改名和 `--rollback` 回滚的命令行示例。请先在副本上试用。
 
 ## 前置条件与输入参数
 
 - **运行环境**：Python 3.11+（macOS / Linux / Windows 通用，无需 `pip install`）。
 - **核心参数**：
-  - `directory`：目标文件夹路径（只处理当前层级普通文件，不递归子目录、不碰隐藏文件）。
+  - `directory`：目标文件夹路径（只处理当前层级普通文件，不递归子目录、跳过点开头的文件和符号链接）。
   - `--prefix`：新文件名前缀（默认 `asset`）。
   - `--ext`：扩展名白名单过滤（如 `.jpg,.png,.webp`）。
   - `--apply`：显式确认执行落盘；**未传 `--apply` 时默认进入 dry-run 预览模式**。
-  - `--rollback <manifest.json>`：根据历史映射清单逆序恢复原文件名。
+  - `--rollback <manifest.json>`：只使用自己生成且未改动的清单，核对清单中的绝对路径后恢复原名。
 
 ## 操作步骤（SOP）
 
@@ -38,7 +38,6 @@ from __future__ import annotations
 import argparse
 import json
 import re
-import sys
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -53,7 +52,7 @@ def natural_sort_key(path: Path) -> list[int | str]:
 def collect_files(target_dir: Path, extensions: set[str] | None) -> list[Path]:
     files = []
     for entry in target_dir.iterdir():
-        if not entry.is_file() or entry.name.startswith("."):
+        if entry.is_symlink() or not entry.is_file() or entry.name.startswith("."):
             continue
         if entry.name.startswith("rename-manifest-") and entry.suffix == ".json":
             continue
@@ -72,52 +71,35 @@ def build_plan(files: list[Path], prefix: str, start: int, width: int) -> list[t
     return plan
 
 
-def validate_no_external_collision(plan: list[tuple[Path, Path]]) -> None:
+def validate_plan(plan: list[tuple[Path, Path]]) -> None:
     sources = {src for src, _ in plan}
-    targets = [dst for _, dst in plan]
-    if len(targets) != len(set(targets)):
-        raise ValueError("重命名计划存在重复目标文件名，已中止。")
-    # macOS 默认 APFS 大小写不敏感，统一按小写路径检查外部冲突
-    sources_lower = {str(p).lower() for p in sources}
-    for _, dst in plan:
-        if dst.exists() and str(dst).lower() not in sources_lower:
-            raise FileExistsError(f"目标文件已存在且不在本批次源列表中: {dst.name}")
+    targets = {str(dst).casefold() for _, dst in plan}
+    if not plan or len(sources) != len(plan) or len(targets) != len(plan):
+        raise ValueError("清单为空、源重复或目标名冲突")
+    for src, dst in plan:
+        if src.is_symlink() or not src.is_file():
+            raise FileNotFoundError(f"找不到普通源文件: {src}")
+        if dst not in sources and (dst.exists() or dst.is_symlink()):
+            raise FileExistsError(f"目标已被占用: {dst}")
 
 
-def execute_two_phase(plan: list[tuple[Path, Path]], target_dir: Path) -> Path:
-    batch_id = uuid.uuid4().hex[:8]
-    staging: list[tuple[Path, Path, Path]] = []
+def move_files(plan: list[tuple[Path, Path]]) -> None:
+    batch = uuid.uuid4().hex
+    staged = []
     for idx, (src, dst) in enumerate(plan):
-        tmp = src.with_name(f".tmp_rename_{batch_id}_{idx}{src.suffix}")
+        tmp = src.with_name(f".tmp_rename_{batch}_{idx}")
         src.rename(tmp)
-        staging.append((src, tmp, dst))
-
-    records: list[dict[str, str]] = []
-    for src, tmp, dst in staging:
+        staged.append((tmp, dst))
+    for tmp, dst in staged:
         tmp.rename(dst)
-        records.append({"from": str(src), "to": str(dst)})
-
-    manifest_path = target_dir / f"rename-manifest-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}.json"
-    manifest_path.write_text(json.dumps(records, ensure_ascii=False, indent=2), encoding="utf-8")
-    return manifest_path
 
 
 def rollback(manifest_path: Path) -> int:
     records = json.loads(manifest_path.read_text(encoding="utf-8"))
-    # 两阶段恢复，避免回滚自身发生环状碰撞
-    batch_id = uuid.uuid4().hex[:8]
-    staged: list[tuple[Path, Path]] = []
-    for idx, item in enumerate(records):
-        current = Path(item["to"])
-        original = Path(item["from"])
-        if not current.exists():
-            raise FileNotFoundError(f"回滚失败，找不到当前文件: {current}")
-        tmp = current.with_name(f".tmp_rollback_{batch_id}_{idx}{current.suffix}")
-        current.rename(tmp)
-        staged.append((tmp, original))
-    for tmp, original in staged:
-        tmp.rename(original)
-    return len(staged)
+    plan = [(Path(item["to"]), Path(item["from"])) for item in records]
+    validate_plan(plan)
+    move_files(plan)
+    return len(plan)
 
 
 def main() -> int:
@@ -141,13 +123,14 @@ def main() -> int:
         return 2
 
     exts = {e.strip().lower() for e in args.ext.split(",") if e.strip()} or None
-    files = collect_files(args.directory, exts)
+    directory = args.directory.resolve()
+    files = collect_files(directory, exts)
     plan = build_plan(files, args.prefix, args.start, args.width)
     if not plan:
         print("没有需要重命名的文件。")
         return 0
 
-    validate_no_external_collision(plan)
+    validate_plan(plan)
     for src, dst in plan:
         print(f"{'[APPLY]' if args.apply else '[DRY-RUN]'} {src.name} -> {dst.name}")
 
@@ -155,7 +138,12 @@ def main() -> int:
         print(f"\n预览完成（共 {len(plan)} 个文件）。确认无误请追加 --apply 执行。")
         return 0
 
-    manifest = execute_two_phase(plan, args.directory)
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    manifest = directory / f"rename-manifest-{stamp}.json"
+    records = [{"from": str(src), "to": str(dst)} for src, dst in plan]
+    with manifest.open("x", encoding="utf-8") as out:
+        json.dump(records, out, ensure_ascii=False, indent=2)
+    move_files(plan)
     print(f"\n执行完成，共重命名 {len(plan)} 个文件。回滚清单：{manifest}")
     return 0
 
@@ -174,40 +162,70 @@ python3 safe_rename.py ./tmp_photos --prefix trip --ext .jpg,.webp
 python3 safe_rename.py ./tmp_photos --prefix trip --ext .jpg,.webp --apply
 ```
 
-### 3. 需要撤销时执行一键回滚
+### 3. 按本次执行打印的清单回滚
+
+把示例中的清单名换成本次输出的确切文件名。不要对同一个清单重复回滚，也不要在文件已被编辑或替换后直接回滚。
 
 ```bash
-python3 safe_rename.py --rollback ./tmp_photos/rename-manifest-20261125T100000Z.json
+python3 safe_rename.py --rollback ./tmp_photos/rename-manifest-20261226T100000123456Z.json
 ```
 
-## 真实踩坑复盘与排查记录
+## 为什么要先检查完整清单
 
-1. **现象：在 macOS 上把 `IMG_1.JPG` 批量小写或移位时，直接丢失了一半文件**
-   - **定位**：macOS 默认的 APFS 是大小写不敏感文件系统（Case-Insensitive）。`photo_1.jpg` 和 `PHOTO_1.JPG` 在操作系统眼里指向同一 inode，或者 `photo_1` 覆盖了原本排在后面的 `photo_2`。
-   - **解决**：加入 `validate_no_external_collision` 按小写路径检测冲突，并统一采用“先重命名到带 UUID 的 `.tmp_rename_*` 临时名、再落位目标名”的两阶段方案。
+假设 `a.jpg`、`b.jpg` 已改名为 `trip_001.jpg`、`trip_002.jpg`。旧版回滚逐条检查，处理第一条时就把文件改成了点开头的临时名。如果第二张已经移走，回滚报错后，第一张也会从普通的文件列表里消失。
 
-2. **现象：`img_10.jpg` 排在了 `img_2.jpg` 前面**
-   - **定位**：原生 `sorted()` 按 ASCII 字典序排列，字符串 `'10' < '2'`。
-   - **解决**：使用 `natural_sort_key` 按连续数字切分排序，让人类视觉顺序与序号完全一致。
+另一个问题出在原名被占用时。在 Unix 上，目标文件存在且有足够权限时，[Path.rename](https://docs.python.org/3.11/library/pathlib.html#pathlib.Path.rename) 可以直接替换它。因此正向和回滚都要先检查整批路径。对 `a → b`、`b → a` 这样的交换，目标本身在本批源文件里，可以先暂存再落位。
 
-3. **现象：目录下的 `.DS_Store` 和 `rename-manifest-*.json` 也被一起改名了**
-   - **定位**：`iterdir()` 默认会扫描隐藏文件与历史输出日志。
-   - **解决**：在 `collect_files` 中显式跳过点开头隐藏文件与回滚清单自身。
+脚本按大小写折叠后的名字检查重复目标，在大小写敏感的目录里可能保守地拒绝一组名字。清单会在移动前写入，只记录计划，不记录每一步是否完成。它无法识别文件内容被替换，也无法防止其他程序同时写入、中途断电或磁盘故障。遇到中断要先核对目录、临时文件和备份，不能盲目执行回滚。
 
-## 验收清单
+## 用两个反例验收
 
-用临时测试夹具即可 10 秒完成端到端自检：
+在 `safe_rename.py` 旁运行以下命令。它在临时目录里写入测试数据，分别模拟第二个文件缺失、原名被其他文件占用，最后再还原。两次失败后都比较所有文件的名称与内容，包括点开头的临时文件。
 
 ```bash
-mkdir -p /tmp/rename_test && touch /tmp/rename_test/a_{1,2,10}.jpg /tmp/rename_test/.DS_Store
-python3 safe_rename.py /tmp/rename_test --prefix demo --ext .jpg
-python3 safe_rename.py /tmp/rename_test --prefix demo --ext .jpg --apply
-ls -1 /tmp/rename_test
-python3 safe_rename.py --rollback /tmp/rename_test/rename-manifest-*.json
-ls -1 /tmp/rename_test && rm -rf /tmp/rename_test
-```
+python3 - <<'PY'
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from subprocess import run
+import sys
 
-预期结果：首次预览不修改文件；`--apply` 后生成 `demo_001.jpg`、`demo_002.jpg`、`demo_003.jpg` 且 `.DS_Store` 保持原样；执行 `--rollback` 后准确还原为 `a_1.jpg`、`a_2.jpg`、`a_10.jpg`。
+script = Path("safe_rename.py").resolve()
+with TemporaryDirectory() as temp:
+    folder = Path(temp)
+    def snapshot():
+        return {f.name: f.read_bytes() for f in folder.iterdir()}
+
+    for name in ("a_10.jpg", "a_2.jpg", ".keep.jpg"):
+        (folder / name).write_text(name)
+    original = snapshot()
+    cmd = [sys.executable, str(script), temp, "--prefix", "trip", "--ext", ".jpg"]
+    run(cmd, check=True)
+    assert snapshot() == original
+    run(cmd + ["--apply"], check=True)
+    assert (folder / "trip_001.jpg").read_text() == "a_2.jpg"
+    manifest, = folder.glob("rename-manifest-*.json")
+    undo = [sys.executable, str(script), "--rollback", str(manifest)]
+
+    def should_stop(error):
+        before = snapshot()
+        result = run(undo, capture_output=True, text=True)
+        assert result.returncode != 0 and error in result.stderr
+        assert snapshot() == before
+
+    second = folder / "trip_002.jpg"
+    held = second.rename(folder / "held.jpg")
+    should_stop("FileNotFoundError")
+    held.rename(second)
+    extra = folder / "a_2.jpg"
+    extra.write_text("keep me")
+    should_stop("FileExistsError")
+    extra.rename(folder / "held.jpg")
+    run(undo, check=True)
+    assert snapshot() == {**original, "held.jpg": b"keep me",
+                          manifest.name: manifest.read_bytes()}
+    print("预览、缺失、占名、还原检查通过")
+PY
+```
 
 ## 延伸阅读
 

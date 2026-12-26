@@ -1,22 +1,18 @@
 ---
 title: "acme.sh 证书申请指南：免费、自动续期的泛域名 SSL/TLS 证书"
 published: 2023-12-24
+updated: 2026-12-26
 description: "从零开始：通过 Cloudflare API 实现全自动化 HTTPS 配置"
 tags: ["Linux", "SSL证书", "运维", "教程"]
 category: "Linux"
 ---
 
-> “After climbing a great hill, one only finds that there are many more hills to climb.”
-> “登上高峰后，你会发现还有更多的山峰要翻越。”
-
-<div class="alert alert-info" role="alert">
-  <strong>核心知识点：</strong> 本文将详细介绍如何使用 <code>acme.sh</code> 脚本免费申请 <strong>泛域名 (Wildcard)</strong> 证书，并配置自动续期。重点推荐使用 Cloudflare API Token 进行 DNS 验证，这是目前最安全、便捷的方案。
-</div>
+本文以 Cloudflare 托管的示例域名为例，分别检查 DNS 验证、证书安装和续期后的服务重载。颁发成功只说明申请完成，还要核对浏览器实际收到的证书。
 
 ## 什么是 acme.sh？
 
 [acme.sh](https://github.com/acmesh-official/acme.sh) 是一个纯 Shell 编写的 ACME 协议客户端。与官方的 Certbot 相比，它有以下显著优势：
-*   **轻量级**：无任何依赖，不需要安装 Python。
+*   **轻量级**：使用 Shell 编写，不需要安装 Python，运行前请核对项目列出的系统依赖。
 *   **兼容性**：支持几乎所有 Linux 发行版。
 *   **功能全**：自动处理 cron 任务，支持自动注入证书到 Nginx/Apache，支持 Docker 部署。
 *   **DNS 支持**：内置了 100+ 种 DNS 服务商的 API 支持。
@@ -25,7 +21,7 @@ category: "Linux"
 
 ## 第一步：安装 acme.sh
 
-安装过程非常简单，只需要一行命令。建议切换到 `root` 用户执行。
+参考 [acme.sh 安装文档](https://github.com/acmesh-official/acme.sh#1-how-to-install)，以负责续期的用户安装。请先核对脚本来源和内容。
 
 ```bash
 # 替换为你的真实邮箱，用于接收证书过期提醒
@@ -61,7 +57,7 @@ acme.sh --set-default-ca --server letsencrypt
 acme.sh 支持 HTTP 验证和 DNS 验证。**强烈推荐使用 DNS 验证**，因为：
 1.  支持**泛域名**证书（如 `*.example.com`）。
 2.  不需要依赖 Web 服务器，不需要公网 IP（内网服务器也能用）。
-3.  如果不使用 API 自动验证，每 3 个月要手动解析一次 TXT 记录，非常麻烦。
+3.  手动 DNS 验证需要在续期时再次更新 TXT 记录。
 
 ### 准备：获取 DNS API 凭证
 
@@ -70,24 +66,24 @@ acme.sh 支持 HTTP 验证和 DNS 验证。**强烈推荐使用 DNS 验证**，�
 1.  登录 Cloudflare 控制台 -> **My Profile** -> **API Tokens**。
 2.  点击 **Create Token**。
 3.  选择 **Edit zone DNS** 模板。
-4.  **Zone Resources** 选择 `Include -> All zones` 或者指定你的域名。
+4.  **Zone Resources** 选择 仅包含需要申请证书的目标区域。
 5.  生成并复制你的 `Token`。
 6.  同时在控制台首页右侧找到你的 `Account ID`。
 
 ### 执行申请
 
-在终端中导入我们将才获取的凭证：
+以下为占位示例。避免将真实令牌写入可共享的脚本或终端历史。
 
 ```bash
 export CF_Token="你的_API_Token"
 export CF_Account_ID="你的_Account_ID"
 
-# 申请泛域名证书（包括主域名和所有子域名）
+# 申请泛域名证书（根域名和下一层子域名，例如 www.example.com）
 # --keylength ec-256 表示申请更现代、更快速的 ECC 证书
-acme.sh --issue --dns dns_cf -d example.com -d *.example.com --keylength ec-256
+acme.sh --issue --dns dns_cf -d example.com -d '*.example.com' --keylength ec-256
 ```
 
-> **注意**：脚本执行完毕后，你的 ID 和 Token 会被自动加密保存在 `~/.acme.sh/account.conf` 中，下次自动续期时无需再次输入。
+> **续期凭证**　[Cloudflare 插件](https://github.com/acmesh-official/acme.sh/blob/master/dnsapi/dns_cf.sh)会调用[账户配置保存函数](https://github.com/acmesh-official/acme.sh/blob/master/acme.sh)以便续期。请把 `~/.acme.sh/account.conf` 当作含有敏感信息的文件保管，限制读取权限，不要上传到代码仓库、截图或日志。不能假设令牌已加密。
 
 ---
 
@@ -123,10 +119,6 @@ server {
     ssl_certificate     /etc/nginx/ssl/fullchain.cer;
     ssl_certificate_key /etc/nginx/ssl/server.key;
 
-    # 推荐的 SSL 安全参数
-    ssl_protocols TLSv1.2 TLSv1.3;
-    ssl_ciphers EECDH+CHACHA20:EECDH+CHACHA20-draft:EECDH+AES128:RSA+AES128:EECDH+AES256:RSA+AES256:EECDH+3DES:RSA+3DES:!MD5;
-    
     # ... 其他配置
 }
 ```
@@ -135,14 +127,15 @@ server {
 
 ## 进阶：如何更新证书？
 
-### 自动更新（无需操作）
-acme.sh 会每 60 天自动检测证书。如果发现证书即将过期，它会自动：
-1.  调用 API 重新验证 DNS。
-2.  重新签发证书。
-3.  将新证书复制到 `/etc/nginx/ssl/`。
-4.  执行 `systemctl force-reload nginx` 重载服务。
+### 续期和上线要分别确认
 
-你完全不需要操心。
+默认安装会创建每日检查任务。运行检查并不表示每次都会签发新证书。按 [acme.sh 的安装与续期说明](https://github.com/acmesh-official/acme.sh) 核对下面三个结果。
+
+| 观察到的现象 | 接下来查什么 |
+| --- | --- |
+| 检查任务没有运行记录 | 负责安装的用户是否有定时任务，机器是否在计划时间在线 |
+| 申请成功，部署目录的证书仍是旧的 | 核对安装步骤中指定的目标路径与域名 |
+| 部署目录已更新，浏览器看到的仍是旧证书 | 检查重载命令的执行结果，并确认浏览器连接的是源站还是 CDN |
 
 ### 脚本本身的更新
 建议开启 acme.sh 脚本的自动升级功能，以保持与最新的 ACME 协议兼容：

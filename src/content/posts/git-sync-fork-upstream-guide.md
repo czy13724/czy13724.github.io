@@ -1,31 +1,21 @@
 ---
 title: "Git 实战：三种方法让你的 Fork 仓库与上游保持同步"
 published: 2023-12-06
+updated: 2026-12-26
 description: "从点击按钮到自动化脚本：全方位掌握 Git Upstream 同步技巧"
 tags: ["Git", "GitHub", "教程", "自动化"]
 category: "Git"
 ---
 
-> "We loved with a love that was more than love."
+同步 Fork 之前，先区分三个位置。`origin` 是自己的远程仓库，`upstream` 是原作者的仓库，`HEAD` 是本地当前提交。网页上同步成功后，本地分支可能还停在昨天的版本。
 
-<div class="alert alert-info" role="alert">
-  <strong>场景描述：</strong> 当我们在 GitHub 上 Fork 了一个开源项目后，原作者（Upstream）更新了代码，而我们的 Fork 仓库还停留在旧版本。如何将上游的更新合并到我们的仓库中？本文提供三种解决方案：不仅包含最简单的 UI 操作，还有硬核的 CLI 命令，以及“懒人必备”的 GitHub Actions 自动化脚本。
-</div>
+## 方法一：在 GitHub 网页更新远程 Fork
 
-## 方法一：GitHub 网页端一键同步 (最简单)
+1. 打开自己的 Fork，切换到要同步的分支。
+2. 在文件列表上方展开 **Sync fork**，核对即将合入的提交。
+3. 点击 **Update branch**。遇到冲突时按页面提示创建拉取请求，或在本地处理。
 
-从 2021 年开始，GitHub 原生支持了网页端同步功能，适合绝大多数普通用户。
-
-1. 打开你的 Fork 仓库页面。
-2. 在分支状态栏右侧找到 **Fetch upstream** 下拉菜单（通常会提示 "This branch is X commits behind <upstream>:main"）。
-3. 点击 **Fetch and merge** 按钮完成自动快进或合并提交。
-
-> **提示**：如果上游有新提交且你的分支没有新改动，GitHub 会执行 Fast-Forward（快进合并）；如果本地有分叉改动，GitHub 网页端可能会提示无法自动合并，此时需要通过方法二的命令行方式处理冲突。
-
-*优点：无需任何命令，操作极简。*
-*缺点：需要手动点，且解决冲突能力较弱。*
-
----
+按钮位置与界面截图见 [GitHub 同步分支说明](https://docs.github.com/en/pull-requests/how-tos/work-with-forks/syncing-a-fork)。之后在本地对应分支执行 `git pull --ff-only origin main`，将网页上的更新带回本机。下文假设默认分支名为 `main`，请按仓库实际名称替换。
 
 ## 方法二：Git 命令行同步 (最专业)
 
@@ -46,101 +36,66 @@ git remote add upstream https://github.com/ORIGINAL_OWNER/ORIGINAL_REPO.git
 git remote -v
 ```
 
-### 2. 拉取并合并
+### 2. 先看两边各有多少新提交
+
+确认工作区没有未保存的改动。若已经通过网页同步，先按方法一更新本地分支。
+
 ```bash
-# 1. 切换到主分支 (main 或 master)
-git checkout main
-
-# 2. 从上游拉取最新代码到本地缓存
+git switch main
 git fetch upstream
+git rev-list --left-right --count HEAD...upstream/main
+```
 
-# 3. 将上游代码合并到你的本地分支
-git merge upstream/main
+左边是本地独有的提交数，右边是上游独有的提交数。用一个临时 Git 仓库，让两个分支从同一提交出发，分别增加空提交，可以得到下面三种结果。
 
-# 4. 推送到你的 GitHub 仓库
+| 实验步骤 | 左、右计数 | 怎样处理 |
+| --- | --- | --- |
+| 只有上游增加一次提交 | `0 1` | 可以快进 |
+| 本地快进到上游的提交 | `0 0` | 两边已同步 |
+| 从原起点另建分支并增加一次本地提交，上游仍保留自己的提交 | `1 1` | 已分叉，实验中快进合并返回退出码 128 |
+
+确认可以快进时再执行：
+
+```bash
+git merge --ff-only upstream/main
 git push origin main
 ```
 
-*优点：完全控制权，可处理复杂冲突。*
-*缺点：步骤较多，需要 Git 基础。*
-
----
+如果已经分叉，先用 `git log --oneline --left-right HEAD...upstream/main` 看清两边的提交，再决定如何[处理合并冲突](/posts/git-conflict-resolution-playbook/)。不要用强制推送消除计数差异。
 
 ## 方法三：GitHub Actions 定时自动同步 (最省心)
 
-如果你 Fork 仓库是为了做一个镜像（Mirror），或者单纯想保持最新而懒得手动去点，可以使用 GitHub Actions 设置定时任务。
-
-### 1. 创建工作流文件
-在你的仓库中，点击 **Actions** -> **New workflow**，创建一个名为 `.github/workflows/sync.yml` 的文件。
-
-如果你 Fork 的仓库里已存在其他工作流，点击 `Actions` 后可能需要先点击 `New workflow`，如下图所示：
-![新建工作流](/images/posts/git-sync-fork-upstream-guide/01-create-workflow.png)
-
-### 2. 填入配置代码
-复制以下 YAML 内容，并**务必修改第四步中的上游仓库地址**。
+只有专门跟踪上游、无需自动解决分叉的分支适合这种做法。在 Fork 的默认分支创建 `.github/workflows/sync.yml`，把下方的 `ORIGINAL_OWNER/ORIGINAL_REPO` 改成公开上游仓库。本例假设已从上游 `main` 的某个提交创建并推送了独立的 `mirror` 分支，工作流文件保存在 Fork 的默认分支里。
 
 ```yaml
 name: Upstream Sync
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 0 * * *"
 
 permissions:
   contents: write
 
-on:
-  schedule:
-    - cron: "0 0 * * *" # 每天 UTC 时间 0:00 (北京时间 8:00) 执行一次
-  workflow_dispatch: # 允许手动点击按钮触发
-
 jobs:
-  sync_latest_from_upstream:
-    name: Sync latest commits from upstream repo
+  sync:
+    if: github.event.repository.fork
     runs-on: ubuntu-latest
-    if: ${{ github.event.repository.fork }}
-
     steps:
-      # 第一步：检出代码
-      - name: Checkout target repo
-        uses: actions/checkout@v3
-
-      # 第二步：执行同步动作
-      - name: Sync upstream changes
-        id: sync
-        uses: aormsby/Fork-Sync-With-Upstream-action@v3.4
+      - uses: actions/checkout@v6
         with:
-          # ⚠️⚠️ 请修改下方这两行！填入原作者的仓库地址和分支 ⚠️⚠️
-          upstream_sync_repo: original-author/original-repo
-          upstream_sync_branch: main
-          
-          # 你的分支名
-          target_sync_branch: main
-          target_repo_token: ${{ secrets.GITHUB_TOKEN }}
-          test_mode: false
-
-      # 第三步：检查是否失败（通常是因为上游改动了 workflow 文件，出于安全 GitHub 会暂停自动更新）
-      - name: Sync check
-        if: failure()
+          ref: mirror
+          fetch-depth: 0
+      - name: Fast-forward mirror
         run: |
-          echo "[Error] 自动同步失败。可能是上游仓库更新了 .github/workflows 文件。"
-          echo "请手动前往 GitHub 界面 Fetch Upstream 一次以恢复自动化。"
-          exit 1
+          git fetch https://github.com/ORIGINAL_OWNER/ORIGINAL_REPO.git refs/heads/main
+          git merge --ff-only FETCH_HEAD
+          git push origin HEAD:mirror
 ```
 
-请参考下图说明进行修改：
-![修改工作流配置](/images/posts/git-sync-fork-upstream-guide/02-edit-config.png)
+**工作流放在哪个分支很重要。** 如果只在 Fork 的 `main` 上新增了这个文件，`main` 就比上游多一个提交。上游再更新时，正好会出现上表第三种情况。因此上面的 `ref` 和推送目标用 `mirror`，只从上游的 `refs/heads/main` 抓取。
 
-以下是配置完成后的完整代码示例图（注意：部分密钥无需手动填写）：
-![完整工作流示例](/images/posts/git-sync-fork-upstream-guide/03-full-workflow.jpg)
-
-### 3. 注意事项
-*   **首次运行**：创建完文件后，建议切到 Actions 页面手动触发一次（Run workflow）以验证配置是否正确。
-*   **保护机制**：如果上游仓库修改了 workflow 文件，GitHub 为了安全会暂停你的自动任务，此时需要手动 Sync 一次来重新激活。
-
----
-
-## 总结
-
-*   **偶尔同步**：直接用 **方法一**（网页点一下）。
-*   **开发代码**：必须用 **方法二**（命令行），因为你需要处理 Merge 冲突。
-*   **纯粹备份**：使用 **方法三**（Actions），设置好后就可以当甩手掌柜了。
+在 Actions 页启用工作流后，先手动运行 **Upstream Sync**，比较运行前后的目标分支提交。分叉、分支保护或写入权限不足都可能让任务停止，检查失败步骤后再决定是否需要人工合并。本文的计数实验只在本地完成，定时工作流是配置示例。
 
 ## 免责声明
 
@@ -148,6 +103,6 @@ jobs:
     <ul>
         <li>本文提供的自动化脚本仅用于合规的开源项目同步。</li>
         <li>请勿用于恶意克隆或违反 GitHub 服务条款的行为。</li>
-        <li>自动化同步可能会覆盖你对仓库的自定义修改，请谨慎使用。</li>
+        <li>不要在跟踪分支上直接开发，分叉后快进同步会停止。</li>
     </ul>
 </div>

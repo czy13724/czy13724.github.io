@@ -1,6 +1,7 @@
 ---
 title: "Git Rebase vs Merge：团队 PR 工作流如何选才不翻车"
 published: 2024-09-12
+updated: 2026-12-26
 description: "从提交历史可读性、冲突处理到回滚策略，给出可落地的协作规范"
 tags: ["Git", "团队协作", "PR", "DevOps"]
 category: "Git"
@@ -11,7 +12,7 @@ category: "Git"
 
 ## 1. 两者本质区别
 
-- `merge`：保留分叉历史，新增 merge commit。
+- `merge`：能快进时通常只移动分支指针。已有分叉并正常合并时才会产生合并提交，也可用 `--no-ff` 明确保留合并节点。见 [Git 合并文档](https://git-scm.com/docs/git-merge)。
 - `rebase`：重写提交基线，让历史线性化。
 
 简单说：
@@ -63,7 +64,7 @@ git push origin main
 
 ## 5. 回滚策略
 
-- merge 模式下可直接回滚 merge commit
+- 合并前先确认是否真的产生了合并提交。快进合并没有单独的合并节点可供回滚
 - squash 模式下回滚更简单，但会丢失中间提交语义
 
 所以你要在“历史简洁”和“历史细节”之间做取舍。

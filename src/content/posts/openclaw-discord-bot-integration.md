@@ -1,6 +1,7 @@
 ---
 title: "OpenClaw 对接 Discord 机器人：Developer Portal 配置全流程"
 published: 2026-02-26
+updated: 2026-12-26
 description: "从应用创建、权限和 intents 到 OpenClaw 接入与排错"
 tags: ["AI", "OpenClaw", "Discord", "机器人"]
 category: "AI"
@@ -68,6 +69,8 @@ openclaw logs --follow
 ```
 
 ## 6. 常见故障
+
+可以做一次对照测试。在同一个测试频道里，用同一账号先 @ 机器人发送一条短消息，再发一条不带 @ 的消息，分别记下时间和回复。若只有第一条有回应，先核对频道的提及规则。两条都没有回应，再对照网关日志区分事件未到达和回复未发出。下面是排查建议，具体结果取决于服务器设置。
 
 1. bot 在线但不回复：多半是 intents 或权限缺失。
 2. 命令可见但执行失败：常见是 OpenClaw 侧授权/allowlist 拒绝。

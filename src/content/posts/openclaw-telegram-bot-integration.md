@@ -1,6 +1,7 @@
 ---
 title: "OpenClaw 对接 Telegram 机器人：从 BotFather 到可用会话"
 published: 2026-02-25
+updated: 2026-12-26
 description: "从 BotFather 秘钥创建、网关通道绑定、群组隐私权限到配对白名单审批，全流程打通 Telegram 机器人"
 tags: ["AI", "OpenClaw", "Telegram", "机器人"]
 category: "AI"
@@ -47,6 +48,8 @@ openclaw message send --channel telegram --target @name --message "hi"
 ```
 
 ## 4. 群消息不触发的典型原因
+
+上一节的主动发送只覆盖出站。要确认接收方向，在允许的测试账号中先私聊机器人，再到测试群里 @ 同一个机器人。记录两次消息的时间和网关是否收到事件。若私聊能收到，只有群消息缺失，就可以把排查范围缩到群组设置，避免重新配置整个渠道。
 
 官方文档给出的高频问题是：
 

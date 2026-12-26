@@ -1,15 +1,15 @@
 ---
 title: "macOS 终端效率工程化配置：Zsh、fzf、ripgrep 与排错常用命令组合"
 published: 2025-04-12
-updated: 2026-11-25
-description: "摆脱卡顿的 Oh My Zsh 插件堆砌：用 Homebrew 轻量工具链（fzf/ripgrep/zoxide）与实战排错命令组合，打造 100ms 启动的 macOS 终端。"
+updated: 2026-12-26
+description: "摆脱卡顿的 Oh My Zsh 插件堆砌：用 Homebrew 轻量工具链（fzf/ripgrep/zoxide）与实战排错命令组合，比较调整前后的启动时间。"
 tags: ["macOS", "Terminal", "Zsh", "命令行"]
 category: "macOS"
 ---
 
 ## 复盘背景
 
-以前写的终端技巧停留在 `cd -`、`Ctrl + A` 这种入门按键，在实际排查问题和日常开发里远远不够用。同时我自己也踩过一个很经典的“折腾反转”坑：前两年给 Oh My Zsh 装了一堆主题和自动补全插件，每次打开新终端标签页要卡顿 1.2 秒以上；最后干脆全清掉，只保留原生 Zsh 配合几个 Rust/Go 写的命令行利器（`fzf`、`ripgrep`、`fd`、`zoxide`、`jq`），启动速度压到 100ms 以内，检索代码和排查线上网络问题的效率反而翻倍。
+以前写的终端技巧停留在 `cd -`、`Ctrl + A` 这种入门按键，在实际排查问题和日常开发里远远不够用。同时我自己也踩过一个很经典的“折腾反转”坑：前两年给 Oh My Zsh 装了一堆主题和自动补全插件，每次打开新终端标签页要卡顿 1.2 秒以上；最后干脆全清掉，只保留原生 Zsh 配合几个 Rust/Go 写的命令行利器（`fzf`、`ripgrep`、`fd`、`zoxide`、`jq`），启动时的等待感减轻了。下面的测试方法可以用来对比你自己机器上的变化。
 
 ## 前置条件与输入参数
 
@@ -24,7 +24,7 @@ category: "macOS"
 brew install fzf ripgrep fd jq zoxide
 ```
 
-这 5 个工具几乎覆盖了 90% 的日常检索与跳转：
+我把日常检索与跳转分成下面 5 种用法。
 - `rg`（ripgrep）：默认尊重 `.gitignore`，速度比 `grep -rn` 快一个数量级；
 - `fd`：更简洁的 `find` 替代品；
 - `fzf`：交互式模糊过滤（特别是配合 `Ctrl + R` 搜索历史命令）；
@@ -102,7 +102,7 @@ du -sh .astro dist node_modules 2>/dev/null
 ## 真实踩坑复盘与排查记录
 
 1. **现象：新开一个 Terminal 标签页要等一秒多才出提示符**
-   - **定位**：用 `zprof` 分析发现 `nvm.sh` 初始化与每次无缓存的 `compinit` 占掉了 85% 启动耗时。
+   - **定位**：用 `zprof` 查看 `nvm.sh` 初始化与 `compinit` 的耗时，再逐项对照。
    - **解决**：移除冗重框架，改用 `compinit -C` 每日刷新一次缓存，重型版本管理器改为按需加载（或使用轻量替代工具）。
 
 2. **现象：在 Apple Silicon Mac 上 `brew install` 了新版工具，终端里执行的却是老版本**
@@ -116,7 +116,7 @@ du -sh .astro dist node_modules 2>/dev/null
 ## 验收清单
 
 ```bash
-# 1. 测试交互式 Zsh 连续 5 次冷启动平均耗时（目标 < 0.15s）
+# 1. 记录 5 次交互式 Zsh 启动耗时，调整配置前后各跑一组
 for i in {1..5}; do /usr/bin/time -p zsh -i -c exit 2>&1 | grep real; done
 
 # 2. 确认工具路径优先指向 Homebrew
@@ -126,7 +126,7 @@ which fzf rg fd jq zoxide
  history | tail -n 5
 ```
 
-预期结果：单次 Zsh 启动耗时在 `0.05s - 0.15s` 之间；5 个常用 CLI 均可从 `/opt/homebrew/bin/`（Intel Mac 为 `/usr/local/bin/`）正常解析；按下 `Ctrl + R` 立即弹出 `fzf` 历史检索浮层。
+预期结果：比较两组 `real` 数值的中位数，并确认常用功能正常。5 个常用 CLI 均可从 `/opt/homebrew/bin/`（Intel Mac 为 `/usr/local/bin/`）正常解析；按下 `Ctrl + R` 立即弹出 `fzf` 历史检索浮层。
 
 ## 延伸阅读
 

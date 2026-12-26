@@ -1,7 +1,7 @@
 ---
 title: "GitHub Actions 静态博客 CI/CD 实战：从提交校验到自动发布"
 published: 2024-11-18
-updated: 2026-11-25
+updated: 2026-12-26
 description: "将博客自动化流水线升级到 Astro + pnpm 工程实践：分离 PR 质量门禁与生产部署，配置并发取消、最小权限与 GitHub Pages 兼容项。"
 tags: ["GitHub Actions", "CI/CD", "静态博客", "自动化"]
 category: "GitHub Actions"
@@ -11,9 +11,9 @@ category: "GitHub Actions"
 
 以前用 Jekyll 时，工作流只写了简单的 `bundle exec jekyll build`，经常在把博客迁到 Astro + TypeScript 之后才发现问题：**本地能跑不代表 CI 能过，CI 能编出 `dist/` 也不代表线上能正常访问**。
 
-我们在后续迭代里先后踩过三个典型的部署坑：一是每次推送都在构建过程中触发并发抢跑，旧构建覆盖新构建；二是部署到 `gh-pages` 分支时漏掉了空文件 `.nojekyll`，导致 `_astro/` 下的所有 JS/CSS 资源被 GitHub Pages Jekyll 引擎吞掉，全站样式崩溃 404；三是把 `gh-pages` 分支顺带触发了 Vercel 的 Preview 构建，白白浪费配额还产生失败邮件。
+本站的 `.github/workflows/deploy.yml` 由 `master` 推送触发，执行 `pnpm install --no-frozen-lockfile` 和 `pnpm run build`，在 `dist` 写入 Vercel 的跳过配置，再把目录内容发布到 `gh-pages`。空文件 `public/.nojekyll` 随静态资源进入构建目录。
 
-这份 SOP 把 **PR 质量校验（`lint.yml`）** 与 **主分支构建发布（`deploy.yml`）** 拆开，做到快速反馈与安全发布。
+下方 YAML 是改造示例。并发取消和锁文件严格校验是模板里额外加入的选项。要对照本站正在使用的流程，请查看[实际发布工作流](https://github.com/czy13724/czy13724.github.io/blob/master/.github/workflows/deploy.yml)。
 
 ## 前置条件与输入参数
 
@@ -149,7 +149,7 @@ jobs:
 
 3. **现象：本地更新了依赖，CI 跑 `pnpm install --frozen-lockfile` 失败**
    - **定位**：本地只改了 `package.json` 却没把最新 `pnpm-lock.yaml` 一并提交，或本地 pnpm 主版本号与 CI 不一致。
-   - **解决**：在 `package.json` 固定 `"packageManager": "pnpm@10.x"`，并养成改依赖必提交 lockfile 的习惯。
+   - **解决**：在 `package.json` 的 `packageManager` 中固定实际使用的完整版本，依赖和锁文件一起提交。
 
 ## 验收清单
 
