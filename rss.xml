@@ -609,8 +609,7 @@ PubkeyAuthentication yes
 &lt;p&gt;慢下来，不是为了逃避时代的浪潮，而是为了在浪潮中站稳自己的脚跟。
 写字、记录、折腾、生活。
 保持敏锐，保持温热，明天继续前行。&lt;/p&gt;
-</content:encoded></item><item><title>技术博客如何维护旧文章：用版本、验证日期和失效处理保住内容可信度</title><link>https://czy13724.github.io/posts/technical-blog-update-policy/</link><guid isPermaLink="true">https://czy13724.github.io/posts/technical-blog-update-policy/</guid><description>旧教程不会自动过期，但会自动失去可信度；这套维护流程帮助你系统建立时效性标记、自动化死链巡检与退役分级机制</description><pubDate>Tue, 07 Jul 2026 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;技术博客随着时间推移，最危险的状态往往不是“文章数量少”，而是&lt;strong&gt;旧文章的内容腐化（Content Decay）&lt;/strong&gt;。当读者通过搜索引擎或站内推荐进入一篇发布于两年前的教程，按照文中的命令行步骤一步步敲下去，却遭遇依赖安装报错、API 接口返回 404 或弃用提示，站点的专业可信度会瞬间降至冰点。更严重的是，Google 等搜索引擎在评估网站整体 EEAT（经验、专业、权威、信任）和 AdSense 审核时，会将包含大量陈旧失效命令的站点判定为缺乏维护的“低价值内容”。&lt;/p&gt;
-&lt;p&gt;如何以最小的时间成本，让技术博客的长尾文章持续保持可验证、高可用的状态？本文结合本站实际运营经验，梳理一套完整的旧文章内容维护流程与可落地规范。&lt;/p&gt;
+</content:encoded></item><item><title>技术博客如何维护旧文章：用版本、验证日期和失效处理保住内容可信度</title><link>https://czy13724.github.io/posts/technical-blog-update-policy/</link><guid isPermaLink="true">https://czy13724.github.io/posts/technical-blog-update-policy/</guid><description>旧教程不会自动过期，但会自动失去可信度；这套维护流程帮助你系统建立时效性标记、自动化死链巡检与退役分级机制</description><pubDate>Tue, 07 Jul 2026 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;一篇旧教程的截图下线后，另一篇文章可能跟着失效。本站的&lt;a href=&quot;/posts/astro-static-assets-404-debugging/&quot;&gt;图片 404 演示&lt;/a&gt;曾引用 Git 教程中的工作流截图。撤下截图前，先按文件名查找所有引用，把演示换成站点头像，再跑一次正常检查和一次缺图测试。这比只改文章顶部的更新日期更有用。&lt;/p&gt;
 &lt;hr /&gt;
 &lt;h2&gt;一、技术文章内容腐化的四大形态&lt;/h2&gt;
 &lt;p&gt;技术文章通常会经历以下四种不可逆的内容失效过程：&lt;/p&gt;
@@ -622,7 +621,7 @@ PubkeyAuthentication yes
 &lt;/ol&gt;
 &lt;hr /&gt;
 &lt;h2&gt;二、建立明确的时效性元数据规范&lt;/h2&gt;
-&lt;p&gt;想要让读者一眼辨别知识的适用范围，必须在 Markdown 文章的 Frontmatter 中建立严格的版本与验证时间戳。&lt;/p&gt;
+&lt;p&gt;先把内容编辑日期和实际测试日期分开。下面是可选的示例字段，本站模板没有自动展示 &lt;code&gt;verified_environment&lt;/code&gt; 和 &lt;code&gt;status&lt;/code&gt;，也可以直接在正文写明版本、日期和测试范围。&lt;/p&gt;
 &lt;h3&gt;推荐的 Frontmatter 规范&lt;/h3&gt;
 &lt;pre&gt;&lt;code&gt;---
 title: &quot;Nginx 反向代理与 WebSocket 完整配置实战&quot;
@@ -639,7 +638,7 @@ verified_environment:
 status: &quot;active&quot; # active | deprecated | archived
 ---
 &lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;在博客模板渲染层，将 &lt;code&gt;updated&lt;/code&gt; 与 &lt;code&gt;verified_environment&lt;/code&gt; 显示在文章顶部。即使文章发布时间较早，只要显示“最近核验于 2026 年，验证环境为 Ubuntu 24.04”，读者和搜索引擎爬虫就会给予极高的可信度评分。&lt;/p&gt;
+&lt;p&gt;如果只核对了上游文档，就标出文档版本或核对日期。只有实际执行过的步骤才填写 &lt;code&gt;last_tested&lt;/code&gt;，同时记录可复查的输出。&lt;/p&gt;
 &lt;hr /&gt;
 &lt;h2&gt;三、旧文章维护的四级分级策略&lt;/h2&gt;
 &lt;p&gt;并非所有过时文章都需要通篇重写。我们采用以下四级处理原则：&lt;/p&gt;
@@ -702,16 +701,16 @@ npx markdown-link-check src/content/posts/*.md --config .linkcheck.json
   &quot;fallbackRetryDelay&quot;: &quot;3s&quot;
 }
 &lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;将该步骤纳入每月一次的站长维护清单，能够在 Google 爬虫发现死链前将其批量消灭。&lt;/p&gt;
+&lt;p&gt;定期复核这些结果，把永久失效的链接和暂时不可访问的链接分开处理。&lt;/p&gt;
 &lt;hr /&gt;
 &lt;h2&gt;五、建立月度站长运营节奏&lt;/h2&gt;
 &lt;p&gt;建议采用“&lt;strong&gt;3-1-1 维护法则&lt;/strong&gt;”：&lt;/p&gt;
 &lt;ol&gt;
 &lt;li&gt;&lt;strong&gt;每月精选 3 篇重点长尾文章&lt;/strong&gt;：根据 Google Search Console 分析过去 30 天展现量最高但点击率有所下滑的历史文章，核对文中的命令行与配置；&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;修复 1 类通用隐患&lt;/strong&gt;：例如集中检查全站代码块是否缺少语言高亮、配图是否包含失效外部外链；&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;退役 1 篇负资产内容&lt;/strong&gt;：对于字数少于 500 字且无法充实、无搜索流量且无读者阅读的 Thin Content 文章，果断合并或退役。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;检查是否需要合并&lt;/strong&gt;。两篇文章解决同一个问题时，保留仍有效的示例和原有链接入口。短文只要能解决问题就可以保留。&lt;/li&gt;
 &lt;/ol&gt;
-&lt;p&gt;让博客的内容库保持“修剪枯枝、滋养主干”的常态化循环，是站点突破 AdSense 审核、建立长期技术影响力的坚实基石。&lt;/p&gt;
+&lt;p&gt;每次更新后从一篇引用它的旧文点进来，确认读者仍能找到正确的步骤、配图和示例。&lt;/p&gt;
 </content:encoded></item><item><title>Astro 本地预览验收清单：发布前用 15 分钟发现导航、资源与交互问题</title><link>https://czy13724.github.io/posts/astro-local-preview-regression-checklist/</link><guid isPermaLink="true">https://czy13724.github.io/posts/astro-local-preview-regression-checklist/</guid><description>一份适用于现代 Astro 静态博客的高效回归清单，覆盖静态诊断、生产预览、SEO 探针与常见构建盲区排查</description><pubDate>Thu, 28 May 2026 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;在静态站点生成器（SSG）的日常维护中，最容易麻痹开发者的就是那一串绿色的构建成功日志：&lt;/p&gt;
 &lt;pre&gt;&lt;code&gt;[build] Complete!
 ✓ Built in 4.21s
@@ -809,38 +808,16 @@ test -f dist/sitemap-index.xml &amp;amp;&amp;amp; echo &quot;✓ sitemap 存在&
 &lt;/tbody&gt;
 &lt;/table&gt;
 &lt;hr /&gt;
-&lt;h2&gt;四、自动化回归脚本封装&lt;/h2&gt;
-&lt;p&gt;为了将上述步骤标准化，可以在项目根目录编写自动化验收脚本 &lt;code&gt;scripts/verify-release.sh&lt;/code&gt;：&lt;/p&gt;
-&lt;pre&gt;&lt;code&gt;#!/usr/bin/env bash
-set -e
-
-echo &quot;=== [1/4] 运行 Astro 类型诊断 ===&quot;
-./node_modules/.bin/astro check
-
-echo &quot;=== [2/4] 执行生产构建 ===&quot;
-pnpm build
-
-echo &quot;=== [3/4] 验证 SEO 与发布文件 ===&quot;
-for file in ads.txt robots.txt .nojekyll; do
-  if [ ! -f &quot;dist/$file&quot; ]; then
-    echo &quot;错误：dist/$file 缺失！&quot;
-    exit 1
-  fi
-done
-echo &quot;所有必要探针文件检查通过！&quot;
-
-echo &quot;=== [4/4] 验证完成，可安全执行推送 ===&quot;
+&lt;h2&gt;四、本站如何复查生产产物&lt;/h2&gt;
+&lt;p&gt;在本项目根目录运行下面的命令。它先生成 &lt;code&gt;dist&lt;/code&gt;，再运行 &lt;code&gt;scripts/verify-dist.mjs&lt;/code&gt;。如果刚刚已经完成构建，只需要单独执行第二条。&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;pnpm run verify
+# 复查现有 dist 时使用
+node scripts/verify-dist.mjs
 &lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;将该脚本配置到 &lt;code&gt;package.json&lt;/code&gt; 的 &lt;code&gt;scripts&lt;/code&gt; 中：&lt;/p&gt;
-&lt;pre&gt;&lt;code&gt;{
-  &quot;scripts&quot;: {
-    &quot;verify&quot;: &quot;bash scripts/verify-release.sh&quot;
-  }
-}
-&lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;每次在执行 &lt;code&gt;git push&lt;/code&gt; 前运行 &lt;code&gt;pnpm verify&lt;/code&gt;，15 分钟的严谨自检不仅能保护你的读者体验，更能让站点在面临搜索引擎与 AdSense 质量审计时，始终呈现出无死角、高水准的专业技术品质。&lt;/p&gt;
-</content:encoded></item><item><title>Astro 静态站图片 404 排查：从引用路径到浏览器回归的完整流程</title><link>https://czy13724.github.io/posts/astro-static-assets-404-debugging/</link><guid isPermaLink="true">https://czy13724.github.io/posts/astro-static-assets-404-debugging/</guid><description>用本站 Git 教程的一张截图复现路径错误，再检查构建目录里的 23 张站内图片。附可直接执行的缺图测试。</description><pubDate>Sat, 18 Apr 2026 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;旧版文章结尾的检查脚本有个问题。定义了 &lt;code&gt;missingFiles&lt;/code&gt; 之后，下一条执行语句就打印“核验完成”。即使整张图从来没有上传，脚本也会成功。要判断检查有没有用，最简单的办法是先让它遇到一张肯定找不到的图片。&lt;/p&gt;
-&lt;p&gt;这次选用&lt;a href=&quot;/posts/git-sync-fork-upstream-guide/&quot;&gt;同步 Fork 的教程&lt;/a&gt;中“新建工作流”这张截图。它在仓库和浏览器里有三个不同的地址。&lt;/p&gt;
+&lt;p&gt;脚本会逐页核对规范网址、站内图片和正文跨文章链接，并比较实际广告入口与配置清单。想验证脚本确实能发现错误，可以按&lt;a href=&quot;/posts/astro-static-assets-404-debugging/&quot;&gt;图片 404 排查示例&lt;/a&gt;在内存里替换一条头像路径，再观察退出码。&lt;/p&gt;
+&lt;p&gt;构建检查不会点击菜单或切换主题。最后在生产预览里走一遍上表中的页面跳转，记录浏览器、访问路径和实际结果，再决定是否发布。&lt;/p&gt;
+</content:encoded></item><item><title>Astro 静态站图片 404 排查：从引用路径到浏览器回归的完整流程</title><link>https://czy13724.github.io/posts/astro-static-assets-404-debugging/</link><guid isPermaLink="true">https://czy13724.github.io/posts/astro-static-assets-404-debugging/</guid><description>用本站头像复现相对路径错误，检查构建目录中的站内图片，再用缺图反例验证脚本确实会报错。</description><pubDate>Sat, 18 Apr 2026 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;旧版文章结尾的检查脚本有个问题。定义了 &lt;code&gt;missingFiles&lt;/code&gt; 之后，下一条执行语句就打印“核验完成”。即使整张图从来没有上传，脚本也会成功。要判断检查有没有用，最简单的办法是先让它遇到一张肯定找不到的图片。&lt;/p&gt;
+&lt;p&gt;这次选用页面上的站点头像。它由 &lt;code&gt;src/config/profileConfig.ts&lt;/code&gt; 引用，在仓库和浏览器里有三个不同的地址。&lt;/p&gt;
 &lt;table&gt;
 &lt;thead&gt;
 &lt;tr&gt;
@@ -851,27 +828,27 @@ echo &quot;=== [4/4] 验证完成，可安全执行推送 ===&quot;
 &lt;tbody&gt;
 &lt;tr&gt;
 &lt;td&gt;仓库&lt;/td&gt;
-&lt;td&gt;&lt;code&gt;public/images/posts/git-sync-fork-upstream-guide/01-create-workflow.png&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;public/img/header_ic.jpg&lt;/code&gt;&lt;/td&gt;
 &lt;/tr&gt;
 &lt;tr&gt;
 &lt;td&gt;构建目录&lt;/td&gt;
-&lt;td&gt;&lt;code&gt;dist/images/posts/git-sync-fork-upstream-guide/01-create-workflow.png&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;dist/img/header_ic.jpg&lt;/code&gt;&lt;/td&gt;
 &lt;/tr&gt;
 &lt;tr&gt;
 &lt;td&gt;浏览器&lt;/td&gt;
-&lt;td&gt;&lt;a href=&quot;/images/posts/git-sync-fork-upstream-guide/01-create-workflow.png&quot;&gt;打开这张图&lt;/a&gt;&lt;/td&gt;
+&lt;td&gt;&lt;a href=&quot;/img/header_ic.jpg&quot;&gt;打开站点头像&lt;/a&gt;&lt;/td&gt;
 &lt;/tr&gt;
 &lt;/tbody&gt;
 &lt;/table&gt;
-&lt;h2&gt;为什么截图明明在仓库里，浏览器还是找不到&lt;/h2&gt;
-&lt;p&gt;本站部署在域名根目录。Markdown 里写 &lt;code&gt;/images/posts/…&lt;/code&gt; 时，浏览器从域名根目录开始找。去掉第一个斜杠写成 &lt;code&gt;images/posts/…&lt;/code&gt; 后，它会从&lt;strong&gt;文章所在目录&lt;/strong&gt;开始找。两者在首页可能恰好指向同一张图，在文章页却差了两级目录。&lt;/p&gt;
-&lt;p&gt;打开这篇文章的控制台就能比较结果。下面只计算地址，不发请求。&lt;/p&gt;
-&lt;pre&gt;&lt;code&gt;const page = &quot;https://czy13724.github.io/posts/git-sync-fork-upstream-guide/&quot;;
-const image = &quot;images/posts/git-sync-fork-upstream-guide/01-create-workflow.png&quot;;
+&lt;h2&gt;为什么图片明明在仓库里，浏览器还是找不到&lt;/h2&gt;
+&lt;p&gt;本站部署在域名根目录。浏览器会从域名根目录开始找 &lt;code&gt;/img/header_ic.jpg&lt;/code&gt;。去掉第一个斜杠后，它会从&lt;strong&gt;当前页面所在目录&lt;/strong&gt;开始找。同一个写法在首页可能碰巧能用，在文章页却差了两级目录。&lt;/p&gt;
+&lt;p&gt;在控制台里比较下面两个地址。代码只计算路径，不发送请求。&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;const page = &quot;https://czy13724.github.io/posts/astro-static-assets-404-debugging/&quot;;
+const image = &quot;img/header_ic.jpg&quot;;
 console.log(new URL(image, page).pathname);
 console.log(new URL(&quot;/&quot; + image, page).pathname);
 &lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;第一条结果以 &lt;code&gt;/posts/git-sync-fork-upstream-guide/images/&lt;/code&gt; 开头。把它拼到 &lt;code&gt;dist&lt;/code&gt; 后面就能看出，构建时根本没有生成这个目录。&lt;/p&gt;
+&lt;p&gt;第一条输出 &lt;code&gt;/posts/astro-static-assets-404-debugging/img/header_ic.jpg&lt;/code&gt;，在 &lt;code&gt;dist&lt;/code&gt; 里没有对应文件。第二条输出 &lt;code&gt;/img/header_ic.jpg&lt;/code&gt;，能与上表对应。&lt;/p&gt;
 &lt;p&gt;还有一类图来自 &lt;code&gt;src/assets/&lt;/code&gt;。Astro 可以处理导入的图片并为输出文件生成新名字。遇到这种图，应当查看构建后的 HTML，直接拿标签里的地址核对。用原始文件名在 &lt;code&gt;dist&lt;/code&gt; 搜索可能找不到。两种存放方式的区别见 &lt;a href=&quot;https://docs.astro.build/en/guides/images/&quot;&gt;Astro 图片文档&lt;/a&gt;。&lt;/p&gt;
 &lt;h2&gt;一次能失败的检查&lt;/h2&gt;
 &lt;p&gt;在项目根目录执行 &lt;code&gt;pnpm build&lt;/code&gt;，再运行下面这段命令。示例用到项目已有的 &lt;code&gt;node-html-parser&lt;/code&gt;，按每个 HTML 页面的公开地址解析 &lt;code&gt;img[src]&lt;/code&gt;。这样既能区分相对路径和根路径，也会去掉查询参数。&lt;/p&gt;
@@ -899,11 +876,11 @@ for (const file of readdirSync(&quot;dist&quot;, { recursive: true })) {
 console.log(&quot;站内图片去重后&quot;, images.size);
 JS
 &lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;2026 年 12 月 26 日，本站这次构建共找到 &lt;strong&gt;23 个不同的站内图片路径&lt;/strong&gt;。同一张头像被几十页引用也只计一次。这个数字会随文章和主题变化，不应把 23 写成测试通过的条件。&lt;/p&gt;
+&lt;p&gt;本站这次构建共找到 &lt;strong&gt;13 个不同的站内图片路径&lt;/strong&gt;。同一张头像被几十页引用也只计一次。数量会随文章和主题变化，不能用固定张数判断构建是否通过。&lt;/p&gt;
 &lt;p&gt;可以在上面的 &lt;code&gt;const html = parse(...)&lt;/code&gt; 后临时插入以下一行，再运行一次。它只改内存中的节点，原图和构建目录都不会被改动。&lt;/p&gt;
-&lt;pre&gt;&lt;code&gt;if (file === &quot;posts/git-sync-fork-upstream-guide/index.html&quot;) html.querySelector(&apos;img[src$=&quot;01-create-workflow.png&quot;]&apos;).setAttribute(&quot;src&quot;, &quot;/images/missing-test.png&quot;);
+&lt;pre&gt;&lt;code&gt;if (file === &quot;posts/astro-static-assets-404-debugging/index.html&quot;) html.querySelector(&apos;img[src=&quot;/img/header_ic.jpg&quot;]&apos;).setAttribute(&quot;src&quot;, &quot;/img/missing-test.jpg&quot;);
 &lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;这时应该看到 &lt;code&gt;posts/git-sync-fork-upstream-guide/index.html 缺图 /images/missing-test.png&lt;/code&gt;，退出码为 &lt;code&gt;1&lt;/code&gt;。图片总数可能完全不变，因为只是把一个路径换成了另一个路径。这正是逐个检查文件的意义。&lt;/p&gt;
+&lt;p&gt;这时应该看到 &lt;code&gt;posts/astro-static-assets-404-debugging/index.html 缺图 /img/missing-test.jpg&lt;/code&gt;，退出码为 &lt;code&gt;1&lt;/code&gt;。其他页面仍在引用原头像，所以这次统计会多出一个路径。即使图片总数增加，页面也可能缺图。&lt;/p&gt;
 &lt;h2&gt;本地通过后，线上还要看什么&lt;/h2&gt;
 &lt;p&gt;如果只有一张图打不开，先用浏览器网络面板确认请求的完整路径、大小写与响应类型。有些站点会用首页 HTML 兜底，请求虽然返回 200，图片解码仍会失败。&lt;/p&gt;
 &lt;p&gt;如果连 &lt;code&gt;_astro/&lt;/code&gt; 下的样式和脚本也一起消失，就要核实发布内容。本站把 &lt;code&gt;dist&lt;/code&gt; 的内容发布到 &lt;code&gt;gh-pages&lt;/code&gt; 分支，检查时直接看分支根目录有没有 &lt;code&gt;_astro/&lt;/code&gt; 和 &lt;code&gt;.nojekyll&lt;/code&gt;，不要只看源码分支。&lt;/p&gt;
@@ -941,7 +918,7 @@ JS
 &lt;p&gt;根据官方 README，目前推荐路径是 CLI onboarding。&lt;/p&gt;
 &lt;p&gt;前置：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;Node.js &amp;gt;= 22&lt;/li&gt;
+&lt;li&gt;先用 &lt;code&gt;node --version&lt;/code&gt; 对照&lt;a href=&quot;https://docs.openclaw.ai/install&quot;&gt;官方安装要求&lt;/a&gt;。具体版本与各系统的安装方式见&lt;a href=&quot;/posts/openclaw-install-windows-linux-macos/&quot;&gt;跨平台安装笔记&lt;/a&gt;。&lt;/li&gt;
 &lt;li&gt;你选择的模型供应商凭据&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;安装与初始化：&lt;/p&gt;
@@ -1010,7 +987,7 @@ openclaw onboard --install-daemon
 &lt;/ul&gt;
 </content:encoded></item><item><title>OpenClaw 部署平台选择指南：Railway / Render / Fly.io / VPS 怎么选</title><link>https://czy13724.github.io/posts/openclaw-deploy-platforms-comparison/</link><guid isPermaLink="true">https://czy13724.github.io/posts/openclaw-deploy-platforms-comparison/</guid><description>结合官方部署文档给出场景化建议：快速上线、长期稳定、私有化安全各怎么配</description><pubDate>Sat, 28 Feb 2026 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;你在网上能看到很多 OpenClaw 部署教程，但不同平台的目标完全不同。
 有人要“今天就上线”，有人要“可长期稳定”，有人要“私网安全优先”。&lt;/p&gt;
-&lt;p&gt;这篇文章只做一件事：按官方部署文档把平台差异讲清楚，帮你少走弯路。&lt;/p&gt;
+&lt;p&gt;下面按文末部署文档整理。选择建议基于各平台的部署方式和管理负担，未做相同负载下的速度或稳定性测试。&lt;/p&gt;
 &lt;h2&gt;1. 先明确你的目标&lt;/h2&gt;
 &lt;p&gt;先回答这三个问题：&lt;/p&gt;
 &lt;ol&gt;
@@ -1019,11 +996,11 @@ openclaw onboard --install-daemon
 &lt;li&gt;你是否需要内网/私有网络访问？&lt;/li&gt;
 &lt;/ol&gt;
 &lt;p&gt;不同答案会直接决定平台选择。&lt;/p&gt;
-&lt;h2&gt;2. Railway：最快跑通&lt;/h2&gt;
+&lt;h2&gt;2. Railway：用模板试跑&lt;/h2&gt;
 &lt;p&gt;适合：先验证功能、快速演示。&lt;/p&gt;
 &lt;p&gt;优点：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;官方模板路径，部署速度快&lt;/li&gt;
+&lt;li&gt;通过模板配置服务，适合先验证功能&lt;/li&gt;
 &lt;li&gt;&lt;code&gt;/setup&lt;/code&gt; 向导对新手友好&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;注意点：&lt;/p&gt;
@@ -1069,7 +1046,7 @@ openclaw onboard --install-daemon
 &lt;/ul&gt;
 &lt;h2&gt;6. 一个实用决策矩阵&lt;/h2&gt;
 &lt;ul&gt;
-&lt;li&gt;7 天内快速验证：Railway&lt;/li&gt;
+&lt;li&gt;使用模板验证基本功能：Railway&lt;/li&gt;
 &lt;li&gt;想要配置文件化并可迁移：Render&lt;/li&gt;
 &lt;li&gt;内网优先/安全优先：Fly.io private&lt;/li&gt;
 &lt;li&gt;长期稳定且可深度控制：VPS&lt;/li&gt;
@@ -1095,70 +1072,74 @@ openclaw onboard --install-daemon
 &lt;li&gt;VPS 总览：https://docs.openclaw.ai/vps&lt;/li&gt;
 &lt;li&gt;安装总览：https://docs.openclaw.ai/install&lt;/li&gt;
 &lt;/ul&gt;
-</content:encoded></item><item><title>OpenClaw 对接飞书机器人：配置与上线注意事项（含插件模式说明）</title><link>https://czy13724.github.io/posts/openclaw-feishu-bot-integration/</link><guid isPermaLink="true">https://czy13724.github.io/posts/openclaw-feishu-bot-integration/</guid><description>新版通常可直接接入；若你的环境是旧版本或精简构建，再按插件模式安装</description><pubDate>Fri, 27 Feb 2026 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;飞书（Feishu / Lark）在国内团队协作中使用非常广泛。在 OpenClaw 的版本演进中，飞书渠道经历了从早期外部插件扩展到内置集成的过程。
-在实际接入前，建议先探查当前网关运行时的通道支持状态，再决定配置策略。&lt;/p&gt;
-&lt;h2&gt;1. 探查当前网关通道支持状态&lt;/h2&gt;
-&lt;p&gt;通过 CLI 探测通道状态：&lt;/p&gt;
-&lt;pre&gt;&lt;code&gt;openclaw channels status --probe
+</content:encoded></item><item><title>OpenClaw 对接飞书机器人：配置与上线注意事项（含插件模式说明）</title><link>https://czy13724.github.io/posts/openclaw-feishu-bot-integration/</link><guid isPermaLink="true">https://czy13724.github.io/posts/openclaw-feishu-bot-integration/</guid><description>按现有应用和新建机器人两种情况选择接入方式，再用私聊、群聊和日志分段定位问题。</description><pubDate>Fri, 27 Feb 2026 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;机器人出现在群成员列表里，却没有回复消息，该从哪里查起？先把接入过程拆成三个可观察的结果。网关能识别飞书渠道，飞书能把事件交给网关，最后才是机器人能把回复送回会话。&lt;/p&gt;
+&lt;p&gt;以下按 &lt;a href=&quot;https://docs.openclaw.ai/channels/feishu/setup&quot;&gt;OpenClaw 飞书接入文档&lt;/a&gt; 整理。表格是联调步骤，实际结果需要在自己的测试租户里核对。&lt;/p&gt;
+&lt;h2&gt;1. 先选应用，再运行向导&lt;/h2&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;你的情况&lt;/th&gt;
+&lt;th&gt;向导里怎么选&lt;/th&gt;
+&lt;th&gt;先核对什么&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;团队已有应用&lt;/td&gt;
+&lt;td&gt;手动接入&lt;/td&gt;
+&lt;td&gt;在&lt;a href=&quot;https://open.feishu.cn/&quot;&gt;飞书开放平台&lt;/a&gt;核对应用名称和所属企业，避免选到同名测试应用&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;新建个人测试机器人&lt;/td&gt;
+&lt;td&gt;扫码创建&lt;/td&gt;
+&lt;td&gt;用准备接收消息的账号扫码，先用这个账号私聊测试&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;使用国际版 Lark&lt;/td&gt;
+&lt;td&gt;选择 Lark 服务区域&lt;/td&gt;
+&lt;td&gt;应用与账号属于同一个服务区域&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;pre&gt;&lt;code&gt;openclaw --version
+openclaw channels login --channel feishu
 &lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;如果飞书可用，可直接走 onboarding；如果不可用，再执行插件安装。&lt;/p&gt;
-&lt;p&gt;&lt;img src=&quot;https://czy13724.github.io/images/posts/openclaw-feishu-bot-integration/01-create-app.png&quot; alt=&quot;创建飞书应用&quot; /&gt;
-&lt;em&gt;图：飞书应用创建页面（官方文档截图）。&lt;/em&gt;&lt;/p&gt;
-&lt;p&gt;&lt;img src=&quot;https://czy13724.github.io/images/posts/openclaw-feishu-bot-integration/02-get-credentials.png&quot; alt=&quot;获取飞书应用凭据&quot; /&gt;
-&lt;em&gt;图：飞书应用凭据获取位置（官方文档截图）。&lt;/em&gt;&lt;/p&gt;
-&lt;p&gt;&lt;img src=&quot;https://czy13724.github.io/images/posts/openclaw-feishu-bot-integration/03-configure-permissions.png&quot; alt=&quot;配置飞书应用权限&quot; /&gt;
-&lt;em&gt;图：飞书权限配置页面（官方文档截图）。&lt;/em&gt;&lt;/p&gt;
-&lt;h2&gt;2. 旧版本/精简构建的插件安装路径&lt;/h2&gt;
-&lt;p&gt;官方插件命令：&lt;/p&gt;
-&lt;pre&gt;&lt;code&gt;openclaw plugins install @openclaw/feishu
-&lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;如果你是本地源码环境，也可以安装本地扩展目录。&lt;/p&gt;
-&lt;p&gt;安装后建议重启网关，确保插件加载完成。&lt;/p&gt;
-&lt;h2&gt;3. 通过向导接入飞书&lt;/h2&gt;
-&lt;p&gt;官方推荐路径是 onboarding：&lt;/p&gt;
-&lt;pre&gt;&lt;code&gt;openclaw onboard
-&lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;向导会引导你：&lt;/p&gt;
-&lt;ol&gt;
-&lt;li&gt;创建飞书应用并准备凭据&lt;/li&gt;
-&lt;li&gt;在 OpenClaw 中写入飞书配置&lt;/li&gt;
-&lt;li&gt;启动并验证网关&lt;/li&gt;
-&lt;/ol&gt;
-&lt;h2&gt;4. 验证渠道状态&lt;/h2&gt;
+&lt;p&gt;当前向导在缺少 &lt;code&gt;@openclaw/feishu&lt;/code&gt; 时会安装插件。若旧版 CLI 不识别该子命令，先对照已安装版本的帮助和&lt;a href=&quot;https://docs.openclaw.ai/channels/feishu&quot;&gt;飞书渠道说明&lt;/a&gt;，核对核心与插件版本。单凭渠道未就绪，不能判断插件缺失。&lt;/p&gt;
+&lt;p&gt;手动接入时只在本机向导里填写 App ID 和 App Secret。分享排错记录时保留时间、操作和错误类型即可。&lt;/p&gt;
+&lt;h2&gt;2. 分开验证网关和消息收发&lt;/h2&gt;
 &lt;pre&gt;&lt;code&gt;openclaw gateway status
 openclaw channels status --probe
 openclaw logs --follow
 &lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;优先看日志里是否有飞书事件订阅与消息处理记录。&lt;/p&gt;
-&lt;h2&gt;5. 插件/渠道的额外风险点&lt;/h2&gt;
-&lt;ol&gt;
-&lt;li&gt;插件版本和核心版本不匹配&lt;/li&gt;
-&lt;li&gt;网关重启后插件未加载（常见于部署脚本遗漏）&lt;/li&gt;
-&lt;li&gt;直接在生产环境试错，导致消息回路异常&lt;/li&gt;
-&lt;/ol&gt;
-&lt;h2&gt;6. 安全建议&lt;/h2&gt;
-&lt;ol&gt;
-&lt;li&gt;只安装可信插件来源。&lt;/li&gt;
-&lt;li&gt;插件安装后做最小权限配置，不要默认全开动作能力。&lt;/li&gt;
-&lt;li&gt;渠道先走白名单/配对策略，再扩大范围。&lt;/li&gt;
-&lt;/ol&gt;
-&lt;p&gt;OpenClaw 插件安装在安全上也有官方说明（例如依赖安装策略），建议上线前阅读。&lt;/p&gt;
-&lt;h2&gt;7. 一个更稳的发布流程&lt;/h2&gt;
-&lt;ol&gt;
-&lt;li&gt;本地验证插件安装&lt;/li&gt;
-&lt;li&gt;测试租户联调消息收发&lt;/li&gt;
-&lt;li&gt;观察 24 小时日志&lt;/li&gt;
-&lt;li&gt;再上线正式租户&lt;/li&gt;
-&lt;/ol&gt;
-&lt;h2&gt;总结&lt;/h2&gt;
-&lt;p&gt;飞书接入不是难在步骤，而是难在“插件生命周期管理”。
-只要你把安装、版本、重启、日志验证这四步做扎实，后续会很稳。&lt;/p&gt;
-&lt;h2&gt;参考链接&lt;/h2&gt;
-&lt;ul&gt;
-&lt;li&gt;飞书渠道文档：https://docs.openclaw.ai/channels/feishu&lt;/li&gt;
-&lt;li&gt;插件文档：https://docs.openclaw.ai/tools/plugin&lt;/li&gt;
-&lt;li&gt;Channels 总览：https://docs.openclaw.ai/channels&lt;/li&gt;
-&lt;/ul&gt;
+&lt;p&gt;先让测试账号私聊机器人，发送一条容易辨认的文本，例如 &lt;code&gt;check-dm-01&lt;/code&gt;。记录时间，再到测试群里 @ 机器人并发送 &lt;code&gt;check-group-02&lt;/code&gt;。两条消息分开测，能把群聊设置和基础接入问题区分开。&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;观察到的结果&lt;/th&gt;
+&lt;th&gt;下一步只查这一段&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;网关离线&lt;/td&gt;
+&lt;td&gt;先恢复网关，暂缓调整飞书应用&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;渠道就绪，私聊时却没有对应的入站记录&lt;/td&gt;
+&lt;td&gt;对照应用版本与可用范围，核对消息接收事件和连接方式&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;私聊正常，群里不响应&lt;/td&gt;
+&lt;td&gt;检查机器人是否已加入该群、群策略是否允许，以及是否需要 @&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;有入站记录，回复发送失败&lt;/td&gt;
+&lt;td&gt;对照同一时刻的发送错误，检查应用的发消息权限&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;h2&gt;3. 验收时留一份能复查的记录&lt;/h2&gt;
+&lt;p&gt;每次只改变一个设置，重复同一条测试。记录 CLI 版本、应用所在环境、会话类型、消息时间、入站结果和回复结果。完成私聊和群聊测试后，在测试环境重启网关再测一次，确认配置能保留。需要进一步排查时可对照&lt;a href=&quot;https://docs.openclaw.ai/channels/troubleshooting&quot;&gt;官方渠道故障说明&lt;/a&gt;。&lt;/p&gt;
 &lt;h2&gt;延伸阅读&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;a href=&quot;/posts/openclaw-install-windows-linux-macos/&quot;&gt;OpenClaw 跨平台安装实战&lt;/a&gt;&lt;/li&gt;
@@ -1214,6 +1195,7 @@ openclaw configure
 openclaw logs --follow
 &lt;/code&gt;&lt;/pre&gt;
 &lt;h2&gt;6. 常见故障&lt;/h2&gt;
+&lt;p&gt;可以做一次对照测试。在同一个测试频道里，用同一账号先 @ 机器人发送一条短消息，再发一条不带 @ 的消息，分别记下时间和回复。若只有第一条有回应，先核对频道的提及规则。两条都没有回应，再对照网关日志区分事件未到达和回复未发出。下面是排查建议，具体结果取决于服务器设置。&lt;/p&gt;
 &lt;ol&gt;
 &lt;li&gt;bot 在线但不回复：多半是 intents 或权限缺失。&lt;/li&gt;
 &lt;li&gt;命令可见但执行失败：常见是 OpenClaw 侧授权/allowlist 拒绝。&lt;/li&gt;
@@ -1266,6 +1248,7 @@ openclaw logs --follow
 &lt;pre&gt;&lt;code&gt;openclaw message send --channel telegram --target @name --message &quot;hi&quot;
 &lt;/code&gt;&lt;/pre&gt;
 &lt;h2&gt;4. 群消息不触发的典型原因&lt;/h2&gt;
+&lt;p&gt;上一节的主动发送只覆盖出站。要确认接收方向，在允许的测试账号中先私聊机器人，再到测试群里 @ 同一个机器人。记录两次消息的时间和网关是否收到事件。若私聊能收到，只有群消息缺失，就可以把排查范围缩到群组设置，避免重新配置整个渠道。&lt;/p&gt;
 &lt;p&gt;官方文档给出的高频问题是：&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;配置期望 bot 读取非 @mention 群消息&lt;/li&gt;
@@ -1307,11 +1290,11 @@ openclaw pairings approve &amp;lt;pairing-id&amp;gt;
 &lt;li&gt;&lt;a href=&quot;/posts/openclaw-feishu-bot-integration/&quot;&gt;OpenClaw 对接飞书机器人&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 </content:encoded></item><item><title>OpenClaw 跨平台安装实战：Windows / Linux / macOS 一次讲清</title><link>https://czy13724.github.io/posts/openclaw-install-windows-linux-macos/</link><guid isPermaLink="true">https://czy13724.github.io/posts/openclaw-install-windows-linux-macos/</guid><description>按官方推荐路径完成安装、网关启动与基础健康检查，避免第一步就卡住</description><pubDate>Tue, 24 Feb 2026 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;如果你想长期用 OpenClaw，第一步不是“先接一堆渠道”，而是把网关基础跑稳。
-本文结合在多端环境下的实机部署与运维经验，系统梳理 Windows、Linux、macOS 的跨平台安装要点、网关自愈守护与常见故障排错。&lt;/p&gt;
+本文按&lt;a href=&quot;https://docs.openclaw.ai/install&quot;&gt;安装文档&lt;/a&gt;梳理不同平台的安装入口。先确认命令行版本和网关状态，再单独测试消息渠道，避免把安装问题和平台配置混在一起。&lt;/p&gt;
 &lt;h2&gt;1. 安装前准备与系统基线&lt;/h2&gt;
 &lt;p&gt;在安装网关之前，请先确认底层运行时与系统依赖：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;Node.js&lt;/strong&gt;：建议使用 Node.js 22 LTS 或更高版本&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Node.js&lt;/strong&gt;：手动安装前用 &lt;code&gt;node --version&lt;/code&gt; 核对版本。本次修订时，官方列出的要求为 24.x 分支至少 24.16.0，或 26.1.0 及以上版本。使用旧版 OpenClaw 时请查对应版本的说明。&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;操作系统&lt;/strong&gt;：macOS (Apple Silicon / Intel)、Linux (Ubuntu 22.04+/Debian 12+)、Windows (强烈建议基于 WSL2 环境运行)&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;安装器会自动检测 Node 环境与全局 CLI 权限。&lt;/p&gt;
@@ -1361,44 +1344,8 @@ npm prefix -g
 &lt;li&gt;最后再接插件渠道（如飞书）&lt;/li&gt;
 &lt;/ol&gt;
 &lt;p&gt;这样排错成本最低。&lt;/p&gt;
-&lt;h2&gt;7. 云平台部署怎么选（官方文档汇总）&lt;/h2&gt;
-&lt;p&gt;如果你不想本机常驻，也可以直接上云。按官方文档，常见路线：&lt;/p&gt;
-&lt;ol&gt;
-&lt;li&gt;Railway（最快上手）&lt;/li&gt;
-&lt;/ol&gt;
-&lt;ul&gt;
-&lt;li&gt;一键模板 + 浏览器 &lt;code&gt;/setup&lt;/code&gt; 向导&lt;/li&gt;
-&lt;li&gt;关键点：挂载 &lt;code&gt;/data&lt;/code&gt; 持久卷，否则重部署会丢状态&lt;/li&gt;
-&lt;/ul&gt;
-&lt;ol&gt;
-&lt;li&gt;Render（更偏 IaC）&lt;/li&gt;
-&lt;/ol&gt;
-&lt;ul&gt;
-&lt;li&gt;官方提供 &lt;code&gt;render.yaml&lt;/code&gt; Blueprint&lt;/li&gt;
-&lt;li&gt;关键变量：&lt;code&gt;SETUP_PASSWORD&lt;/code&gt;、&lt;code&gt;OPENCLAW_STATE_DIR&lt;/code&gt;、&lt;code&gt;OPENCLAW_WORKSPACE_DIR&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;免费层会休眠且无持久盘，适合演示不适合长期生产&lt;/li&gt;
-&lt;/ul&gt;
-&lt;ol&gt;
-&lt;li&gt;Fly.io（可做私有化硬化）&lt;/li&gt;
-&lt;/ol&gt;
-&lt;ul&gt;
-&lt;li&gt;适合需要更细粒度网络控制的人&lt;/li&gt;
-&lt;li&gt;官方有 private 模式（无公网 IP），安全性更高&lt;/li&gt;
-&lt;/ul&gt;
-&lt;ol&gt;
-&lt;li&gt;VPS（通用）&lt;/li&gt;
-&lt;/ol&gt;
-&lt;ul&gt;
-&lt;li&gt;官方 VPS hub 汇总了 Hetzner/GCP/Oracle/Fly/Railway 等路线&lt;/li&gt;
-&lt;li&gt;自由度最高，但需要你自己管监控、更新和备份&lt;/li&gt;
-&lt;/ul&gt;
-&lt;p&gt;选择建议：&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;想最快体验：Railway&lt;/li&gt;
-&lt;li&gt;想声明式管理：Render&lt;/li&gt;
-&lt;li&gt;想做网络硬化：Fly.io private&lt;/li&gt;
-&lt;li&gt;想完全可控：VPS&lt;/li&gt;
-&lt;/ul&gt;
+&lt;h2&gt;7. 是否需要迁到云端&lt;/h2&gt;
+&lt;p&gt;如果只在本机主动使用，先测试关闭终端和重启系统后的网关状态。需要全天接收消息时，再比较常驻成本、数据卷和恢复方式。各平台的取舍见文末部署指南。&lt;/p&gt;
 &lt;h2&gt;总结&lt;/h2&gt;
 &lt;p&gt;OpenClaw 的安装不复杂，难点在于“系统差异 + 运行方式 + 安全边界”。
 把网关和日志先跑稳，再做渠道接入，你后面的效率会高很多。&lt;/p&gt;
@@ -1407,10 +1354,6 @@ npm prefix -g
 &lt;li&gt;安装（中文）：https://docs.openclaw.ai/zh-CN/install&lt;/li&gt;
 &lt;li&gt;安装（英文）：https://docs.openclaw.ai/install&lt;/li&gt;
 &lt;li&gt;平台说明（中文）：https://docs.openclaw.ai/zh-CN/platforms&lt;/li&gt;
-&lt;li&gt;Railway 部署：https://docs.openclaw.ai/install/railway&lt;/li&gt;
-&lt;li&gt;Render 部署：https://docs.openclaw.ai/install/render&lt;/li&gt;
-&lt;li&gt;Fly.io 部署：https://docs.openclaw.ai/install/fly&lt;/li&gt;
-&lt;li&gt;VPS 总览：https://docs.openclaw.ai/vps&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h2&gt;延伸阅读&lt;/h2&gt;
 &lt;ul&gt;
@@ -1481,7 +1424,7 @@ curl -I http://api:8080
 &lt;/ol&gt;
 &lt;h2&gt;总结&lt;/h2&gt;
 &lt;p&gt;Compose 网络故障的本质是“认知模型错误”。
-只要你把“容器内 localhost 只指向自己”这件事吃透，80% 的互访问题都能一次定位。&lt;/p&gt;
+遇到服务互访失败，先记下请求从哪个容器发出。两个独立容器里的 &lt;code&gt;localhost&lt;/code&gt; 通常指向各自的网络环境，排查时还要区分服务名解析、目标端口和服务就绪状态。&lt;/p&gt;
 &lt;h2&gt;延伸阅读&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;a href=&quot;/posts/nginx-502-504-troubleshooting/&quot;&gt;Nginx 502/504 排错指南&lt;/a&gt;&lt;/li&gt;
@@ -1626,7 +1569,7 @@ sudo fail2ban-client status sshd
 &lt;p&gt;预期结果：&lt;code&gt;sshd -T&lt;/code&gt; 输出 &lt;code&gt;permitrootlogin no&lt;/code&gt;、&lt;code&gt;passwordauthentication no&lt;/code&gt;、&lt;code&gt;pubkeyauthentication yes&lt;/code&gt;；新端口 22222 处于 &lt;code&gt;LISTEN&lt;/code&gt;；禁用公钥测试被服务端直接拒绝；&lt;code&gt;fail2ban-client status sshd&lt;/code&gt; 返回激活状态。&lt;/p&gt;
 &lt;h2&gt;延伸阅读&lt;/h2&gt;
 &lt;ul&gt;
-&lt;li&gt;&lt;a href=&quot;/posts/linux-server-security-baseline/&quot;&gt;Linux 服务器安全基线实战：新机上线前必须完成的 12 项加固&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;/posts/linux-server-security-baseline/&quot;&gt;Linux 服务器安全基线实战：上线前的 8 类检查&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;/posts/self-hosted-monitoring-uptime-kuma-guide/&quot;&gt;个人站监控实战：用 Uptime Kuma 建立可行动的故障告警&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 </content:encoded></item><item><title>技术博客内容集群怎么做：用现有文章建立读者能走通的阅读路径</title><link>https://czy13724.github.io/posts/static-blog-content-cluster-strategy/</link><guid isPermaLink="true">https://czy13724.github.io/posts/static-blog-content-cluster-strategy/</guid><description>从本站 47 篇文章和 71 条正文链接出发，梳理 Git 协作与静态站发布的阅读顺序，判断哪些文章值得相互引用。</description><pubDate>Tue, 14 Oct 2025 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;如果一篇博客写着“请看建站指南”，却只列出 &lt;code&gt;github-pages-personal-blog-guide.md&lt;/code&gt;，读者还得返回搜索框。旧版的这篇文章自己就有这个问题。&lt;/p&gt;
@@ -1798,9 +1741,9 @@ PY
 &lt;/code&gt;&lt;/pre&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;代码托管&lt;/strong&gt;：GitHub 免费公开/私有仓库；&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;自动化构建&lt;/strong&gt;：GitHub Actions 每月提供 2,000 分钟免费 CI/CD 额度；&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;自动化构建&lt;/strong&gt;：公开仓库使用 GitHub 托管的标准运行器可免费运行。私有仓库的额度与账号套餐有关，大型运行器另计，详见 &lt;a href=&quot;https://docs.github.com/en/billing/concepts/product-billing/github-actions&quot;&gt;Actions 计费说明&lt;/a&gt;。&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;静态分发&lt;/strong&gt;：GitHub Pages 或 Cloudflare Pages 全球 CDN 加速，自带免费 Let&apos;s Encrypt / Cloudflare SSL 证书；&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;全站年化开销&lt;/strong&gt;：仅需承担一个顶级域名的年费（约 50~80 元/年）。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;全站年化开销&lt;/strong&gt;：使用默认的 &lt;code&gt;github.io&lt;/code&gt; 地址无需购买域名。若使用自定义域名，按注册商的续费价格预算。&lt;/li&gt;
 &lt;/ul&gt;
 &lt;hr /&gt;
 &lt;h2&gt;四、从“冲动建站”到“长期运营”的三个避坑守则&lt;/h2&gt;
@@ -1808,7 +1751,7 @@ PY
 &lt;li&gt;&lt;strong&gt;切忌过早沉迷“装修博客”&lt;/strong&gt;：
 无数人花了一个月调 CSS 动画、粒子背景和二次元看板娘，最后文章只写了一篇《Hello World》就彻底荒废。&lt;strong&gt;内容是骨肉，主题只是衣裳。&lt;/strong&gt; 先完成 5 篇解决具体问题的深度长文，再逐步打磨界面。&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;警惕“伪原创与文档搬运”的陷阱&lt;/strong&gt;：
-千万不要为了充门面，把官方安装文档复制粘贴成几十篇“速查手册”。Google AdSense 审核与搜索引擎早已能够通过语义大模型识别这类低价值内容。宁可每月只写 1 篇包含真实踩坑经验的干货，也不要灌水 10 篇文档翻译。&lt;/li&gt;
+引用安装文档时附上原始链接，正文重点写清版本、失败现象和复现结果。例如，同一个相对路径在首页正常、在文章页却返回 404，就可以用两个具体地址和构建结果解释差别。见 &lt;a href=&quot;https://support.google.com/publisherpolicies/answer/11190248?hl=zh-Hans&quot;&gt;Google 对复制内容的说明&lt;/a&gt;。&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;建立极简的日常维护流&lt;/strong&gt;：
 配置好自动化构建流水线与本地校验脚本，让写作体验纯粹回归到：打开 VS Code -&amp;gt; 编写 Markdown -&amp;gt; &lt;code&gt;pnpm verify&lt;/code&gt; -&amp;gt; &lt;code&gt;git push&lt;/code&gt;。&lt;/li&gt;
 &lt;/ol&gt;
@@ -1963,31 +1906,30 @@ grep -rnE &quot;@apply|@reference|@theme&quot; dist/_astro/*.css || echo &quot;O
 执行构建命令：
 ```bash
 pnpm build
-&lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;&lt;strong&gt;预期输出&lt;/strong&gt;：
-终端应在 5 秒内显示打包成功，并在 &lt;code&gt;dist/&lt;/code&gt; 目录下生成静态文件：&lt;/p&gt;
-&lt;pre&gt;&lt;code&gt;✓ Built in 4.12s
+```
+
+**预期输出**：
+确认命令退出码为 0，并在 `dist/` 目录下检查静态文件。下面的耗时仅用于演示输出格式。
+```text
+✓ Built in 4.12s
 dist/
 ├── _astro/
 ├── ads.txt
 └── index.html
+```
+如果输出中出现 `[ERROR] Cannot find module`，请先回退执行 `pnpm install --frozen-lockfile`。
 &lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;如果输出中出现 &lt;code&gt;[ERROR] Cannot find module&lt;/code&gt;，请先回退执行 &lt;code&gt;pnpm install --frozen-lockfile&lt;/code&gt;。&lt;/p&gt;
-&lt;pre&gt;&lt;code&gt;
-### 4. 至少提供 2~3 个真实失败分支（Troubleshooting）
-高价值内容的核心壁垒往往体现在“失败处理”上。写明在真实环境下读者最可能掉进的坑：
-- 错误 A：端口已被占用（如 `listen tcp :80: bind: address already in use`）怎么查？
-- 错误 B：权限不足导致文件写入被拒怎么处理？
-- 错误 C：反向代理超时如何调整缓存缓冲区？
-
----
-
-## 三、可直接复用的工程 Markdown 模板
-
-你可以直接将以下模板保存为 VS Code Snippet 或博客写作规范：
-
-```markdown
----
+&lt;h3&gt;4. 至少提供 2~3 个真实失败分支（Troubleshooting）&lt;/h3&gt;
+&lt;p&gt;高价值内容的核心壁垒往往体现在“失败处理”上。写明在真实环境下读者最可能掉进的坑：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;错误 A：端口已被占用（如 &lt;code&gt;listen tcp :80: bind: address already in use&lt;/code&gt;）怎么查？&lt;/li&gt;
+&lt;li&gt;错误 B：权限不足导致文件写入被拒怎么处理？&lt;/li&gt;
+&lt;li&gt;错误 C：反向代理超时如何调整缓存缓冲区？&lt;/li&gt;
+&lt;/ul&gt;
+&lt;hr /&gt;
+&lt;h2&gt;三、可直接复用的工程 Markdown 模板&lt;/h2&gt;
+&lt;p&gt;你可以直接将以下模板保存为 VS Code Snippet 或博客写作规范：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;---
 title: &quot;[实战/排错] 解决 XXX 故障的完整指南&quot;
 published: 2026-XX-XX
 description: &quot;从问题定位、根因解析到分步排查与防回退，一次性跑通 XXX 配置&quot;
@@ -2000,61 +1942,85 @@ category: &quot;技术实战&quot;
 在进行 [特定操作] 时，系统抛出以下异常：
 ```text
 [Paste specific error log here]
+```
+
+- **验证环境**：Ubuntu 24.04 LTS / Docker 26.x / Node.js 22.x
+- **本文目标**：消除上述报错，确保服务正常运行并通过健康探测。
+- **非目标**：本文不涉及复杂的集群多节点容灾方案。
+
+## 根本原因剖析
+
+该问题的本质是由于……（在此处结合架构或底层逻辑进行原理解析）。
+
+## 最小实施步骤
+
+### 1. [第一步操作名称]
+执行命令：
+```bash
+# 执行命令示例
+```
+预期现象：[描述屏幕输出或状态]
+
+### 2. [第二步操作名称]
+...
+
+## 常见异常排查清单 (Troubleshooting)
+
+### Q1: 遇到 XXX 报错该如何处理？
+- **排查方法**：运行 `journalctl -u service -n 50` 查看具体拒绝原因。
+- **解决方案**：...
+
+## 回滚与防回退建议
+
+若需回滚本次变更：
+1. 还原配置文件：`git restore config.yml`
+2. 重启守护进程：`systemctl restart service`
+
+通过在本地运行 `curl -I https://localhost/health` 确认服务完全恢复。
 &lt;/code&gt;&lt;/pre&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;验证环境&lt;/strong&gt;：Ubuntu 24.04 LTS / Docker 26.x / Node.js 22.x&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;本文目标&lt;/strong&gt;：消除上述报错，确保服务正常运行并通过健康探测。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;非目标&lt;/strong&gt;：本文不涉及复杂的集群多节点容灾方案。&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h2&gt;根本原因剖析&lt;/h2&gt;
-&lt;p&gt;该问题的本质是由于……（在此处结合架构或底层逻辑进行原理解析）。&lt;/p&gt;
-&lt;h2&gt;最小实施步骤&lt;/h2&gt;
-&lt;h3&gt;1. [第一步操作名称]&lt;/h3&gt;
-&lt;p&gt;执行命令：&lt;/p&gt;
-&lt;pre&gt;&lt;code&gt;# 执行命令示例
-&lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;预期现象：[描述屏幕输出或状态]&lt;/p&gt;
-&lt;h3&gt;2. [第二步操作名称]&lt;/h3&gt;
-&lt;p&gt;...&lt;/p&gt;
-&lt;h2&gt;常见异常排查清单 (Troubleshooting)&lt;/h2&gt;
-&lt;h3&gt;Q1: 遇到 XXX 报错该如何处理？&lt;/h3&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;排查方法&lt;/strong&gt;：运行 &lt;code&gt;journalctl -u service -n 50&lt;/code&gt; 查看具体拒绝原因。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;解决方案&lt;/strong&gt;：...&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h2&gt;回滚与防回退建议&lt;/h2&gt;
-&lt;p&gt;若需回滚本次变更：&lt;/p&gt;
-&lt;ol&gt;
-&lt;li&gt;还原配置文件：&lt;code&gt;git restore config.yml&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;重启守护进程：&lt;code&gt;systemctl restart service&lt;/code&gt;&lt;/li&gt;
-&lt;/ol&gt;
-&lt;p&gt;通过在本地运行 &lt;code&gt;curl -I https://localhost/health&lt;/code&gt; 确认服务完全恢复。&lt;/p&gt;
-&lt;pre&gt;&lt;code&gt;
----
-
-## 四、结语：把写作当作可执行代码来重构
-
-优秀的技术文档就像经过严格单元测试的代码：**前置条件明确、执行路径单一、断言清晰、异常分支有防御。**
-
-当你的每一篇博客文章都能让读者在几分钟内顺利解决痛点，不仅你的博客能够自然获得极高的用户停留时间与搜索认可，更能在面对 Google AdSense 等严格的网站质量审核时，轻松展现出令人信服的专业站长素养。&lt;/code&gt;&lt;/pre&gt;
+&lt;hr /&gt;
+&lt;h2&gt;四、结语：把写作当作可执行代码来重构&lt;/h2&gt;
+&lt;p&gt;优秀的技术文档就像经过严格单元测试的代码：&lt;strong&gt;前置条件明确、执行路径单一、断言清晰、异常分支有防御。&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;发布前，找一个空目录，从第一步按顺序走一遍。把缺失的依赖、实际出现的报错和最后的检查结果补回对应步骤。&lt;/p&gt;
 </content:encoded></item><item><title>Nginx 502/504 排错指南：反向代理常见故障的定位与修复</title><link>https://czy13724.github.io/posts/nginx-502-504-troubleshooting/</link><guid isPermaLink="true">https://czy13724.github.io/posts/nginx-502-504-troubleshooting/</guid><description>从上游服务、超时配置到网络连通性，一步步排查 Bad Gateway 和 Gateway Timeout</description><pubDate>Sat, 28 Jun 2025 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;&lt;code&gt;502 Bad Gateway&lt;/code&gt; 和 &lt;code&gt;504 Gateway Timeout&lt;/code&gt; 是反向代理场景最常见的故障。
 很多人直接重启服务，但不定位根因，问题会反复出现。&lt;/p&gt;
 &lt;h2&gt;1. 先区分 502 与 504&lt;/h2&gt;
 &lt;ul&gt;
-&lt;li&gt;502：Nginx 能联系上游，但上游返回异常或连接失败。&lt;/li&gt;
-&lt;li&gt;504：Nginx 等待上游超时。&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/502&quot;&gt;502&lt;/a&gt; 表示代理没有得到有效的上游响应。连接被拒绝也可能触发这个错误。&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/504&quot;&gt;504&lt;/a&gt; 表示代理未能及时收到上游响应。&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;这一区分会决定你排查的方向。&lt;/p&gt;
 &lt;h2&gt;2. 第一现场：看日志&lt;/h2&gt;
 &lt;pre&gt;&lt;code&gt;sudo tail -n 200 /var/log/nginx/error.log
 sudo tail -n 200 /var/log/nginx/access.log
 &lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;重点关注：&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;code&gt;connect() failed&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;upstream timed out&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;no live upstreams&lt;/code&gt;&lt;/li&gt;
-&lt;/ul&gt;
+&lt;p&gt;按时间、请求路径和请求 ID（如果有）对齐访问日志与错误日志。下面是用于练习判断的示例片段，实际排查要以同一请求的日志为准。&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;访问记录示例&lt;/th&gt;
+&lt;th&gt;同期错误关键词&lt;/th&gt;
+&lt;th&gt;先查什么&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;code&gt;GET /posts/ 502&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;connect() failed&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;报错的目标地址和端口是否与服务监听位置一致&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;code&gt;GET /posts/ 504&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;upstream timed out while reading response header&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;同一时段应用开始处理请求的时间与返回耗时&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;code&gt;GET /posts/ 502&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;no live upstreams&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;上游组是否还有可用实例&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
 &lt;h2&gt;3. 验证上游服务是否存活&lt;/h2&gt;
 &lt;pre&gt;&lt;code&gt;curl -I http://127.0.0.1:8080
 ss -tulpen | rg 8080
@@ -2130,7 +2096,7 @@ df -h
 &lt;li&gt;运维复杂度是否可接受&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h2&gt;2. WebP 和 AVIF 的核心差异&lt;/h2&gt;
-&lt;h2&gt;2.1 压缩率&lt;/h2&gt;
+&lt;h3&gt;2.1 压缩率&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;在同等主观画质下，AVIF 通常比 WebP 更小。&lt;/li&gt;
 &lt;li&gt;但不同图像类型差异很大：
@@ -2141,13 +2107,41 @@ df -h
 &lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;结论：AVIF 往往更省带宽，但不是所有图都必须 AVIF。&lt;/p&gt;
-&lt;h2&gt;2.2 编码与构建成本&lt;/h2&gt;
+&lt;p&gt;比较时把照片、带小字的截图和大块纯色的插画分开记录。原图尺寸保持一致，分别调整编码参数，直到小字边缘和渐变都达到可接受的效果，再比较文件大小。两种编码器相同的质量数字不代表相同的画质。&lt;/p&gt;
+&lt;p&gt;每张图记录原始尺寸和两种格式的字节数。体积变化可用 &lt;code&gt;(WebP 字节数 - AVIF 字节数) / WebP 字节数&lt;/code&gt; 计算。用一组假设值演示，WebP 为 100 KiB、AVIF 为 80 KiB 时节省 20%。若换成 110 KiB 的 AVIF，结果是负 10%，这时 AVIF 反而更大。这个算例不代表实际编码收益。&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;样本&lt;/th&gt;
+&lt;th&gt;放大检查的位置&lt;/th&gt;
+&lt;th&gt;需要调高质量再比较的信号&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;照片&lt;/td&gt;
+&lt;td&gt;头发和阴影的交界处&lt;/td&gt;
+&lt;td&gt;暗部细节糊成一块&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;界面截图&lt;/td&gt;
+&lt;td&gt;小字号和细线&lt;/td&gt;
+&lt;td&gt;字体边缘出现色晕&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;插画&lt;/td&gt;
+&lt;td&gt;大面积渐变&lt;/td&gt;
+&lt;td&gt;原本连续的颜色出现阶梯&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;h3&gt;2.2 编码与构建成本&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;WebP 编码速度通常更快，CI/CD 压力更低。&lt;/li&gt;
 &lt;li&gt;AVIF 编码更耗 CPU，尤其在批量处理大图时，构建耗时会显著增长。&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;如果你的项目每日多次构建，且图片频繁更新，要优先评估 AVIF 带来的构建成本。&lt;/p&gt;
-&lt;h2&gt;2.3 浏览器兼容与回退策略&lt;/h2&gt;
+&lt;h3&gt;2.3 浏览器兼容与回退策略&lt;/h3&gt;
 &lt;p&gt;现代浏览器对 AVIF 和 WebP 支持已经很完整，但工程上仍应保留回退方案。&lt;/p&gt;
 &lt;p&gt;推荐做法：&lt;code&gt;AVIF -&amp;gt; WebP -&amp;gt; JPG/PNG&lt;/code&gt; 三层回退，使用 &lt;code&gt;&amp;lt;picture&amp;gt;&lt;/code&gt;。&lt;/p&gt;
 &lt;pre&gt;&lt;code&gt;&amp;lt;picture&amp;gt;
@@ -2354,7 +2348,7 @@ services:
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;常规误区&lt;/strong&gt;：单纯检测 HTTP 状态码 200。当遇到 Cloudflare 盾机拦截、验证码挑战页、或者反向代理返回了“403 Forbidden”但 HTTP 头写成 200 时，普通监控会误以为站点正常。&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;最佳实践&lt;/strong&gt;：监控类型选择 &lt;code&gt;HTTP(s) - Keyword&lt;/code&gt;。监控 URL 填写首页地址，关键字填写站点的独有文案（例如网站标题 &lt;code&gt;Levi Blog&lt;/code&gt; 或博主昵称）。只有当响应体中真正渲染出该关键字时，探针才判定为正常。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;重试阈值&lt;/strong&gt;：检测间隔建议设为 &lt;strong&gt;120 秒&lt;/strong&gt;，连续失败次数设为 &lt;strong&gt;3 次&lt;/strong&gt;。既能避免瞬时丢包误报，又能保证在故障发生 6 分钟内准时送达通知。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;重试阈值&lt;/strong&gt;：检测间隔建议设为 &lt;strong&gt;120 秒&lt;/strong&gt;，连续失败次数设为 &lt;strong&gt;3 次&lt;/strong&gt;。这是一组示例值。实际延迟还包括请求超时、重试间隔和通知渠道耗时。用测试目标记录故障开始、状态变更、消息到达三个时刻，再按结果调整。&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h3&gt;2. TLS/SSL 证书到期倒计时探针&lt;/h3&gt;
 &lt;ul&gt;
@@ -2371,7 +2365,7 @@ services:
 &lt;p&gt;如果某天 Actions 构建因依赖破坏挂掉而没有按期上报心跳，监控系统便会主动向你告警。&lt;/p&gt;
 &lt;hr /&gt;
 &lt;h2&gt;四、打通 Telegram 机器人高优先级告警&lt;/h2&gt;
-&lt;p&gt;在个人通知渠道中，Telegram Bot 的推送可靠性远高于容易被丢进垃圾箱的普通邮件：&lt;/p&gt;
+&lt;p&gt;我把 Telegram Bot 作为一个通知渠道。选用邮件或即时消息时，都要单独验证手机能收到通知。&lt;/p&gt;
 &lt;ol&gt;
 &lt;li&gt;在 Telegram 联系 &lt;code&gt;@BotFather&lt;/code&gt; 创建属于你的告警机器人，获取 &lt;code&gt;Bot Token&lt;/code&gt;；&lt;/li&gt;
 &lt;li&gt;获取你的私聊 &lt;code&gt;Chat ID&lt;/code&gt;（可联系 &lt;code&gt;@userinfobot&lt;/code&gt; 获取）；&lt;/li&gt;
@@ -2389,11 +2383,11 @@ services:
 &lt;p&gt;Uptime Kuma 内置了非常美观的 Public Status Page。你可以将博客的主页监控、API 节点、RSS 源与图床状态汇聚成公开页面，挂载到博客页脚：&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;增强访客和合作伙伴对你网站运维水平的信心；&lt;/li&gt;
-&lt;li&gt;在向 Google AdSense 或赞助商展示站点健康度时，提供无可辩驳的高可用运行记录。&lt;/li&gt;
+&lt;li&gt;按监控记录核对故障发生与恢复时间，注明检测间隔和监控未运行的时段。&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;监控的终极目的从来不是制造焦虑，而是让你在安心工作与安稳睡眠的同时，对自己的数字资产保持百分之百的掌控力。&lt;/p&gt;
-</content:encoded></item><item><title>macOS 终端效率工程化配置：Zsh、fzf、ripgrep 与排错常用命令组合</title><link>https://czy13724.github.io/posts/macos-terminal-tips/</link><guid isPermaLink="true">https://czy13724.github.io/posts/macos-terminal-tips/</guid><description>摆脱卡顿的 Oh My Zsh 插件堆砌：用 Homebrew 轻量工具链（fzf/ripgrep/zoxide）与实战排错命令组合，打造 100ms 启动的 macOS 终端。</description><pubDate>Sat, 12 Apr 2025 00:00:00 GMT</pubDate><content:encoded>&lt;h2&gt;复盘背景&lt;/h2&gt;
-&lt;p&gt;以前写的终端技巧停留在 &lt;code&gt;cd -&lt;/code&gt;、&lt;code&gt;Ctrl + A&lt;/code&gt; 这种入门按键，在实际排查问题和日常开发里远远不够用。同时我自己也踩过一个很经典的“折腾反转”坑：前两年给 Oh My Zsh 装了一堆主题和自动补全插件，每次打开新终端标签页要卡顿 1.2 秒以上；最后干脆全清掉，只保留原生 Zsh 配合几个 Rust/Go 写的命令行利器（&lt;code&gt;fzf&lt;/code&gt;、&lt;code&gt;ripgrep&lt;/code&gt;、&lt;code&gt;fd&lt;/code&gt;、&lt;code&gt;zoxide&lt;/code&gt;、&lt;code&gt;jq&lt;/code&gt;），启动速度压到 100ms 以内，检索代码和排查线上网络问题的效率反而翻倍。&lt;/p&gt;
+</content:encoded></item><item><title>macOS 终端效率工程化配置：Zsh、fzf、ripgrep 与排错常用命令组合</title><link>https://czy13724.github.io/posts/macos-terminal-tips/</link><guid isPermaLink="true">https://czy13724.github.io/posts/macos-terminal-tips/</guid><description>摆脱卡顿的 Oh My Zsh 插件堆砌：用 Homebrew 轻量工具链（fzf/ripgrep/zoxide）与实战排错命令组合，比较调整前后的启动时间。</description><pubDate>Sat, 12 Apr 2025 00:00:00 GMT</pubDate><content:encoded>&lt;h2&gt;复盘背景&lt;/h2&gt;
+&lt;p&gt;以前写的终端技巧停留在 &lt;code&gt;cd -&lt;/code&gt;、&lt;code&gt;Ctrl + A&lt;/code&gt; 这种入门按键，在实际排查问题和日常开发里远远不够用。同时我自己也踩过一个很经典的“折腾反转”坑：前两年给 Oh My Zsh 装了一堆主题和自动补全插件，每次打开新终端标签页要卡顿 1.2 秒以上；最后干脆全清掉，只保留原生 Zsh 配合几个 Rust/Go 写的命令行利器（&lt;code&gt;fzf&lt;/code&gt;、&lt;code&gt;ripgrep&lt;/code&gt;、&lt;code&gt;fd&lt;/code&gt;、&lt;code&gt;zoxide&lt;/code&gt;、&lt;code&gt;jq&lt;/code&gt;），启动时的等待感减轻了。下面的测试方法可以用来对比你自己机器上的变化。&lt;/p&gt;
 &lt;h2&gt;前置条件与输入参数&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;系统环境&lt;/strong&gt;：macOS（Apple Silicon 或 Intel），已安装 Xcode Command Line Tools 与 Homebrew。&lt;/li&gt;
@@ -2403,7 +2397,7 @@ services:
 &lt;h3&gt;1. 安装核心轻量工具集&lt;/h3&gt;
 &lt;pre&gt;&lt;code&gt;brew install fzf ripgrep fd jq zoxide
 &lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;这 5 个工具几乎覆盖了 90% 的日常检索与跳转：&lt;/p&gt;
+&lt;p&gt;我把日常检索与跳转分成下面 5 种用法。&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;code&gt;rg&lt;/code&gt;（ripgrep）：默认尊重 &lt;code&gt;.gitignore&lt;/code&gt;，速度比 &lt;code&gt;grep -rn&lt;/code&gt; 快一个数量级；&lt;/li&gt;
 &lt;li&gt;&lt;code&gt;fd&lt;/code&gt;：更简洁的 &lt;code&gt;find&lt;/code&gt; 替代品；&lt;/li&gt;
@@ -2465,7 +2459,7 @@ curl -sS https://api.example.com/health | jq . | pbcopy
 &lt;li&gt;
 &lt;p&gt;&lt;strong&gt;现象：新开一个 Terminal 标签页要等一秒多才出提示符&lt;/strong&gt;&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;定位&lt;/strong&gt;：用 &lt;code&gt;zprof&lt;/code&gt; 分析发现 &lt;code&gt;nvm.sh&lt;/code&gt; 初始化与每次无缓存的 &lt;code&gt;compinit&lt;/code&gt; 占掉了 85% 启动耗时。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;定位&lt;/strong&gt;：用 &lt;code&gt;zprof&lt;/code&gt; 查看 &lt;code&gt;nvm.sh&lt;/code&gt; 初始化与 &lt;code&gt;compinit&lt;/code&gt; 的耗时，再逐项对照。&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;解决&lt;/strong&gt;：移除冗重框架，改用 &lt;code&gt;compinit -C&lt;/code&gt; 每日刷新一次缓存，重型版本管理器改为按需加载（或使用轻量替代工具）。&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/li&gt;
@@ -2485,7 +2479,7 @@ curl -sS https://api.example.com/health | jq . | pbcopy
 &lt;/li&gt;
 &lt;/ol&gt;
 &lt;h2&gt;验收清单&lt;/h2&gt;
-&lt;pre&gt;&lt;code&gt;# 1. 测试交互式 Zsh 连续 5 次冷启动平均耗时（目标 &amp;lt; 0.15s）
+&lt;pre&gt;&lt;code&gt;# 1. 记录 5 次交互式 Zsh 启动耗时，调整配置前后各跑一组
 for i in {1..5}; do /usr/bin/time -p zsh -i -c exit 2&amp;gt;&amp;amp;1 | grep real; done
 
 # 2. 确认工具路径优先指向 Homebrew
@@ -2494,7 +2488,7 @@ which fzf rg fd jq zoxide
 # 3. 验证 HIST_IGNORE_SPACE：以空格开头的临时测试命令不应写入历史
  history | tail -n 5
 &lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;预期结果：单次 Zsh 启动耗时在 &lt;code&gt;0.05s - 0.15s&lt;/code&gt; 之间；5 个常用 CLI 均可从 &lt;code&gt;/opt/homebrew/bin/&lt;/code&gt;（Intel Mac 为 &lt;code&gt;/usr/local/bin/&lt;/code&gt;）正常解析；按下 &lt;code&gt;Ctrl + R&lt;/code&gt; 立即弹出 &lt;code&gt;fzf&lt;/code&gt; 历史检索浮层。&lt;/p&gt;
+&lt;p&gt;预期结果：比较两组 &lt;code&gt;real&lt;/code&gt; 数值的中位数，并确认常用功能正常。5 个常用 CLI 均可从 &lt;code&gt;/opt/homebrew/bin/&lt;/code&gt;（Intel Mac 为 &lt;code&gt;/usr/local/bin/&lt;/code&gt;）正常解析；按下 &lt;code&gt;Ctrl + R&lt;/code&gt; 立即弹出 &lt;code&gt;fzf&lt;/code&gt; 历史检索浮层。&lt;/p&gt;
 &lt;h2&gt;延伸阅读&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;a href=&quot;/posts/python-rename-script/&quot;&gt;Python 批量文件重命名工程化实践：支持 Dry-Run、冲突保护与回滚日志&lt;/a&gt;&lt;/li&gt;
@@ -2555,7 +2549,7 @@ curl -I https://example.com/assets/app.abc123.css
 &lt;td&gt;后台没有说明是否因此触发提示&lt;/td&gt;
 &lt;/tr&gt;
 &lt;tr&gt;
-&lt;td&gt;47 篇文章中有 12 篇使用同一套二级标题&lt;/td&gt;
+&lt;td&gt;修订前的版本 &lt;code&gt;661dd31&lt;/code&gt; 中，47 篇文章有 12 篇使用同一套二级标题&lt;/td&gt;
 &lt;td&gt;可以先对这组教程做交叉阅读&lt;/td&gt;
 &lt;td&gt;标题相同不能证明正文抄袭&lt;/td&gt;
 &lt;/tr&gt;
@@ -2564,7 +2558,7 @@ curl -I https://example.com/assets/app.abc123.css
 &lt;p&gt;检查标题时，把代码块里的命令注释排除，再按顺序比较二级标题。直接数 &lt;code&gt;##&lt;/code&gt; 的数量没有意义，两篇各有六节的文章可能完全不同。&lt;/p&gt;
 &lt;h2&gt;第 4 到 15 天，每篇文章做一次读者测试&lt;/h2&gt;
 &lt;p&gt;以本站的&lt;a href=&quot;/posts/astro-static-assets-404-debugging/&quot;&gt;图片排错教程&lt;/a&gt;为例，原来的脚本打印检查完成，却从来没有读过图片路径。把文章扩写一千字也不会改变这个结果。有效的修订是挑一张仓库里确实存在的图，给出从源文件到浏览器的对应关系，再故意写错一次路径。&lt;/p&gt;
-&lt;p&gt;修订后的脚本两次都统计到 23 个不同路径。正常输入退出码为 0，换掉一张图后退出码为 1，并报出具体文章和文件名。读者由此可以判断自己遇到的是路径写错、打包遗漏还是上线后才出现的问题。&lt;/p&gt;
+&lt;p&gt;旧版用一张只出现一次的截图做反例，替换路径前后都是 23 个不同路径。后来移除旧截图，改用多个页面共用的头像。正常检查有 13 个路径，故意替换一处后有 14 个，原头像仍被其他页面引用。两轮实验的判断依据相同，正常输入退出码为 0，缺图时退出码为 1，并且报出具体文章和文件名。&lt;/p&gt;
 &lt;p&gt;检查其他类型的文章时，问题也要跟着变。&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;软件接入笔记&lt;/strong&gt;。把官方文档的步骤和作者实际遇到的限制分开写。标出版本、操作入口和能验证结果的现象。&lt;/li&gt;
@@ -2714,21 +2708,17 @@ services:
 &lt;pre&gt;&lt;code&gt;docker-compose up -d
 &lt;/code&gt;&lt;/pre&gt;
 &lt;h2&gt;3. 初始化配置&lt;/h2&gt;
-&lt;ol&gt;
-&lt;li&gt;访问 &lt;code&gt;http://&amp;lt;服务器IP&amp;gt;:81&lt;/code&gt;。&lt;/li&gt;
-&lt;li&gt;默认登录账号：&lt;code&gt;admin@example.com&lt;/code&gt;，密码：&lt;code&gt;changeme&lt;/code&gt;。&lt;/li&gt;
-&lt;li&gt;首次登录后务必修改邮箱和密码。&lt;/li&gt;
-&lt;/ol&gt;
-&lt;h2&gt;4. 实战：转发 Portainer 面板&lt;/h2&gt;
-&lt;p&gt;假设你的 Portainer 运行在 &lt;code&gt;http://127.0.0.1:9000&lt;/code&gt;，你想用 &lt;code&gt;portainer.你的域名.com&lt;/code&gt; 访问。&lt;/p&gt;
+&lt;p&gt;按&lt;a href=&quot;https://nginxproxymanager.com/setup/&quot;&gt;官方安装说明&lt;/a&gt;在受信任的管理环境完成初始化。请确认管理端口仅向管理人员开放，使用当前版本的初始设置流程。&lt;/p&gt;
+&lt;h2&gt;4. 实战：转发同一 Docker 网络中的服务&lt;/h2&gt;
+&lt;p&gt;以下示例假设代理和上游已经加入同一个自定义 Docker 网络，上游的服务名为 &lt;code&gt;blog&lt;/code&gt;，并在容器内的 8080 端口提供 HTTP。两个独立 Compose 项目默认未必共享网络，请先核对&lt;a href=&quot;https://nginxproxymanager.com/advanced-config/&quot;&gt;官方的 Docker 网络示例&lt;/a&gt;。&lt;/p&gt;
 &lt;ol&gt;
 &lt;li&gt;&lt;strong&gt;添加 Proxy Host&lt;/strong&gt;：点击 Dashboard 的 &quot;Proxy Hosts&quot; -&amp;gt; &quot;Add Proxy Host&quot;。&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Details 选项卡&lt;/strong&gt;：
 &lt;ul&gt;
-&lt;li&gt;Domain Names: &lt;code&gt;portainer.你的域名.com&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;Domain Names: &lt;code&gt;blog.example.com&lt;/code&gt;（替换为自己的域名）&lt;/li&gt;
 &lt;li&gt;Scheme: &lt;code&gt;http&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;Forward Hostname / IP: &lt;code&gt;172.17.0.1&lt;/code&gt; (这是 Docker 网桥的宿主机 IP，或者填公网 IP)&lt;/li&gt;
-&lt;li&gt;Forward Port: &lt;code&gt;9000&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;Forward Hostname / IP: &lt;code&gt;blog&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;Forward Port: &lt;code&gt;8080&lt;/code&gt;&lt;/li&gt;
 &lt;li&gt;勾选 &lt;code&gt;Block Common Exploits&lt;/code&gt; (基础防护)。&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/li&gt;
@@ -2741,7 +2731,7 @@ services:
 &lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;保存&lt;/strong&gt;：点击 Save。等待几秒钟，NPM 会自动验证域名并申请证书。&lt;/li&gt;
 &lt;/ol&gt;
-&lt;p&gt;搞定！现在你可以通过安全的 HTTPS 链接访问你的面板了。&lt;/p&gt;
+&lt;p&gt;保存后确认域名的证书与页面内容，避免把代理管理页当成博客首页。&lt;/p&gt;
 &lt;h2&gt;常见坑点与排查&lt;/h2&gt;
 &lt;ol&gt;
 &lt;li&gt;
@@ -2756,7 +2746,7 @@ services:
 &lt;p&gt;&lt;strong&gt;502 Bad Gateway&lt;/strong&gt;&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;IP 填写错误&lt;/strong&gt;: 在 Forward Hostname 中，千万&lt;strong&gt;不要填 &lt;code&gt;127.0.0.1&lt;/code&gt;&lt;/strong&gt;（除非 NPM 网络模式为 host）。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;正确做法&lt;/strong&gt;: 填写 Docker 容器的局域网 IP，或者宿主机的内网 IP（如 &lt;code&gt;172.17.0.1&lt;/code&gt;）。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;上游地址&lt;/strong&gt;　核对两个容器是否共享网络，服务名能否解析，端口是否为上游容器的监听端口。宿主机网桥的地址会因环境而异。&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/li&gt;
 &lt;li&gt;
@@ -2824,6 +2814,12 @@ export function parseFeedConfig(raw: string): FeedConfig | null {
 	}
 }
 &lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;可以用下面三个输入检查解析结果。第一条验证正常值，第二条是合法 JSON 但字段不合格，第三条连 JSON 语法都不完整。&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;import assert from &quot;node:assert/strict&quot;;
+assert.deepEqual(parseFeedConfig(&apos;{&quot;title&quot;:&quot;Blog&quot;,&quot;limit&quot;:2}&apos;), { title: &quot;Blog&quot;, limit: 2 });
+assert.equal(parseFeedConfig(&apos;{&quot;title&quot;:&quot;Blog&quot;,&quot;limit&quot;:0}&apos;), null);
+assert.equal(parseFeedConfig(&apos;{&quot;title&quot;:&apos;), null);
+&lt;/code&gt;&lt;/pre&gt;
 &lt;h3&gt;3. 用可辨识联合（Discriminated Union）替换布尔标志位和魔术数字&lt;/h3&gt;
 &lt;p&gt;常见“坏味道”是把加载中、成功、失败全塞进一个大对象：&lt;code&gt;{ isLoading: boolean; data?: T; error?: string }&lt;/code&gt;，结果经常出现 &lt;code&gt;isLoading === true&lt;/code&gt; 且 &lt;code&gt;error !== undefined&lt;/code&gt; 的非法状态。用 &lt;code&gt;status&lt;/code&gt; 判别字段拆开，并加上 &lt;code&gt;never&lt;/code&gt; 穷尽检查：&lt;/p&gt;
 &lt;pre&gt;&lt;code&gt;type RequestState&amp;lt;T&amp;gt; =
@@ -2853,7 +2849,7 @@ export function renderStatusLabel&amp;lt;T&amp;gt;(state: RequestState&amp;lt;T&
 &lt;/code&gt;&lt;/pre&gt;
 &lt;p&gt;以后只要新增一个状态分支，所有未更新的 &lt;code&gt;switch&lt;/code&gt; 都会在编译期立刻标红报错。&lt;/p&gt;
 &lt;h3&gt;4. 从混杂 I/O 的函数里抽离纯计算核心&lt;/h3&gt;
-&lt;p&gt;不要把“读配置 + 路径拼接 + 字符串解析 + 写文件”全写在一个 150 行的异步函数里。把纯逻辑（例如 URL 规范化、数据过滤、XML 转义）抽成不依赖 DOM 或文件系统的纯函数，测试直接测纯函数即可覆盖 90% 的分支漏洞。&lt;/p&gt;
+&lt;p&gt;不要把“读配置 + 路径拼接 + 字符串解析 + 写文件”全写在一个 150 行的异步函数里。把纯逻辑（例如 URL 规范化、数据过滤、XML 转义）抽成不依赖 DOM 或文件系统的纯函数，可以直接给纯函数输入边界值，再单独验证读写文件的部分。&lt;/p&gt;
 &lt;h3&gt;5. 小步验证并清除非空断言（&lt;code&gt;!&lt;/code&gt;）&lt;/h3&gt;
 &lt;p&gt;在清理回调或事件解绑代码时，优先用局部常量收窄替代 &lt;code&gt;handler!&lt;/code&gt;，既消除 linter 警告，也杜绝隐式空指针：&lt;/p&gt;
 &lt;pre&gt;&lt;code&gt;const handler = this.boundClickHandler;
@@ -2902,24 +2898,24 @@ node --test tests/*.mjs
 &lt;li&gt;&lt;a href=&quot;/posts/developer-documentation-writing-guide/&quot;&gt;技术文档写作实战：把一次排错变成别人能复现的解决方案&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;/posts/git-commit-convention/&quot;&gt;告别 git push -f：团队协作中的 Git Commit 规范指南&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
-</content:encoded></item><item><title>Python 批量文件重命名工程化实践：支持 Dry-Run、冲突保护与回滚日志</title><link>https://czy13724.github.io/posts/python-rename-script/</link><guid isPermaLink="true">https://czy13724.github.io/posts/python-rename-script/</guid><description>淘汰会静默覆盖文件的 os.rename 短脚本，用 Python 标准库 pathlib + 两阶段暂存重命名 + JSON 回滚清单打造零数据丢失的 CLI 工具。</description><pubDate>Thu, 12 Dec 2024 00:00:00 GMT</pubDate><content:encoded>&lt;h2&gt;复盘背景&lt;/h2&gt;
+</content:encoded></item><item><title>Python 批量文件重命名工程化实践：支持 Dry-Run、冲突保护与回滚日志</title><link>https://czy13724.github.io/posts/python-rename-script/</link><guid isPermaLink="true">https://czy13724.github.io/posts/python-rename-script/</guid><description>用 pathlib 实现自然排序、预览与两阶段重命名。用缺失文件和同名冲突两个反例检查回滚是否会提前动到文件。</description><pubDate>Thu, 12 Dec 2024 00:00:00 GMT</pubDate><content:encoded>&lt;h2&gt;复盘背景&lt;/h2&gt;
 &lt;p&gt;以前写过一个 30 行 &lt;code&gt;os.rename&lt;/code&gt; 批量重命名小脚本，看似 5 分钟搞定，真拿去整理几百张博客配图和扫描件时却差点把数据搞丢：&lt;/p&gt;
 &lt;ol&gt;
 &lt;li&gt;目标目录里已经存在 &lt;code&gt;photo_001.jpg&lt;/code&gt; 时，&lt;code&gt;os.rename&lt;/code&gt; 在 POSIX/macOS 上会&lt;strong&gt;直接覆盖且没有任何提示&lt;/strong&gt;；&lt;/li&gt;
 &lt;li&gt;碰到 &lt;code&gt;a.jpg -&amp;gt; b.jpg&lt;/code&gt; 和 &lt;code&gt;b.jpg -&amp;gt; a.jpg&lt;/code&gt; 这种环状重命名，单步改名会直接撞车；&lt;/li&gt;
 &lt;li&gt;改完发现排序错了想还原，因为没有映射日志，只能对着文件名一条条手动猜。&lt;/li&gt;
 &lt;/ol&gt;
-&lt;p&gt;这次重写不引入任何第三方包，只用 Python 3.11+ 标准库（&lt;code&gt;pathlib&lt;/code&gt;、&lt;code&gt;argparse&lt;/code&gt;、&lt;code&gt;json&lt;/code&gt;、&lt;code&gt;uuid&lt;/code&gt;），把脚本改造成带 &lt;code&gt;--dry-run&lt;/code&gt; 预览、两阶段安全改名和 &lt;code&gt;--rollback&lt;/code&gt; 一键回滚的工程级 CLI 工具。&lt;/p&gt;
+&lt;p&gt;这次重写不引入任何第三方包，只用 Python 3.11+ 标准库（&lt;code&gt;pathlib&lt;/code&gt;、&lt;code&gt;argparse&lt;/code&gt;、&lt;code&gt;json&lt;/code&gt;、&lt;code&gt;uuid&lt;/code&gt;），把脚本改造成带 &lt;code&gt;--dry-run&lt;/code&gt; 预览、两阶段安全改名和 &lt;code&gt;--rollback&lt;/code&gt; 回滚的命令行示例。请先在副本上试用。&lt;/p&gt;
 &lt;h2&gt;前置条件与输入参数&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;运行环境&lt;/strong&gt;：Python 3.11+（macOS / Linux / Windows 通用，无需 &lt;code&gt;pip install&lt;/code&gt;）。&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;核心参数&lt;/strong&gt;：
 &lt;ul&gt;
-&lt;li&gt;&lt;code&gt;directory&lt;/code&gt;：目标文件夹路径（只处理当前层级普通文件，不递归子目录、不碰隐藏文件）。&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;directory&lt;/code&gt;：目标文件夹路径（只处理当前层级普通文件，不递归子目录、跳过点开头的文件和符号链接）。&lt;/li&gt;
 &lt;li&gt;&lt;code&gt;--prefix&lt;/code&gt;：新文件名前缀（默认 &lt;code&gt;asset&lt;/code&gt;）。&lt;/li&gt;
 &lt;li&gt;&lt;code&gt;--ext&lt;/code&gt;：扩展名白名单过滤（如 &lt;code&gt;.jpg,.png,.webp&lt;/code&gt;）。&lt;/li&gt;
 &lt;li&gt;&lt;code&gt;--apply&lt;/code&gt;：显式确认执行落盘；&lt;strong&gt;未传 &lt;code&gt;--apply&lt;/code&gt; 时默认进入 dry-run 预览模式&lt;/strong&gt;。&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;--rollback &amp;lt;manifest.json&amp;gt;&lt;/code&gt;：根据历史映射清单逆序恢复原文件名。&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;--rollback &amp;lt;manifest.json&amp;gt;&lt;/code&gt;：只使用自己生成且未改动的清单，核对清单中的绝对路径后恢复原名。&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/li&gt;
 &lt;/ul&gt;
@@ -2931,7 +2927,6 @@ from __future__ import annotations
 import argparse
 import json
 import re
-import sys
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -2946,7 +2941,7 @@ def natural_sort_key(path: Path) -&amp;gt; list[int | str]:
 def collect_files(target_dir: Path, extensions: set[str] | None) -&amp;gt; list[Path]:
     files = []
     for entry in target_dir.iterdir():
-        if not entry.is_file() or entry.name.startswith(&quot;.&quot;):
+        if entry.is_symlink() or not entry.is_file() or entry.name.startswith(&quot;.&quot;):
             continue
         if entry.name.startswith(&quot;rename-manifest-&quot;) and entry.suffix == &quot;.json&quot;:
             continue
@@ -2965,52 +2960,35 @@ def build_plan(files: list[Path], prefix: str, start: int, width: int) -&amp;gt;
     return plan
 
 
-def validate_no_external_collision(plan: list[tuple[Path, Path]]) -&amp;gt; None:
+def validate_plan(plan: list[tuple[Path, Path]]) -&amp;gt; None:
     sources = {src for src, _ in plan}
-    targets = [dst for _, dst in plan]
-    if len(targets) != len(set(targets)):
-        raise ValueError(&quot;重命名计划存在重复目标文件名，已中止。&quot;)
-    # macOS 默认 APFS 大小写不敏感，统一按小写路径检查外部冲突
-    sources_lower = {str(p).lower() for p in sources}
-    for _, dst in plan:
-        if dst.exists() and str(dst).lower() not in sources_lower:
-            raise FileExistsError(f&quot;目标文件已存在且不在本批次源列表中: {dst.name}&quot;)
+    targets = {str(dst).casefold() for _, dst in plan}
+    if not plan or len(sources) != len(plan) or len(targets) != len(plan):
+        raise ValueError(&quot;清单为空、源重复或目标名冲突&quot;)
+    for src, dst in plan:
+        if src.is_symlink() or not src.is_file():
+            raise FileNotFoundError(f&quot;找不到普通源文件: {src}&quot;)
+        if dst not in sources and (dst.exists() or dst.is_symlink()):
+            raise FileExistsError(f&quot;目标已被占用: {dst}&quot;)
 
 
-def execute_two_phase(plan: list[tuple[Path, Path]], target_dir: Path) -&amp;gt; Path:
-    batch_id = uuid.uuid4().hex[:8]
-    staging: list[tuple[Path, Path, Path]] = []
+def move_files(plan: list[tuple[Path, Path]]) -&amp;gt; None:
+    batch = uuid.uuid4().hex
+    staged = []
     for idx, (src, dst) in enumerate(plan):
-        tmp = src.with_name(f&quot;.tmp_rename_{batch_id}_{idx}{src.suffix}&quot;)
+        tmp = src.with_name(f&quot;.tmp_rename_{batch}_{idx}&quot;)
         src.rename(tmp)
-        staging.append((src, tmp, dst))
-
-    records: list[dict[str, str]] = []
-    for src, tmp, dst in staging:
+        staged.append((tmp, dst))
+    for tmp, dst in staged:
         tmp.rename(dst)
-        records.append({&quot;from&quot;: str(src), &quot;to&quot;: str(dst)})
-
-    manifest_path = target_dir / f&quot;rename-manifest-{datetime.now(timezone.utc).strftime(&apos;%Y%m%dT%H%M%SZ&apos;)}.json&quot;
-    manifest_path.write_text(json.dumps(records, ensure_ascii=False, indent=2), encoding=&quot;utf-8&quot;)
-    return manifest_path
 
 
 def rollback(manifest_path: Path) -&amp;gt; int:
     records = json.loads(manifest_path.read_text(encoding=&quot;utf-8&quot;))
-    # 两阶段恢复，避免回滚自身发生环状碰撞
-    batch_id = uuid.uuid4().hex[:8]
-    staged: list[tuple[Path, Path]] = []
-    for idx, item in enumerate(records):
-        current = Path(item[&quot;to&quot;])
-        original = Path(item[&quot;from&quot;])
-        if not current.exists():
-            raise FileNotFoundError(f&quot;回滚失败，找不到当前文件: {current}&quot;)
-        tmp = current.with_name(f&quot;.tmp_rollback_{batch_id}_{idx}{current.suffix}&quot;)
-        current.rename(tmp)
-        staged.append((tmp, original))
-    for tmp, original in staged:
-        tmp.rename(original)
-    return len(staged)
+    plan = [(Path(item[&quot;to&quot;]), Path(item[&quot;from&quot;])) for item in records]
+    validate_plan(plan)
+    move_files(plan)
+    return len(plan)
 
 
 def main() -&amp;gt; int:
@@ -3034,13 +3012,14 @@ def main() -&amp;gt; int:
         return 2
 
     exts = {e.strip().lower() for e in args.ext.split(&quot;,&quot;) if e.strip()} or None
-    files = collect_files(args.directory, exts)
+    directory = args.directory.resolve()
+    files = collect_files(directory, exts)
     plan = build_plan(files, args.prefix, args.start, args.width)
     if not plan:
         print(&quot;没有需要重命名的文件。&quot;)
         return 0
 
-    validate_no_external_collision(plan)
+    validate_plan(plan)
     for src, dst in plan:
         print(f&quot;{&apos;[APPLY]&apos; if args.apply else &apos;[DRY-RUN]&apos;} {src.name} -&amp;gt; {dst.name}&quot;)
 
@@ -3048,7 +3027,12 @@ def main() -&amp;gt; int:
         print(f&quot;\n预览完成（共 {len(plan)} 个文件）。确认无误请追加 --apply 执行。&quot;)
         return 0
 
-    manifest = execute_two_phase(plan, args.directory)
+    stamp = datetime.now(timezone.utc).strftime(&quot;%Y%m%dT%H%M%S%fZ&quot;)
+    manifest = directory / f&quot;rename-manifest-{stamp}.json&quot;
+    records = [{&quot;from&quot;: str(src), &quot;to&quot;: str(dst)} for src, dst in plan]
+    with manifest.open(&quot;x&quot;, encoding=&quot;utf-8&quot;) as out:
+        json.dump(records, out, ensure_ascii=False, indent=2)
+    move_files(plan)
     print(f&quot;\n执行完成，共重命名 {len(plan)} 个文件。回滚清单：{manifest}&quot;)
     return 0
 
@@ -3063,43 +3047,59 @@ python3 safe_rename.py ./tmp_photos --prefix trip --ext .jpg,.webp
 # 确认输出后加上 --apply 执行并生成 manifest
 python3 safe_rename.py ./tmp_photos --prefix trip --ext .jpg,.webp --apply
 &lt;/code&gt;&lt;/pre&gt;
-&lt;h3&gt;3. 需要撤销时执行一键回滚&lt;/h3&gt;
-&lt;pre&gt;&lt;code&gt;python3 safe_rename.py --rollback ./tmp_photos/rename-manifest-20261125T100000Z.json
+&lt;h3&gt;3. 按本次执行打印的清单回滚&lt;/h3&gt;
+&lt;p&gt;把示例中的清单名换成本次输出的确切文件名。不要对同一个清单重复回滚，也不要在文件已被编辑或替换后直接回滚。&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;python3 safe_rename.py --rollback ./tmp_photos/rename-manifest-20261226T100000123456Z.json
 &lt;/code&gt;&lt;/pre&gt;
-&lt;h2&gt;真实踩坑复盘与排查记录&lt;/h2&gt;
-&lt;ol&gt;
-&lt;li&gt;
-&lt;p&gt;&lt;strong&gt;现象：在 macOS 上把 &lt;code&gt;IMG_1.JPG&lt;/code&gt; 批量小写或移位时，直接丢失了一半文件&lt;/strong&gt;&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;定位&lt;/strong&gt;：macOS 默认的 APFS 是大小写不敏感文件系统（Case-Insensitive）。&lt;code&gt;photo_1.jpg&lt;/code&gt; 和 &lt;code&gt;PHOTO_1.JPG&lt;/code&gt; 在操作系统眼里指向同一 inode，或者 &lt;code&gt;photo_1&lt;/code&gt; 覆盖了原本排在后面的 &lt;code&gt;photo_2&lt;/code&gt;。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;解决&lt;/strong&gt;：加入 &lt;code&gt;validate_no_external_collision&lt;/code&gt; 按小写路径检测冲突，并统一采用“先重命名到带 UUID 的 &lt;code&gt;.tmp_rename_*&lt;/code&gt; 临时名、再落位目标名”的两阶段方案。&lt;/li&gt;
-&lt;/ul&gt;
-&lt;/li&gt;
-&lt;li&gt;
-&lt;p&gt;&lt;strong&gt;现象：&lt;code&gt;img_10.jpg&lt;/code&gt; 排在了 &lt;code&gt;img_2.jpg&lt;/code&gt; 前面&lt;/strong&gt;&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;定位&lt;/strong&gt;：原生 &lt;code&gt;sorted()&lt;/code&gt; 按 ASCII 字典序排列，字符串 &lt;code&gt;&apos;10&apos; &amp;lt; &apos;2&apos;&lt;/code&gt;。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;解决&lt;/strong&gt;：使用 &lt;code&gt;natural_sort_key&lt;/code&gt; 按连续数字切分排序，让人类视觉顺序与序号完全一致。&lt;/li&gt;
-&lt;/ul&gt;
-&lt;/li&gt;
-&lt;li&gt;
-&lt;p&gt;&lt;strong&gt;现象：目录下的 &lt;code&gt;.DS_Store&lt;/code&gt; 和 &lt;code&gt;rename-manifest-*.json&lt;/code&gt; 也被一起改名了&lt;/strong&gt;&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;定位&lt;/strong&gt;：&lt;code&gt;iterdir()&lt;/code&gt; 默认会扫描隐藏文件与历史输出日志。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;解决&lt;/strong&gt;：在 &lt;code&gt;collect_files&lt;/code&gt; 中显式跳过点开头隐藏文件与回滚清单自身。&lt;/li&gt;
-&lt;/ul&gt;
-&lt;/li&gt;
-&lt;/ol&gt;
-&lt;h2&gt;验收清单&lt;/h2&gt;
-&lt;p&gt;用临时测试夹具即可 10 秒完成端到端自检：&lt;/p&gt;
-&lt;pre&gt;&lt;code&gt;mkdir -p /tmp/rename_test &amp;amp;&amp;amp; touch /tmp/rename_test/a_{1,2,10}.jpg /tmp/rename_test/.DS_Store
-python3 safe_rename.py /tmp/rename_test --prefix demo --ext .jpg
-python3 safe_rename.py /tmp/rename_test --prefix demo --ext .jpg --apply
-ls -1 /tmp/rename_test
-python3 safe_rename.py --rollback /tmp/rename_test/rename-manifest-*.json
-ls -1 /tmp/rename_test &amp;amp;&amp;amp; rm -rf /tmp/rename_test
+&lt;h2&gt;为什么要先检查完整清单&lt;/h2&gt;
+&lt;p&gt;假设 &lt;code&gt;a.jpg&lt;/code&gt;、&lt;code&gt;b.jpg&lt;/code&gt; 已改名为 &lt;code&gt;trip_001.jpg&lt;/code&gt;、&lt;code&gt;trip_002.jpg&lt;/code&gt;。旧版回滚逐条检查，处理第一条时就把文件改成了点开头的临时名。如果第二张已经移走，回滚报错后，第一张也会从普通的文件列表里消失。&lt;/p&gt;
+&lt;p&gt;另一个问题出在原名被占用时。在 Unix 上，目标文件存在且有足够权限时，&lt;a href=&quot;https://docs.python.org/3.11/library/pathlib.html#pathlib.Path.rename&quot;&gt;Path.rename&lt;/a&gt; 可以直接替换它。因此正向和回滚都要先检查整批路径。对 &lt;code&gt;a → b&lt;/code&gt;、&lt;code&gt;b → a&lt;/code&gt; 这样的交换，目标本身在本批源文件里，可以先暂存再落位。&lt;/p&gt;
+&lt;p&gt;脚本按大小写折叠后的名字检查重复目标，在大小写敏感的目录里可能保守地拒绝一组名字。清单会在移动前写入，只记录计划，不记录每一步是否完成。它无法识别文件内容被替换，也无法防止其他程序同时写入、中途断电或磁盘故障。遇到中断要先核对目录、临时文件和备份，不能盲目执行回滚。&lt;/p&gt;
+&lt;h2&gt;用两个反例验收&lt;/h2&gt;
+&lt;p&gt;在 &lt;code&gt;safe_rename.py&lt;/code&gt; 旁运行以下命令。它在临时目录里写入测试数据，分别模拟第二个文件缺失、原名被其他文件占用，最后再还原。两次失败后都比较所有文件的名称与内容，包括点开头的临时文件。&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;python3 - &amp;lt;&amp;lt;&apos;PY&apos;
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from subprocess import run
+import sys
+
+script = Path(&quot;safe_rename.py&quot;).resolve()
+with TemporaryDirectory() as temp:
+    folder = Path(temp)
+    def snapshot():
+        return {f.name: f.read_bytes() for f in folder.iterdir()}
+
+    for name in (&quot;a_10.jpg&quot;, &quot;a_2.jpg&quot;, &quot;.keep.jpg&quot;):
+        (folder / name).write_text(name)
+    original = snapshot()
+    cmd = [sys.executable, str(script), temp, &quot;--prefix&quot;, &quot;trip&quot;, &quot;--ext&quot;, &quot;.jpg&quot;]
+    run(cmd, check=True)
+    assert snapshot() == original
+    run(cmd + [&quot;--apply&quot;], check=True)
+    assert (folder / &quot;trip_001.jpg&quot;).read_text() == &quot;a_2.jpg&quot;
+    manifest, = folder.glob(&quot;rename-manifest-*.json&quot;)
+    undo = [sys.executable, str(script), &quot;--rollback&quot;, str(manifest)]
+
+    def should_stop(error):
+        before = snapshot()
+        result = run(undo, capture_output=True, text=True)
+        assert result.returncode != 0 and error in result.stderr
+        assert snapshot() == before
+
+    second = folder / &quot;trip_002.jpg&quot;
+    held = second.rename(folder / &quot;held.jpg&quot;)
+    should_stop(&quot;FileNotFoundError&quot;)
+    held.rename(second)
+    extra = folder / &quot;a_2.jpg&quot;
+    extra.write_text(&quot;keep me&quot;)
+    should_stop(&quot;FileExistsError&quot;)
+    extra.rename(folder / &quot;held.jpg&quot;)
+    run(undo, check=True)
+    assert snapshot() == {**original, &quot;held.jpg&quot;: b&quot;keep me&quot;,
+                          manifest.name: manifest.read_bytes()}
+    print(&quot;预览、缺失、占名、还原检查通过&quot;)
+PY
 &lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;预期结果：首次预览不修改文件；&lt;code&gt;--apply&lt;/code&gt; 后生成 &lt;code&gt;demo_001.jpg&lt;/code&gt;、&lt;code&gt;demo_002.jpg&lt;/code&gt;、&lt;code&gt;demo_003.jpg&lt;/code&gt; 且 &lt;code&gt;.DS_Store&lt;/code&gt; 保持原样；执行 &lt;code&gt;--rollback&lt;/code&gt; 后准确还原为 &lt;code&gt;a_1.jpg&lt;/code&gt;、&lt;code&gt;a_2.jpg&lt;/code&gt;、&lt;code&gt;a_10.jpg&lt;/code&gt;。&lt;/p&gt;
 &lt;h2&gt;延伸阅读&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;a href=&quot;/posts/macos-terminal-tips/&quot;&gt;macOS 终端效率工程化配置：Zsh、fzf、ripgrep 与排错常用命令组合&lt;/a&gt;&lt;/li&gt;
@@ -3177,8 +3177,8 @@ git rebase --continue
 &lt;/ul&gt;
 </content:encoded></item><item><title>GitHub Actions 静态博客 CI/CD 实战：从提交校验到自动发布</title><link>https://czy13724.github.io/posts/github-actions-blog-ci-cd/</link><guid isPermaLink="true">https://czy13724.github.io/posts/github-actions-blog-ci-cd/</guid><description>将博客自动化流水线升级到 Astro + pnpm 工程实践：分离 PR 质量门禁与生产部署，配置并发取消、最小权限与 GitHub Pages 兼容项。</description><pubDate>Mon, 18 Nov 2024 00:00:00 GMT</pubDate><content:encoded>&lt;h2&gt;复盘背景&lt;/h2&gt;
 &lt;p&gt;以前用 Jekyll 时，工作流只写了简单的 &lt;code&gt;bundle exec jekyll build&lt;/code&gt;，经常在把博客迁到 Astro + TypeScript 之后才发现问题：&lt;strong&gt;本地能跑不代表 CI 能过，CI 能编出 &lt;code&gt;dist/&lt;/code&gt; 也不代表线上能正常访问&lt;/strong&gt;。&lt;/p&gt;
-&lt;p&gt;我们在后续迭代里先后踩过三个典型的部署坑：一是每次推送都在构建过程中触发并发抢跑，旧构建覆盖新构建；二是部署到 &lt;code&gt;gh-pages&lt;/code&gt; 分支时漏掉了空文件 &lt;code&gt;.nojekyll&lt;/code&gt;，导致 &lt;code&gt;_astro/&lt;/code&gt; 下的所有 JS/CSS 资源被 GitHub Pages Jekyll 引擎吞掉，全站样式崩溃 404；三是把 &lt;code&gt;gh-pages&lt;/code&gt; 分支顺带触发了 Vercel 的 Preview 构建，白白浪费配额还产生失败邮件。&lt;/p&gt;
-&lt;p&gt;这份 SOP 把 &lt;strong&gt;PR 质量校验（&lt;code&gt;lint.yml&lt;/code&gt;）&lt;/strong&gt; 与 &lt;strong&gt;主分支构建发布（&lt;code&gt;deploy.yml&lt;/code&gt;）&lt;/strong&gt; 拆开，做到快速反馈与安全发布。&lt;/p&gt;
+&lt;p&gt;本站的 &lt;code&gt;.github/workflows/deploy.yml&lt;/code&gt; 由 &lt;code&gt;master&lt;/code&gt; 推送触发，执行 &lt;code&gt;pnpm install --no-frozen-lockfile&lt;/code&gt; 和 &lt;code&gt;pnpm run build&lt;/code&gt;，在 &lt;code&gt;dist&lt;/code&gt; 写入 Vercel 的跳过配置，再把目录内容发布到 &lt;code&gt;gh-pages&lt;/code&gt;。空文件 &lt;code&gt;public/.nojekyll&lt;/code&gt; 随静态资源进入构建目录。&lt;/p&gt;
+&lt;p&gt;下方 YAML 是改造示例。并发取消和锁文件严格校验是模板里额外加入的选项。要对照本站正在使用的流程，请查看&lt;a href=&quot;https://github.com/czy13724/czy13724.github.io/blob/master/.github/workflows/deploy.yml&quot;&gt;实际发布工作流&lt;/a&gt;。&lt;/p&gt;
 &lt;h2&gt;前置条件与输入参数&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;代码托管&lt;/strong&gt;：GitHub 仓库，默认发布源分支为 &lt;code&gt;main&lt;/code&gt; 或 &lt;code&gt;master&lt;/code&gt;，部署产物分支为 &lt;code&gt;gh-pages&lt;/code&gt;。&lt;/li&gt;
@@ -3310,7 +3310,7 @@ jobs:
 &lt;p&gt;&lt;strong&gt;现象：本地更新了依赖，CI 跑 &lt;code&gt;pnpm install --frozen-lockfile&lt;/code&gt; 失败&lt;/strong&gt;&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;定位&lt;/strong&gt;：本地只改了 &lt;code&gt;package.json&lt;/code&gt; 却没把最新 &lt;code&gt;pnpm-lock.yaml&lt;/code&gt; 一并提交，或本地 pnpm 主版本号与 CI 不一致。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;解决&lt;/strong&gt;：在 &lt;code&gt;package.json&lt;/code&gt; 固定 &lt;code&gt;&quot;packageManager&quot;: &quot;pnpm@10.x&quot;&lt;/code&gt;，并养成改依赖必提交 lockfile 的习惯。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;解决&lt;/strong&gt;：在 &lt;code&gt;package.json&lt;/code&gt; 的 &lt;code&gt;packageManager&lt;/code&gt; 中固定实际使用的完整版本，依赖和锁文件一起提交。&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/li&gt;
 &lt;/ol&gt;
@@ -3502,7 +3502,7 @@ test -f dist/.nojekyll &amp;amp;&amp;amp; test -f dist/robots.txt &amp;amp;&amp;
 争论本身没意义，关键是你们的目标是什么：历史整洁、排查效率、还是风险最小化？&lt;/p&gt;
 &lt;h2&gt;1. 两者本质区别&lt;/h2&gt;
 &lt;ul&gt;
-&lt;li&gt;&lt;code&gt;merge&lt;/code&gt;：保留分叉历史，新增 merge commit。&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;merge&lt;/code&gt;：能快进时通常只移动分支指针。已有分叉并正常合并时才会产生合并提交，也可用 &lt;code&gt;--no-ff&lt;/code&gt; 明确保留合并节点。见 &lt;a href=&quot;https://git-scm.com/docs/git-merge&quot;&gt;Git 合并文档&lt;/a&gt;。&lt;/li&gt;
 &lt;li&gt;&lt;code&gt;rebase&lt;/code&gt;：重写提交基线，让历史线性化。&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;简单说：&lt;/p&gt;
@@ -3544,7 +3544,7 @@ git push origin main
 &lt;/ul&gt;
 &lt;h2&gt;5. 回滚策略&lt;/h2&gt;
 &lt;ul&gt;
-&lt;li&gt;merge 模式下可直接回滚 merge commit&lt;/li&gt;
+&lt;li&gt;合并前先确认是否真的产生了合并提交。快进合并没有单独的合并节点可供回滚&lt;/li&gt;
 &lt;li&gt;squash 模式下回滚更简单，但会丢失中间提交语义&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;所以你要在“历史简洁”和“历史细节”之间做取舍。&lt;/p&gt;
@@ -3637,7 +3637,7 @@ git push origin main
 &lt;li&gt;
 &lt;p&gt;&lt;strong&gt;Husky 不生效？&lt;/strong&gt;&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;确保你执行过 &lt;code&gt;npm install&lt;/code&gt; 并且脚本中触发了 &lt;code&gt;husky install&lt;/code&gt;。&lt;/li&gt;
+&lt;li&gt;先确认项目使用的 Husky 版本。新项目可按 &lt;a href=&quot;https://typicode.github.io/husky/get-started.html&quot;&gt;Husky 入门文档&lt;/a&gt; 初始化，已有项目核对 &lt;code&gt;prepare&lt;/code&gt; 和 &lt;code&gt;.husky/commit-msg&lt;/code&gt;，避免重新初始化覆盖已有配置。&lt;/li&gt;
 &lt;li&gt;在 CI 环境中，可能需要显式执行 &lt;code&gt;npm run prepare&lt;/code&gt;。&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/li&gt;
@@ -3675,8 +3675,8 @@ curl -I https://your-domain.com/sitemap.xml
 &lt;h2&gt;2. 统一 Canonical 规则&lt;/h2&gt;
 &lt;p&gt;Jekyll 很容易因为分页、分类页或参数链接出现重复 URL。
 建议每篇文章都输出 canonical，指向唯一正式地址。&lt;/p&gt;
-&lt;p&gt;示例（放在 &lt;code&gt;&amp;lt;head&amp;gt;&lt;/code&gt;）：&lt;/p&gt;
-&lt;pre&gt;&lt;code&gt;&amp;lt;link rel=&quot;canonical&quot; href=&quot;{{ page.url | replace:&apos;index.html&apos;,&apos;&apos; }}&quot;&amp;gt;
+&lt;p&gt;先把站点的 &lt;code&gt;url&lt;/code&gt; 和 &lt;code&gt;baseurl&lt;/code&gt; 配置为实际发布地址。在 &lt;code&gt;&amp;lt;head&amp;gt;&lt;/code&gt; 中用 &lt;a href=&quot;https://jekyllrb.com/docs/liquid/filters/&quot;&gt;Jekyll 的 absolute_url 过滤器&lt;/a&gt;生成完整网址。如果 SEO 插件已生成 canonical，请直接检查构建结果，避免输出两份。&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;lt;link rel=&quot;canonical&quot; href=&quot;{{ page.url | replace:&apos;index.html&apos;,&apos;&apos; | absolute_url }}&quot;&amp;gt;
 &lt;/code&gt;&lt;/pre&gt;
 &lt;h2&gt;3. 结构化数据（JSON-LD）&lt;/h2&gt;
 &lt;p&gt;给文章页补 &lt;code&gt;BlogPosting&lt;/code&gt; 结构化数据，帮助搜索引擎理解正文类型与作者信息。&lt;/p&gt;
@@ -3737,7 +3737,7 @@ curl -I https://your-domain.com/sitemap.xml
 &lt;li&gt;&lt;a href=&quot;/posts/jekyll-build-errors-troubleshooting/&quot;&gt;Jekyll 构建报错排查手册&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;/posts/adsense-low-value-content-recovery/&quot;&gt;AdSense 低价值内容恢复实战&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
-</content:encoded></item><item><title>Linux 服务器安全基线实战：新机上线前必须完成的 12 项加固</title><link>https://czy13724.github.io/posts/linux-server-security-baseline/</link><guid isPermaLink="true">https://czy13724.github.io/posts/linux-server-security-baseline/</guid><description>从账户、SSH、防火墙到日志审计，给个人站长一份可直接执行的上线清单</description><pubDate>Tue, 18 Jun 2024 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;刚买 VPS 时，很多人第一步是“装应用”，但正确顺序应该是“先加固，再上线”。
+</content:encoded></item><item><title>Linux 服务器安全基线实战：上线前的 8 类检查</title><link>https://czy13724.github.io/posts/linux-server-security-baseline/</link><guid isPermaLink="true">https://czy13724.github.io/posts/linux-server-security-baseline/</guid><description>从账户、SSH、防火墙到日志审计，给个人站长一份可直接执行的上线清单</description><pubDate>Tue, 18 Jun 2024 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;刚买 VPS 时，很多人第一步是“装应用”，但正确顺序应该是“先加固，再上线”。
 本文给你一份我自己长期使用的安全基线，适合个人博客、API 小服务、HomeLab 公网入口。&lt;/p&gt;
 &lt;h2&gt;1. 账号与权限&lt;/h2&gt;
 &lt;ol&gt;
@@ -3810,8 +3810,7 @@ sudo systemctl list-unit-files --type=service
 &lt;li&gt;只做备份，不做恢复验证。&lt;/li&gt;
 &lt;/ol&gt;
 &lt;h2&gt;总结&lt;/h2&gt;
-&lt;p&gt;把基线做完再部署业务，你的服务器抗风险能力会提升一个量级。
-对于个人站点，这 12 项已经能覆盖绝大多数常见攻击面。&lt;/p&gt;
+&lt;p&gt;这 8 类检查可以用作新机验收清单。每类记录实际结果和恢复方式，尤其要确认备用登录通道与备份可用。&lt;/p&gt;
 &lt;h2&gt;延伸阅读&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;a href=&quot;/posts/ssh-key-security/&quot;&gt;SSH 密钥安全指南&lt;/a&gt;&lt;/li&gt;
@@ -3865,10 +3864,11 @@ sudo systemctl list-unit-files --type=service
 &lt;p&gt;在 Copilot Chat 或 Inline Chat（&lt;code&gt;Cmd + I&lt;/code&gt; / &lt;code&gt;Ctrl + I&lt;/code&gt;）里，显式指定引用范围比依赖开放标签页靠谱得多：&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;定位类型问题&lt;/strong&gt;：&lt;code&gt;#file:src/utils/url-utils.ts&lt;/code&gt; + &lt;code&gt;#file:src/layouts/Layout.astro&lt;/code&gt;，明确要求“只修改调用边界，保持其余导出签名不变”。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;先写失败测试再补实现&lt;/strong&gt;：选中目标函数接口定义 &lt;code&gt;#selection&lt;/code&gt;，提示词模板：&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;先写失败测试再补实现&lt;/strong&gt;：下面是以本站函数为例的提示词。&lt;code&gt;tests/url-utils.test.mjs&lt;/code&gt; 是拟新增的示例路径，实际项目应先确认测试入口和 TypeScript 加载方式。&lt;/li&gt;
 &lt;/ul&gt;
 &lt;pre&gt;&lt;code&gt;基于 #file:src/utils/url-utils.ts 的 isAdDisallowedPath 函数签名，
-在 #file:tests/url-utils.test.mjs 中补充边界测试用例（根路径、子路径、前缀相似但非同路径、含404路径），
+对照 src/config/siteConfig.ts 的 adPaths，在 tests/url-utils.test.mjs 中新增测试，
+包括允许路径、前缀相同的其他文章、首页和 404 页面，
 使用 Node 内置 node:test 与 node:assert/strict，不要引入第三方测试库。
 &lt;/code&gt;&lt;/pre&gt;
 &lt;ul&gt;
@@ -4015,15 +4015,15 @@ bundle exec jekyll serve
 &lt;/ol&gt;
 &lt;h2&gt;总结&lt;/h2&gt;
 &lt;p&gt;Jekyll 排错的关键是流程化，而不是临时猜测。
-把这 10 条高频问题掌握后，90% 的构建故障都能快速定位。&lt;/p&gt;
+排查时保留第一条报错，在同一目录、相同的 Ruby 和依赖版本下重跑构建。一次只改一个条件，才能确认哪项修改生效。&lt;/p&gt;
 &lt;h2&gt;延伸阅读&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;a href=&quot;/posts/jekyll-seo-technical-optimization/&quot;&gt;Jekyll SEO 技术优化清单&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;/posts/github-actions-blog-ci-cd/&quot;&gt;GitHub Actions 博客质量流水线&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;/posts/jekyll-content-quality-checklist/&quot;&gt;Jekyll 发布前内容质量自检模板&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
-</content:encoded></item><item><title>Next.js App Router 实战指南：服务端组件、缓存语义与数据边界设计</title><link>https://czy13724.github.io/posts/nextjs-app-router/</link><guid isPermaLink="true">https://czy13724.github.io/posts/nextjs-app-router/</guid><description>修正过时的 Next.js 14 默认缓存认知：详解 Next.js 15+ App Router 的默认动态策略、RSC/Client 边界隔离与 Server Actions 失效刷新。</description><pubDate>Mon, 25 Mar 2024 00:00:00 GMT</pubDate><content:encoded>&lt;h2&gt;复盘背景&lt;/h2&gt;
-&lt;p&gt;旧版文章只写了 &lt;code&gt;fetch&lt;/code&gt; 默认缓存（那是 Next.js 14 的旧行为）。从 &lt;strong&gt;Next.js 15&lt;/strong&gt; 开始，官方已经扭转了这个最容易让开发者踩坑的默认值——&lt;strong&gt;&lt;code&gt;fetch&lt;/code&gt;、Route Handlers (&lt;code&gt;GET&lt;/code&gt;) 与客户端路由缓存默认均不再激进缓存&lt;/strong&gt;，需要缓存时必须显式声明。&lt;/p&gt;
+</content:encoded></item><item><title>Next.js App Router 实战指南：服务端组件、缓存语义与数据边界设计</title><link>https://czy13724.github.io/posts/nextjs-app-router/</link><guid isPermaLink="true">https://czy13724.github.io/posts/nextjs-app-router/</guid><description>修正过时的 Next.js 14 默认缓存认知：详解 Next.js 15+ App Router 的数据获取与静态预渲染、RSC/Client 边界隔离与 Server Actions 失效刷新。</description><pubDate>Mon, 25 Mar 2024 00:00:00 GMT</pubDate><content:encoded>&lt;h2&gt;复盘背景&lt;/h2&gt;
+&lt;p&gt;在 App Router 里，单次 &lt;code&gt;fetch&lt;/code&gt; 的缓存选项与整页何时生成是两个问题。按 &lt;a href=&quot;https://nextjs.org/docs/app/api-reference/functions/fetch&quot;&gt;Next.js 的 fetch 说明&lt;/a&gt;，默认模式下，开发环境和生产构建可能表现不同。静态预渲染时，构建阶段就能取到数据。使用请求时 API 的路由则可能在收到请求后才取数据。&lt;/p&gt;
 &lt;p&gt;如果在 2025–2026 年还按旧文章认知去写项目，很容易出现两个极端：要么误以为 &lt;code&gt;fetch&lt;/code&gt; 自动缓存导致数据库压力飙升，要么因为把 &lt;code&gt;&quot;use client&quot;&lt;/code&gt; 加得太靠上层，把服务端密钥或庞大依赖意外打进浏览器 Bundle。这篇重写按照当前最新的 App Router 语义重做了一遍工程实践 SOP。&lt;/p&gt;
 &lt;h2&gt;前置条件与输入参数&lt;/h2&gt;
 &lt;ul&gt;
@@ -4048,8 +4048,8 @@ bundle exec jekyll serve
         └── posts.ts        # 显式标记 import &quot;server-only&quot;
 &lt;/code&gt;&lt;/pre&gt;
 &lt;h3&gt;2. 明确 Next.js 15+ 的 &lt;code&gt;fetch&lt;/code&gt; 与路由缓存语义&lt;/h3&gt;
-&lt;pre&gt;&lt;code&gt;// 1) 默认行为（Next.js 15+）：每次请求实时拉取（等价于 no-store）
-const liveRes = await fetch(&quot;https://api.example.com/stats&quot;);
+&lt;pre&gt;&lt;code&gt;// 1) 需要在请求时获取最新统计值，显式指定 no-store
+const liveRes = await fetch(&quot;https://api.example.com/stats&quot;, { cache: &quot;no-store&quot; });
 
 // 2) 静态/定时增量再生成（显式开启缓存与按 Tag 失效）
 const cachedRes = await fetch(&quot;https://api.example.com/posts&quot;, {
@@ -4132,7 +4132,7 @@ export async function likePostAction(slug: string): Promise&amp;lt;number&amp;gt
 &lt;h2&gt;真实踩坑复盘与排查记录&lt;/h2&gt;
 &lt;ol&gt;
 &lt;li&gt;
-&lt;p&gt;&lt;strong&gt;现象：为了图省事在 &lt;code&gt;app/layout.tsx&lt;/code&gt; 加了 &lt;code&gt;&quot;use client&quot;&lt;/code&gt;，结果首屏 JS 暴涨且全站 SSR 失效&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;现象：为了图省事在 &lt;code&gt;app/layout.tsx&lt;/code&gt; 加了 &lt;code&gt;&quot;use client&quot;&lt;/code&gt;，结果客户端需要下载更多 JS&lt;/strong&gt;&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;定位&lt;/strong&gt;：App Router 中一旦父级文件声明 &lt;code&gt;&quot;use client&quot;&lt;/code&gt;，其内部所有静态导入的子组件都会自动被拉入客户端打包边界。&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;解决&lt;/strong&gt;：始终把 &lt;code&gt;layout.tsx&lt;/code&gt; 和页面入口 &lt;code&gt;page.tsx&lt;/code&gt; 保持为 Server Component，只把真正需要浏览器交互的局部组件拆出为叶子节点，或通过 &lt;code&gt;children&lt;/code&gt; 插槽穿透服务端渲染结果。&lt;/li&gt;
@@ -4205,79 +4205,51 @@ pnpm exec tsc --noEmit
 &lt;h2&gt;总结&lt;/h2&gt;
 &lt;p&gt;工具不仅要好用，更要“会用”。
 不要让你的 iPad 仅仅成为“买前生产力，买后爱奇艺”的设备。尝试在日常工作中强迫自己使用上述 1-2 个技巧，一周后你会发现离不开它们。&lt;/p&gt;
-</content:encoded></item><item><title>AMH 面板建站实战：从零部署高性能 WordPress 博客</title><link>https://czy13724.github.io/posts/amh-wordpress-installation-guide/</link><guid isPermaLink="true">https://czy13724.github.io/posts/amh-wordpress-installation-guide/</guid><description>基于 Azure B1s / VPS 的 Linux 环境配置与 AMH 面板使用全指南</description><pubDate>Mon, 25 Dec 2023 00:00:00 GMT</pubDate><content:encoded>&lt;blockquote&gt;
-&lt;p&gt;&quot;A man is not old until his regrets take place of his dreams.&quot;
-&quot;只有当遗憾取代了梦想，人才算老。&quot;&lt;/p&gt;
-&lt;/blockquote&gt;
-&lt;p&gt;&amp;lt;div class=&quot;alert alert-info&quot; role=&quot;alert&quot;&amp;gt;
-&amp;lt;strong&amp;gt;教程概览：&amp;lt;/strong&amp;gt; 本文将手把手教你如何在一台全新的 Linux 服务器（如 Azure B1s）上，配置系统环境、安装 AMH 开源主机面板，并最终部署一个运行在 PHP 8.0 环境下的 WordPress 博客。
-&amp;lt;/div&amp;gt;&lt;/p&gt;
-&lt;h2&gt;第一阶段：服务器基础环境配置&lt;/h2&gt;
-&lt;p&gt;在安装面板之前，我们需要对 Linux 服务器进行一些必要的初始化设置。本教程以 &lt;strong&gt;Azure B1s&lt;/strong&gt; (CentOS/AlmaLinux 系) 为例，其他 VPS 操作类似。&lt;/p&gt;
-&lt;h3&gt;1. 更新系统与安装基础工具&lt;/h3&gt;
-&lt;pre&gt;&lt;code&gt;# 安装 YUM 增强工具并更新系统
-yum install -y yum-utils
-yum update -y
-&lt;/code&gt;&lt;/pre&gt;
-&lt;h3&gt;2. 配置 Swap 虚拟内存 (关键)&lt;/h3&gt;
-&lt;p&gt;对于像 Azure B1s 这样内存较小（1G）的服务器，开启 Swap 是防止数据库崩溃的关键，建议配置 4G - 8G Swap。&lt;/p&gt;
-&lt;pre&gt;&lt;code&gt;# 1. 停止并删除 Azure 默认的临时 Swap (如果有)
-swapoff /mnt/resource/swapfile
-rm -rf /mnt/resource/swapfile
-sed -i &quot;/&apos;\/mnt/resource/swapfile swap swap defaults 0 0&apos;//&quot; /etc/fstab
-
-# 2. 创建新的 Swap 文件 (8G)
-dd if=/dev/zero of=/swapfile bs=1024 count=8388608
-
-# 3. 设置权限并格式化
-chmod 600 /swapfile
-mkswap /swapfile
-swapon /swapfile
-
-# 4. 设置开机自动挂载
-echo &apos;/swapfile swap swap sw 0 0&apos; | tee -a /etc/fstab
-
-# 5. 验证
-free -m
-&lt;/code&gt;&lt;/pre&gt;
-&lt;h3&gt;3. 系统优化配置&lt;/h3&gt;
-&lt;pre&gt;&lt;code&gt;# 设置时区为上海
-timedatectl set-timezone Asia/Shanghai
-
-# 关闭系统防火墙 (推荐使用云服务商的安全组管理端口)
-systemctl stop firewalld
-systemctl disable firewalld
-&lt;/code&gt;&lt;/pre&gt;
-&lt;hr /&gt;
-&lt;h2&gt;第二阶段：安装 AMH 主机面板&lt;/h2&gt;
-&lt;p&gt;AMH 是一款国内老牌的开源主机面板，特点是模块化、极简、占用资源少。&lt;/p&gt;
-&lt;h3&gt;1. 执行安装脚本&lt;/h3&gt;
-&lt;p&gt;访问 &lt;a href=&quot;https://amh.sh/&quot;&gt;AMH 官网安装页&lt;/a&gt; 获取最新命令，或直接使用以下定制命令（Nginx 1.20 + MySQL 5.6 + PHP 8.0）：&lt;/p&gt;
-&lt;pre&gt;&lt;code&gt;wget http://dl.amh.sh/amh.sh &amp;amp;&amp;amp; bash amh.sh nginx-1.20,mysql-5.6,php-8.0
-&lt;/code&gt;&lt;/pre&gt;
-&lt;blockquote&gt;
-&lt;p&gt;&lt;strong&gt;提示&lt;/strong&gt;：如果提示 &lt;code&gt;wget: command not found&lt;/code&gt;，请先执行 &lt;code&gt;yum install -y wget&lt;/code&gt;。安装过程大约需要 15-30 分钟。&lt;/p&gt;
-&lt;/blockquote&gt;
-&lt;h3&gt;2. 登录面板&lt;/h3&gt;
-&lt;p&gt;安装完成后，通过浏览器访问 &lt;code&gt;http://你的IP:8888&lt;/code&gt; 或 &lt;code&gt;https://你的IP:9999&lt;/code&gt;。使用终端输出的默认账号密码登录。&lt;/p&gt;
-&lt;p&gt;&lt;img src=&quot;https://czy13724.github.io/images/posts/amh-wordpress-installation-guide/01-amh-login.png&quot; alt=&quot;AMH 登录界面&quot; /&gt;&lt;/p&gt;
-&lt;h3&gt;3. 安装必要软件扩展&lt;/h3&gt;
-&lt;p&gt;登录面板后，进入 &lt;strong&gt;软件商店&lt;/strong&gt;，建议安装以下扩展以支持 WordPress 运行：&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;amrewrite&lt;/strong&gt;: 伪静态规则管理&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;amssl&lt;/strong&gt;: SSL 证书自动申请&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;pecl_redis / redis&lt;/strong&gt;: 缓存支持 (可选，性能优化)&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;php-generic&lt;/strong&gt;: PHP 通用扩展管理&lt;/li&gt;
-&lt;/ul&gt;
-&lt;hr /&gt;
+</content:encoded></item><item><title>AMH 面板部署 WordPress：从空站点到文章页验收</title><link>https://czy13724.github.io/posts/amh-wordpress-installation-guide/</link><guid isPermaLink="true">https://czy13724.github.io/posts/amh-wordpress-installation-guide/</guid><description>用站点目录、证书、数据库和固定链接四个检查点，定位首页能开但文章打不开等问题。</description><pubDate>Mon, 25 Dec 2023 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;这篇笔记最初记录了 2023 年在 Azure B1s 上建站的过程。旧面板中的环境名和目录只适用于当时的机器。下面以一个新建的空站点为例，按每一步能检查到的结果来说明。若要改已有站点，请先备份文件和数据库。&lt;/p&gt;
+&lt;h2&gt;第一阶段：确认服务器能运行所选版本&lt;/h2&gt;
+&lt;p&gt;先看 &lt;a href=&quot;https://wordpress.org/about/requirements/&quot;&gt;WordPress 推荐环境&lt;/a&gt;，再到 &lt;a href=&quot;https://amh.sh/&quot;&gt;AMH 官网&lt;/a&gt;核对系统支持和可安装组件。本次修订时，WordPress 推荐 PHP 8.3 或更高版本，数据库使用 MariaDB 10.11 或 MySQL 8.4 及以上版本，并支持 HTTPS。面板中能选到旧版 PHP，不代表它适合新站。&lt;/p&gt;
+&lt;p&gt;小内存机器先用 &lt;code&gt;free -h&lt;/code&gt; 和 &lt;code&gt;df -h&lt;/code&gt; 了解余量。保留系统已有的交换空间和防火墙配置。若资源不足，先确认数据库和 PHP 进程的实际占用，再决定是否调整配置。&lt;/p&gt;
+&lt;h2&gt;第二阶段：准备面板和站点信息&lt;/h2&gt;
+&lt;p&gt;按 AMH 官网与当前系统匹配的说明安装，使用安装结果提供的管理入口。把下面四项记在自己的部署记录中，后续遇到默认欢迎页、证书不匹配或文章页 404 时，可以逐层排查。&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;需要记录&lt;/th&gt;
+&lt;th&gt;示例&lt;/th&gt;
+&lt;th&gt;在哪里复核&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;访问域名&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;example.com&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;DNS 记录与虚拟主机绑定的域名&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;运行环境&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;lnmp01&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;站点使用的 PHP 版本与扩展&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;网站根目录&lt;/td&gt;
+&lt;td&gt;该站点的 &lt;code&gt;web/&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;面板中的虚拟主机详情&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;数据库&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;wordpress_db&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;数据库管理中的实际库名与站点专用用户&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
 &lt;h2&gt;第三阶段：部署 WordPress 网站&lt;/h2&gt;
 &lt;h3&gt;1. 创建虚拟主机 (LNMP 环境)&lt;/h3&gt;
 &lt;p&gt;进入 &lt;strong&gt;网站&lt;/strong&gt; -&amp;gt; &lt;strong&gt;虚拟主机&lt;/strong&gt; -&amp;gt; &lt;strong&gt;新增虚拟主机&lt;/strong&gt;：&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;主标识域名&lt;/strong&gt;: 填写你的域名 (如 &lt;code&gt;example.com&lt;/code&gt;)&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;运行环境&lt;/strong&gt;: 选择 &lt;code&gt;lnmp01&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;运行环境&lt;/strong&gt;: 选择上一步核对过的环境&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;网络&lt;/strong&gt;: 勾选 &lt;code&gt;HTTPS&lt;/code&gt;，端口自动设置为 443&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;URL重写规则&lt;/strong&gt;: 这里选择 &lt;code&gt;wordpress2&lt;/code&gt; 规则（非常重要，否则文章页 404）&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;URL 重写规则&lt;/strong&gt;: 选择适用于 WordPress 的规则。旧环境中的名称是 &lt;code&gt;wordpress2&lt;/code&gt;，具体以当前面板为准。&lt;/li&gt;
 &lt;/ul&gt;
 &lt;blockquote&gt;
 &lt;p&gt;&lt;strong&gt;WordPress Nginx 伪静态规则参考&lt;/strong&gt;:&lt;/p&gt;
@@ -4287,7 +4259,6 @@ systemctl disable firewalld
 rewrite /wp-admin$ $scheme://$host$uri/ permanent;
 &lt;/code&gt;&lt;/pre&gt;
 &lt;/blockquote&gt;
-&lt;p&gt;&lt;img src=&quot;https://czy13724.github.io/images/posts/amh-wordpress-installation-guide/02-create-vhost.png&quot; alt=&quot;新增虚拟主机&quot; /&gt;&lt;/p&gt;
 &lt;h3&gt;2. 申请 SSL 证书&lt;/h3&gt;
 &lt;p&gt;进入 &lt;strong&gt;网站&lt;/strong&gt; -&amp;gt; &lt;strong&gt;SSL证书&lt;/strong&gt; -&amp;gt; &lt;strong&gt;AMSSL&lt;/strong&gt;：&lt;/p&gt;
 &lt;ul&gt;
@@ -4295,9 +4266,9 @@ rewrite /wp-admin$ $scheme://$host$uri/ permanent;
 &lt;li&gt;勾选 &lt;strong&gt;一键自动配置&lt;/strong&gt; (推荐 Let&apos;s Encrypt)。&lt;/li&gt;
 &lt;li&gt;点击创建，等待证书签发并自动部署。&lt;/li&gt;
 &lt;/ul&gt;
-&lt;p&gt;&lt;img src=&quot;https://czy13724.github.io/images/posts/amh-wordpress-installation-guide/03-ssl-config.png&quot; alt=&quot;SSL 证书配置&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;用浏览器打开目标域名，核对证书覆盖的主机名。若计划同时使用根域名和 &lt;code&gt;www&lt;/code&gt;，两个地址都要核对。&lt;/p&gt;
 &lt;h3&gt;3. 安装 PHP 扩展&lt;/h3&gt;
-&lt;p&gt;WordPress 及其插件通常需要以下 PHP 扩展支持。进入 &lt;strong&gt;网站&lt;/strong&gt; -&amp;gt; &lt;strong&gt;PHP扩展&lt;/strong&gt;，为 &lt;code&gt;lnmp01&lt;/code&gt; 环境安装：&lt;/p&gt;
+&lt;p&gt;WordPress 及其插件通常需要以下 PHP 扩展支持。进入 &lt;strong&gt;网站&lt;/strong&gt; -&amp;gt; &lt;strong&gt;PHP扩展&lt;/strong&gt;，按实际运行环境与插件要求选择：&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;code&gt;fileinfo&lt;/code&gt;&lt;/li&gt;
 &lt;li&gt;&lt;code&gt;exif&lt;/code&gt;&lt;/li&gt;
@@ -4312,31 +4283,39 @@ rewrite /wp-admin$ $scheme://$host$uri/ permanent;
 &lt;p&gt;使用 &lt;strong&gt;远程下载&lt;/strong&gt; 功能：&lt;/p&gt;
 &lt;pre&gt;&lt;code&gt;https://cn.wordpress.org/latest-zh_CN.tar.gz
 &lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;下载完成后，选择文件点击 &lt;strong&gt;智能解压&lt;/strong&gt;。解压后将 &lt;code&gt;wordpress&lt;/code&gt; 文件夹内的所有文件 &lt;strong&gt;移动&lt;/strong&gt; 到 &lt;code&gt;web&lt;/code&gt; 根目录下，并删除默认的 &lt;code&gt;index.html&lt;/code&gt;。&lt;/p&gt;
+&lt;p&gt;下载完成后解压。若计划从域名根路径访问，先检查 &lt;code&gt;index.php&lt;/code&gt; 和 &lt;code&gt;wp-admin/&lt;/code&gt; 是否直接位于站点根目录。如果它们在 &lt;code&gt;web/wordpress/&lt;/code&gt; 下，浏览器访问的入口就可能变成 &lt;code&gt;/wordpress/&lt;/code&gt;。确认站点为空后再移动文件，保留原有文件的备份。&lt;/p&gt;
 &lt;h3&gt;2. 配置数据库连接&lt;/h3&gt;
-&lt;ol&gt;
-&lt;li&gt;将 &lt;code&gt;wp-config-sample.php&lt;/code&gt; 重命名为 &lt;code&gt;wp-config.php&lt;/code&gt;。&lt;/li&gt;
-&lt;li&gt;在线编辑该文件，填入数据库信息：&lt;/li&gt;
-&lt;/ol&gt;
-&lt;pre&gt;&lt;code&gt;define( &apos;DB_NAME&apos;, &apos;wordpress_db&apos; ); // 你的数据库名
-define( &apos;DB_USER&apos;, &apos;root&apos; );         // 你的数据库用户名
-define( &apos;DB_PASSWORD&apos;, &apos;你的密码&apos; ); // 你的数据库密码
-define( &apos;DB_HOST&apos;, &apos;localhost&apos; );
-define( &apos;DB_CHARSET&apos;, &apos;utf8&apos; );
-
-// 性能优化参数
-define( &apos;WP_MEMORY_LIMIT&apos;, &apos;256M&apos; );
-define( &apos;FS_METHOD&apos;, &apos;direct&apos; );
-&lt;/code&gt;&lt;/pre&gt;
-&lt;ol&gt;
-&lt;li&gt;回到面板 &lt;strong&gt;数据库&lt;/strong&gt; 管理，创建一个名为 &lt;code&gt;wordpress_db&lt;/code&gt; 的空数据库（名称需与配置文件一致）。&lt;/li&gt;
-&lt;/ol&gt;
-&lt;h3&gt;3. 权限修正&lt;/h3&gt;
-&lt;p&gt;这一步至关重要：在 &lt;strong&gt;文件&lt;/strong&gt; 管理中，勾选 &lt;code&gt;web&lt;/code&gt; 目录，点击 &lt;strong&gt;权限&lt;/strong&gt;，将所有者改为 &lt;code&gt;www&lt;/code&gt;，用户组改为 &lt;code&gt;www&lt;/code&gt;，并勾选 &lt;strong&gt;递归处理&lt;/strong&gt;。&lt;/p&gt;
-&lt;p&gt;&lt;img src=&quot;https://czy13724.github.io/images/posts/amh-wordpress-installation-guide/04-web-permissions.png&quot; alt=&quot;目录权限设置&quot; /&gt;&lt;/p&gt;
-&lt;hr /&gt;
-&lt;h2&gt;第五阶段：完成安装&lt;/h2&gt;
-&lt;p&gt;打开浏览器访问你的域名，你应该能看到 WordPress 的安装欢迎界面。设置好站点标题、管理员账号密码，点击安装即可！&lt;/p&gt;
+&lt;p&gt;在面板新建数据库与站点专用用户，授权范围限定为该站点的库。按 &lt;a href=&quot;https://developer.wordpress.org/advanced-administration/before-install/howto-install/&quot;&gt;WordPress 安装手册&lt;/a&gt; 打开安装向导，填写实际库名、用户名、密码与数据库主机。若无法自动生成 &lt;code&gt;wp-config.php&lt;/code&gt;，按向导说明手动创建。&lt;/p&gt;
+&lt;h3&gt;3. 核对目录权限&lt;/h3&gt;
+&lt;p&gt;用媒体库上传一张测试图片。如果文章可访问而上传失败，先核对站点实际运行用户和 &lt;code&gt;wp-content/uploads&lt;/code&gt; 的写入权限。不要直接对整个网站递归修改所有者。&lt;/p&gt;
+&lt;h2&gt;第五阶段：验收首页与文章页&lt;/h2&gt;
+&lt;p&gt;安装后发布一篇测试文章，保存固定链接设置，再用未登录的浏览器窗口分别打开首页、文章和媒体文件。&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;现象&lt;/th&gt;
+&lt;th&gt;优先检查&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;看到面板默认欢迎页&lt;/td&gt;
+&lt;td&gt;域名绑定、站点根目录和默认首页文件的优先级&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;首页能开，只有文章固定链接返回 404&lt;/td&gt;
+&lt;td&gt;用默认链接格式对照，核对当前虚拟主机的重写规则&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;文章正常，配图打不开&lt;/td&gt;
+&lt;td&gt;查看图片实际 URL、上传目录和文件读取权限&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;切换到 &lt;code&gt;www&lt;/code&gt; 后证书报错&lt;/td&gt;
+&lt;td&gt;先检查证书覆盖范围，再处理跳转&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
 &lt;h3&gt;进阶优化建议：WWW 跳转&lt;/h3&gt;
 &lt;p&gt;如果你希望访问 &lt;code&gt;www.example.com&lt;/code&gt; 自动跳转到 &lt;code&gt;example.com&lt;/code&gt;（或反之）：&lt;/p&gt;
 &lt;ol&gt;
@@ -4354,24 +4333,18 @@ define( &apos;FS_METHOD&apos;, &apos;direct&apos; );
 &amp;lt;li&amp;gt;作者不对因操作失误导致的服务器数据丢失承担责任。&amp;lt;/li&amp;gt;
 &amp;lt;/ul&amp;gt;
 &amp;lt;/div&amp;gt;&lt;/p&gt;
-</content:encoded></item><item><title>acme.sh 证书申请指南：免费、自动续期的泛域名 SSL/TLS 证书</title><link>https://czy13724.github.io/posts/acme-sh-free-ssl-certificate-guide/</link><guid isPermaLink="true">https://czy13724.github.io/posts/acme-sh-free-ssl-certificate-guide/</guid><description>从零开始：通过 Cloudflare API 实现全自动化 HTTPS 配置</description><pubDate>Sun, 24 Dec 2023 00:00:00 GMT</pubDate><content:encoded>&lt;blockquote&gt;
-&lt;p&gt;“After climbing a great hill, one only finds that there are many more hills to climb.”
-“登上高峰后，你会发现还有更多的山峰要翻越。”&lt;/p&gt;
-&lt;/blockquote&gt;
-&lt;p&gt;&amp;lt;div class=&quot;alert alert-info&quot; role=&quot;alert&quot;&amp;gt;
-&amp;lt;strong&amp;gt;核心知识点：&amp;lt;/strong&amp;gt; 本文将详细介绍如何使用 &amp;lt;code&amp;gt;acme.sh&amp;lt;/code&amp;gt; 脚本免费申请 &amp;lt;strong&amp;gt;泛域名 (Wildcard)&amp;lt;/strong&amp;gt; 证书，并配置自动续期。重点推荐使用 Cloudflare API Token 进行 DNS 验证，这是目前最安全、便捷的方案。
-&amp;lt;/div&amp;gt;&lt;/p&gt;
+</content:encoded></item><item><title>acme.sh 证书申请指南：免费、自动续期的泛域名 SSL/TLS 证书</title><link>https://czy13724.github.io/posts/acme-sh-free-ssl-certificate-guide/</link><guid isPermaLink="true">https://czy13724.github.io/posts/acme-sh-free-ssl-certificate-guide/</guid><description>从零开始：通过 Cloudflare API 实现全自动化 HTTPS 配置</description><pubDate>Sun, 24 Dec 2023 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;本文以 Cloudflare 托管的示例域名为例，分别检查 DNS 验证、证书安装和续期后的服务重载。颁发成功只说明申请完成，还要核对浏览器实际收到的证书。&lt;/p&gt;
 &lt;h2&gt;什么是 acme.sh？&lt;/h2&gt;
 &lt;p&gt;&lt;a href=&quot;https://github.com/acmesh-official/acme.sh&quot;&gt;acme.sh&lt;/a&gt; 是一个纯 Shell 编写的 ACME 协议客户端。与官方的 Certbot 相比，它有以下显著优势：&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;轻量级&lt;/strong&gt;：无任何依赖，不需要安装 Python。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;轻量级&lt;/strong&gt;：使用 Shell 编写，不需要安装 Python，运行前请核对项目列出的系统依赖。&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;兼容性&lt;/strong&gt;：支持几乎所有 Linux 发行版。&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;功能全&lt;/strong&gt;：自动处理 cron 任务，支持自动注入证书到 Nginx/Apache，支持 Docker 部署。&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;DNS 支持&lt;/strong&gt;：内置了 100+ 种 DNS 服务商的 API 支持。&lt;/li&gt;
 &lt;/ul&gt;
 &lt;hr /&gt;
 &lt;h2&gt;第一步：安装 acme.sh&lt;/h2&gt;
-&lt;p&gt;安装过程非常简单，只需要一行命令。建议切换到 &lt;code&gt;root&lt;/code&gt; 用户执行。&lt;/p&gt;
+&lt;p&gt;参考 &lt;a href=&quot;https://github.com/acmesh-official/acme.sh#1-how-to-install&quot;&gt;acme.sh 安装文档&lt;/a&gt;，以负责续期的用户安装。请先核对脚本来源和内容。&lt;/p&gt;
 &lt;pre&gt;&lt;code&gt;# 替换为你的真实邮箱，用于接收证书过期提醒
 curl https://get.acme.sh | sh -s email=my@example.com
 &lt;/code&gt;&lt;/pre&gt;
@@ -4396,7 +4369,7 @@ curl https://get.acme.sh | sh -s email=my@example.com
 &lt;ol&gt;
 &lt;li&gt;支持&lt;strong&gt;泛域名&lt;/strong&gt;证书（如 &lt;code&gt;*.example.com&lt;/code&gt;）。&lt;/li&gt;
 &lt;li&gt;不需要依赖 Web 服务器，不需要公网 IP（内网服务器也能用）。&lt;/li&gt;
-&lt;li&gt;如果不使用 API 自动验证，每 3 个月要手动解析一次 TXT 记录，非常麻烦。&lt;/li&gt;
+&lt;li&gt;手动 DNS 验证需要在续期时再次更新 TXT 记录。&lt;/li&gt;
 &lt;/ol&gt;
 &lt;h3&gt;准备：获取 DNS API 凭证&lt;/h3&gt;
 &lt;p&gt;我们以 &lt;strong&gt;Cloudflare&lt;/strong&gt; 为例。为了安全起见，我们不再使用 Global API Key，而是使用权限受限的 &lt;strong&gt;API Token&lt;/strong&gt;。&lt;/p&gt;
@@ -4404,21 +4377,21 @@ curl https://get.acme.sh | sh -s email=my@example.com
 &lt;li&gt;登录 Cloudflare 控制台 -&amp;gt; &lt;strong&gt;My Profile&lt;/strong&gt; -&amp;gt; &lt;strong&gt;API Tokens&lt;/strong&gt;。&lt;/li&gt;
 &lt;li&gt;点击 &lt;strong&gt;Create Token&lt;/strong&gt;。&lt;/li&gt;
 &lt;li&gt;选择 &lt;strong&gt;Edit zone DNS&lt;/strong&gt; 模板。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Zone Resources&lt;/strong&gt; 选择 &lt;code&gt;Include -&amp;gt; All zones&lt;/code&gt; 或者指定你的域名。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Zone Resources&lt;/strong&gt; 选择 仅包含需要申请证书的目标区域。&lt;/li&gt;
 &lt;li&gt;生成并复制你的 &lt;code&gt;Token&lt;/code&gt;。&lt;/li&gt;
 &lt;li&gt;同时在控制台首页右侧找到你的 &lt;code&gt;Account ID&lt;/code&gt;。&lt;/li&gt;
 &lt;/ol&gt;
 &lt;h3&gt;执行申请&lt;/h3&gt;
-&lt;p&gt;在终端中导入我们将才获取的凭证：&lt;/p&gt;
+&lt;p&gt;以下为占位示例。避免将真实令牌写入可共享的脚本或终端历史。&lt;/p&gt;
 &lt;pre&gt;&lt;code&gt;export CF_Token=&quot;你的_API_Token&quot;
 export CF_Account_ID=&quot;你的_Account_ID&quot;
 
-# 申请泛域名证书（包括主域名和所有子域名）
+# 申请泛域名证书（根域名和下一层子域名，例如 www.example.com）
 # --keylength ec-256 表示申请更现代、更快速的 ECC 证书
-acme.sh --issue --dns dns_cf -d example.com -d *.example.com --keylength ec-256
+acme.sh --issue --dns dns_cf -d example.com -d &apos;*.example.com&apos; --keylength ec-256
 &lt;/code&gt;&lt;/pre&gt;
 &lt;blockquote&gt;
-&lt;p&gt;&lt;strong&gt;注意&lt;/strong&gt;：脚本执行完毕后，你的 ID 和 Token 会被自动加密保存在 &lt;code&gt;~/.acme.sh/account.conf&lt;/code&gt; 中，下次自动续期时无需再次输入。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;续期凭证&lt;/strong&gt;　&lt;a href=&quot;https://github.com/acmesh-official/acme.sh/blob/master/dnsapi/dns_cf.sh&quot;&gt;Cloudflare 插件&lt;/a&gt;会调用&lt;a href=&quot;https://github.com/acmesh-official/acme.sh/blob/master/acme.sh&quot;&gt;账户配置保存函数&lt;/a&gt;以便续期。请把 &lt;code&gt;~/.acme.sh/account.conf&lt;/code&gt; 当作含有敏感信息的文件保管，限制读取权限，不要上传到代码仓库、截图或日志。不能假设令牌已加密。&lt;/p&gt;
 &lt;/blockquote&gt;
 &lt;hr /&gt;
 &lt;h2&gt;第四步：安装证书到 Web 服务器&lt;/h2&gt;
@@ -4443,24 +4416,35 @@ acme.sh --install-cert -d example.com --ecc \
     ssl_certificate     /etc/nginx/ssl/fullchain.cer;
     ssl_certificate_key /etc/nginx/ssl/server.key;
 
-    # 推荐的 SSL 安全参数
-    ssl_protocols TLSv1.2 TLSv1.3;
-    ssl_ciphers EECDH+CHACHA20:EECDH+CHACHA20-draft:EECDH+AES128:RSA+AES128:EECDH+AES256:RSA+AES256:EECDH+3DES:RSA+3DES:!MD5;
-    
     # ... 其他配置
 }
 &lt;/code&gt;&lt;/pre&gt;
 &lt;hr /&gt;
 &lt;h2&gt;进阶：如何更新证书？&lt;/h2&gt;
-&lt;h3&gt;自动更新（无需操作）&lt;/h3&gt;
-&lt;p&gt;acme.sh 会每 60 天自动检测证书。如果发现证书即将过期，它会自动：&lt;/p&gt;
-&lt;ol&gt;
-&lt;li&gt;调用 API 重新验证 DNS。&lt;/li&gt;
-&lt;li&gt;重新签发证书。&lt;/li&gt;
-&lt;li&gt;将新证书复制到 &lt;code&gt;/etc/nginx/ssl/&lt;/code&gt;。&lt;/li&gt;
-&lt;li&gt;执行 &lt;code&gt;systemctl force-reload nginx&lt;/code&gt; 重载服务。&lt;/li&gt;
-&lt;/ol&gt;
-&lt;p&gt;你完全不需要操心。&lt;/p&gt;
+&lt;h3&gt;续期和上线要分别确认&lt;/h3&gt;
+&lt;p&gt;默认安装会创建每日检查任务。运行检查并不表示每次都会签发新证书。按 &lt;a href=&quot;https://github.com/acmesh-official/acme.sh&quot;&gt;acme.sh 的安装与续期说明&lt;/a&gt; 核对下面三个结果。&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;观察到的现象&lt;/th&gt;
+&lt;th&gt;接下来查什么&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;检查任务没有运行记录&lt;/td&gt;
+&lt;td&gt;负责安装的用户是否有定时任务，机器是否在计划时间在线&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;申请成功，部署目录的证书仍是旧的&lt;/td&gt;
+&lt;td&gt;核对安装步骤中指定的目标路径与域名&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;部署目录已更新，浏览器看到的仍是旧证书&lt;/td&gt;
+&lt;td&gt;检查重载命令的执行结果，并确认浏览器连接的是源站还是 CDN&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
 &lt;h3&gt;脚本本身的更新&lt;/h3&gt;
 &lt;p&gt;建议开启 acme.sh 脚本的自动升级功能，以保持与最新的 ACME 协议兼容：&lt;/p&gt;
 &lt;pre&gt;&lt;code&gt;acme.sh --upgrade --auto-upgrade
@@ -4493,11 +4477,7 @@ acme.sh --install-cert -d example.com --ecc \
 &amp;lt;li&amp;gt;因使用不当导致的服务中断或数据丢失，作者不承担责任。&amp;lt;/li&amp;gt;
 &amp;lt;/ul&amp;gt;
 &amp;lt;/div&amp;gt;&lt;/p&gt;
-</content:encoded></item><item><title>前端开发实战：如何使用 Charles 脚本进行 API 数据 Mock</title><link>https://czy13724.github.io/posts/javascript-mock-api-tutorial/</link><guid isPermaLink="true">https://czy13724.github.io/posts/javascript-mock-api-tutorial/</guid><description>告别后端依赖，利用本地代理工具自行构造测试场景</description><pubDate>Fri, 22 Dec 2023 00:00:00 GMT</pubDate><content:encoded>&lt;blockquote&gt;
-&lt;p&gt;&quot;Quality is not an act, it is a habit.&quot;&lt;br /&gt;
-&quot;质量不是一种行为，而是一种习惯。&quot;&lt;/p&gt;
-&lt;/blockquote&gt;
-&lt;p&gt;&amp;lt;div class=&quot;alert alert-info&quot; role=&quot;alert&quot;&amp;gt;
+</content:encoded></item><item><title>前端开发实战：如何使用 Charles 脚本进行 API 数据 Mock</title><link>https://czy13724.github.io/posts/javascript-mock-api-tutorial/</link><guid isPermaLink="true">https://czy13724.github.io/posts/javascript-mock-api-tutorial/</guid><description>告别后端依赖，利用本地代理工具自行构造测试场景</description><pubDate>Fri, 22 Dec 2023 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;&amp;lt;div class=&quot;alert alert-info&quot; role=&quot;alert&quot;&amp;gt;
 &amp;lt;strong&amp;gt;面向人群：&amp;lt;/strong&amp;gt; 本文主要面向 Web 前端和移动端开发者。你将学习如何配合抓包工具（如 Charles 或 Fiddler），利用简单的脚本逻辑，在本地拦截并修改服务器响应，从而高效地测试 App 或网页的 UI 表现。
 &amp;lt;/div&amp;gt;&lt;/p&gt;
 &lt;h2&gt;前言：前端开发的痛点&lt;/h2&gt;
@@ -4592,25 +4572,14 @@ $done({ body: JSON.stringify(obj) });
 &lt;h2&gt;总结&lt;/h2&gt;
 &lt;p&gt;掌握基于脚本的网络层 Mock 技术，能极大减少前端开发对后端的依赖。你不需要等待后端部署，也不需要求人改数据，几行代码就能构建出你想要的任何测试场景，大幅提升开发效率。&lt;/p&gt;
 &lt;p&gt;Happy Coding!&lt;/p&gt;
-</content:encoded></item><item><title>Git 实战：三种方法让你的 Fork 仓库与上游保持同步</title><link>https://czy13724.github.io/posts/git-sync-fork-upstream-guide/</link><guid isPermaLink="true">https://czy13724.github.io/posts/git-sync-fork-upstream-guide/</guid><description>从点击按钮到自动化脚本：全方位掌握 Git Upstream 同步技巧</description><pubDate>Wed, 06 Dec 2023 00:00:00 GMT</pubDate><content:encoded>&lt;blockquote&gt;
-&lt;p&gt;&quot;We loved with a love that was more than love.&quot;&lt;/p&gt;
-&lt;/blockquote&gt;
-&lt;p&gt;&amp;lt;div class=&quot;alert alert-info&quot; role=&quot;alert&quot;&amp;gt;
-&amp;lt;strong&amp;gt;场景描述：&amp;lt;/strong&amp;gt; 当我们在 GitHub 上 Fork 了一个开源项目后，原作者（Upstream）更新了代码，而我们的 Fork 仓库还停留在旧版本。如何将上游的更新合并到我们的仓库中？本文提供三种解决方案：不仅包含最简单的 UI 操作，还有硬核的 CLI 命令，以及“懒人必备”的 GitHub Actions 自动化脚本。
-&amp;lt;/div&amp;gt;&lt;/p&gt;
-&lt;h2&gt;方法一：GitHub 网页端一键同步 (最简单)&lt;/h2&gt;
-&lt;p&gt;从 2021 年开始，GitHub 原生支持了网页端同步功能，适合绝大多数普通用户。&lt;/p&gt;
+</content:encoded></item><item><title>Git 实战：三种方法让你的 Fork 仓库与上游保持同步</title><link>https://czy13724.github.io/posts/git-sync-fork-upstream-guide/</link><guid isPermaLink="true">https://czy13724.github.io/posts/git-sync-fork-upstream-guide/</guid><description>从点击按钮到自动化脚本：全方位掌握 Git Upstream 同步技巧</description><pubDate>Wed, 06 Dec 2023 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;同步 Fork 之前，先区分三个位置。&lt;code&gt;origin&lt;/code&gt; 是自己的远程仓库，&lt;code&gt;upstream&lt;/code&gt; 是原作者的仓库，&lt;code&gt;HEAD&lt;/code&gt; 是本地当前提交。网页上同步成功后，本地分支可能还停在昨天的版本。&lt;/p&gt;
+&lt;h2&gt;方法一：在 GitHub 网页更新远程 Fork&lt;/h2&gt;
 &lt;ol&gt;
-&lt;li&gt;打开你的 Fork 仓库页面。&lt;/li&gt;
-&lt;li&gt;在分支状态栏右侧找到 &lt;strong&gt;Fetch upstream&lt;/strong&gt; 下拉菜单（通常会提示 &quot;This branch is X commits behind &amp;lt;upstream&amp;gt;:main&quot;）。&lt;/li&gt;
-&lt;li&gt;点击 &lt;strong&gt;Fetch and merge&lt;/strong&gt; 按钮完成自动快进或合并提交。&lt;/li&gt;
+&lt;li&gt;打开自己的 Fork，切换到要同步的分支。&lt;/li&gt;
+&lt;li&gt;在文件列表上方展开 &lt;strong&gt;Sync fork&lt;/strong&gt;，核对即将合入的提交。&lt;/li&gt;
+&lt;li&gt;点击 &lt;strong&gt;Update branch&lt;/strong&gt;。遇到冲突时按页面提示创建拉取请求，或在本地处理。&lt;/li&gt;
 &lt;/ol&gt;
-&lt;blockquote&gt;
-&lt;p&gt;&lt;strong&gt;提示&lt;/strong&gt;：如果上游有新提交且你的分支没有新改动，GitHub 会执行 Fast-Forward（快进合并）；如果本地有分叉改动，GitHub 网页端可能会提示无法自动合并，此时需要通过方法二的命令行方式处理冲突。&lt;/p&gt;
-&lt;/blockquote&gt;
-&lt;p&gt;&lt;em&gt;优点：无需任何命令，操作极简。&lt;/em&gt;
-&lt;em&gt;缺点：需要手动点，且解决冲突能力较弱。&lt;/em&gt;&lt;/p&gt;
-&lt;hr /&gt;
+&lt;p&gt;按钮位置与界面截图见 &lt;a href=&quot;https://docs.github.com/en/pull-requests/how-tos/work-with-forks/syncing-a-fork&quot;&gt;GitHub 同步分支说明&lt;/a&gt;。之后在本地对应分支执行 &lt;code&gt;git pull --ff-only origin main&lt;/code&gt;，将网页上的更新带回本机。下文假设默认分支名为 &lt;code&gt;main&lt;/code&gt;，请按仓库实际名称替换。&lt;/p&gt;
 &lt;h2&gt;方法二：Git 命令行同步 (最专业)&lt;/h2&gt;
 &lt;p&gt;如果你是开发者，建议掌握命令行（CLI）方式，因为这能让你完全控制合并过程，方便处理代码冲突。&lt;/p&gt;
 &lt;h3&gt;1. 配置上游仓库&lt;/h3&gt;
@@ -4625,95 +4594,78 @@ git remote add upstream https://github.com/ORIGINAL_OWNER/ORIGINAL_REPO.git
 # 再次查看，应该能看到 upstream
 git remote -v
 &lt;/code&gt;&lt;/pre&gt;
-&lt;h3&gt;2. 拉取并合并&lt;/h3&gt;
-&lt;pre&gt;&lt;code&gt;# 1. 切换到主分支 (main 或 master)
-git checkout main
-
-# 2. 从上游拉取最新代码到本地缓存
+&lt;h3&gt;2. 先看两边各有多少新提交&lt;/h3&gt;
+&lt;p&gt;确认工作区没有未保存的改动。若已经通过网页同步，先按方法一更新本地分支。&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;git switch main
 git fetch upstream
-
-# 3. 将上游代码合并到你的本地分支
-git merge upstream/main
-
-# 4. 推送到你的 GitHub 仓库
+git rev-list --left-right --count HEAD...upstream/main
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;左边是本地独有的提交数，右边是上游独有的提交数。用一个临时 Git 仓库，让两个分支从同一提交出发，分别增加空提交，可以得到下面三种结果。&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;实验步骤&lt;/th&gt;
+&lt;th&gt;左、右计数&lt;/th&gt;
+&lt;th&gt;怎样处理&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;只有上游增加一次提交&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;0 1&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;可以快进&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;本地快进到上游的提交&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;0 0&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;两边已同步&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;从原起点另建分支并增加一次本地提交，上游仍保留自己的提交&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;1 1&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;已分叉，实验中快进合并返回退出码 128&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;确认可以快进时再执行：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;git merge --ff-only upstream/main
 git push origin main
 &lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;&lt;em&gt;优点：完全控制权，可处理复杂冲突。&lt;/em&gt;
-&lt;em&gt;缺点：步骤较多，需要 Git 基础。&lt;/em&gt;&lt;/p&gt;
-&lt;hr /&gt;
+&lt;p&gt;如果已经分叉，先用 &lt;code&gt;git log --oneline --left-right HEAD...upstream/main&lt;/code&gt; 看清两边的提交，再决定如何&lt;a href=&quot;/posts/git-conflict-resolution-playbook/&quot;&gt;处理合并冲突&lt;/a&gt;。不要用强制推送消除计数差异。&lt;/p&gt;
 &lt;h2&gt;方法三：GitHub Actions 定时自动同步 (最省心)&lt;/h2&gt;
-&lt;p&gt;如果你 Fork 仓库是为了做一个镜像（Mirror），或者单纯想保持最新而懒得手动去点，可以使用 GitHub Actions 设置定时任务。&lt;/p&gt;
-&lt;h3&gt;1. 创建工作流文件&lt;/h3&gt;
-&lt;p&gt;在你的仓库中，点击 &lt;strong&gt;Actions&lt;/strong&gt; -&amp;gt; &lt;strong&gt;New workflow&lt;/strong&gt;，创建一个名为 &lt;code&gt;.github/workflows/sync.yml&lt;/code&gt; 的文件。&lt;/p&gt;
-&lt;p&gt;如果你 Fork 的仓库里已存在其他工作流，点击 &lt;code&gt;Actions&lt;/code&gt; 后可能需要先点击 &lt;code&gt;New workflow&lt;/code&gt;，如下图所示：
-&lt;img src=&quot;https://czy13724.github.io/images/posts/git-sync-fork-upstream-guide/01-create-workflow.png&quot; alt=&quot;新建工作流&quot; /&gt;&lt;/p&gt;
-&lt;h3&gt;2. 填入配置代码&lt;/h3&gt;
-&lt;p&gt;复制以下 YAML 内容，并&lt;strong&gt;务必修改第四步中的上游仓库地址&lt;/strong&gt;。&lt;/p&gt;
+&lt;p&gt;只有专门跟踪上游、无需自动解决分叉的分支适合这种做法。在 Fork 的默认分支创建 &lt;code&gt;.github/workflows/sync.yml&lt;/code&gt;，把下方的 &lt;code&gt;ORIGINAL_OWNER/ORIGINAL_REPO&lt;/code&gt; 改成公开上游仓库。本例假设已从上游 &lt;code&gt;main&lt;/code&gt; 的某个提交创建并推送了独立的 &lt;code&gt;mirror&lt;/code&gt; 分支，工作流文件保存在 Fork 的默认分支里。&lt;/p&gt;
 &lt;pre&gt;&lt;code&gt;name: Upstream Sync
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: &quot;0 0 * * *&quot;
 
 permissions:
   contents: write
 
-on:
-  schedule:
-    - cron: &quot;0 0 * * *&quot; # 每天 UTC 时间 0:00 (北京时间 8:00) 执行一次
-  workflow_dispatch: # 允许手动点击按钮触发
-
 jobs:
-  sync_latest_from_upstream:
-    name: Sync latest commits from upstream repo
+  sync:
+    if: github.event.repository.fork
     runs-on: ubuntu-latest
-    if: ${{ github.event.repository.fork }}
-
     steps:
-      # 第一步：检出代码
-      - name: Checkout target repo
-        uses: actions/checkout@v3
-
-      # 第二步：执行同步动作
-      - name: Sync upstream changes
-        id: sync
-        uses: aormsby/Fork-Sync-With-Upstream-action@v3.4
+      - uses: actions/checkout@v6
         with:
-          # ⚠️⚠️ 请修改下方这两行！填入原作者的仓库地址和分支 ⚠️⚠️
-          upstream_sync_repo: original-author/original-repo
-          upstream_sync_branch: main
-          
-          # 你的分支名
-          target_sync_branch: main
-          target_repo_token: ${{ secrets.GITHUB_TOKEN }}
-          test_mode: false
-
-      # 第三步：检查是否失败（通常是因为上游改动了 workflow 文件，出于安全 GitHub 会暂停自动更新）
-      - name: Sync check
-        if: failure()
+          ref: mirror
+          fetch-depth: 0
+      - name: Fast-forward mirror
         run: |
-          echo &quot;[Error] 自动同步失败。可能是上游仓库更新了 .github/workflows 文件。&quot;
-          echo &quot;请手动前往 GitHub 界面 Fetch Upstream 一次以恢复自动化。&quot;
-          exit 1
+          git fetch https://github.com/ORIGINAL_OWNER/ORIGINAL_REPO.git refs/heads/main
+          git merge --ff-only FETCH_HEAD
+          git push origin HEAD:mirror
 &lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;请参考下图说明进行修改：
-&lt;img src=&quot;https://czy13724.github.io/images/posts/git-sync-fork-upstream-guide/02-edit-config.png&quot; alt=&quot;修改工作流配置&quot; /&gt;&lt;/p&gt;
-&lt;p&gt;以下是配置完成后的完整代码示例图（注意：部分密钥无需手动填写）：
-&lt;img src=&quot;https://czy13724.github.io/images/posts/git-sync-fork-upstream-guide/03-full-workflow.jpg&quot; alt=&quot;完整工作流示例&quot; /&gt;&lt;/p&gt;
-&lt;h3&gt;3. 注意事项&lt;/h3&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;首次运行&lt;/strong&gt;：创建完文件后，建议切到 Actions 页面手动触发一次（Run workflow）以验证配置是否正确。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;保护机制&lt;/strong&gt;：如果上游仓库修改了 workflow 文件，GitHub 为了安全会暂停你的自动任务，此时需要手动 Sync 一次来重新激活。&lt;/li&gt;
-&lt;/ul&gt;
-&lt;hr /&gt;
-&lt;h2&gt;总结&lt;/h2&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;偶尔同步&lt;/strong&gt;：直接用 &lt;strong&gt;方法一&lt;/strong&gt;（网页点一下）。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;开发代码&lt;/strong&gt;：必须用 &lt;strong&gt;方法二&lt;/strong&gt;（命令行），因为你需要处理 Merge 冲突。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;纯粹备份&lt;/strong&gt;：使用 &lt;strong&gt;方法三&lt;/strong&gt;（Actions），设置好后就可以当甩手掌柜了。&lt;/li&gt;
-&lt;/ul&gt;
+&lt;p&gt;&lt;strong&gt;工作流放在哪个分支很重要。&lt;/strong&gt; 如果只在 Fork 的 &lt;code&gt;main&lt;/code&gt; 上新增了这个文件，&lt;code&gt;main&lt;/code&gt; 就比上游多一个提交。上游再更新时，正好会出现上表第三种情况。因此上面的 &lt;code&gt;ref&lt;/code&gt; 和推送目标用 &lt;code&gt;mirror&lt;/code&gt;，只从上游的 &lt;code&gt;refs/heads/main&lt;/code&gt; 抓取。&lt;/p&gt;
+&lt;p&gt;在 Actions 页启用工作流后，先手动运行 &lt;strong&gt;Upstream Sync&lt;/strong&gt;，比较运行前后的目标分支提交。分叉、分支保护或写入权限不足都可能让任务停止，检查失败步骤后再决定是否需要人工合并。本文的计数实验只在本地完成，定时工作流是配置示例。&lt;/p&gt;
 &lt;h2&gt;免责声明&lt;/h2&gt;
 &lt;p&gt;&amp;lt;div class=&quot;well&quot;&amp;gt;
 &amp;lt;ul&amp;gt;
 &amp;lt;li&amp;gt;本文提供的自动化脚本仅用于合规的开源项目同步。&amp;lt;/li&amp;gt;
 &amp;lt;li&amp;gt;请勿用于恶意克隆或违反 GitHub 服务条款的行为。&amp;lt;/li&amp;gt;
-&amp;lt;li&amp;gt;自动化同步可能会覆盖你对仓库的自定义修改，请谨慎使用。&amp;lt;/li&amp;gt;
+&amp;lt;li&amp;gt;不要在跟踪分支上直接开发，分叉后快进同步会停止。&amp;lt;/li&amp;gt;
 &amp;lt;/ul&amp;gt;
 &amp;lt;/div&amp;gt;&lt;/p&gt;
 </content:encoded></item></channel></rss>
