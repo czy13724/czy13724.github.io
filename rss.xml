@@ -1,107 +1,86 @@
-<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Levi Blog</title><description>你若盛开，清风自来</description><link>https://czy13724.github.io/</link><language>zh-CN</language><item><title>静态站技术 SEO 与可抓取性核验手册：从状态码、规范链接到结构化数据</title><link>https://czy13724.github.io/posts/static-site-technical-seo-crawlability-checklist/</link><guid isPermaLink="true">https://czy13724.github.io/posts/static-site-technical-seo-crawlability-checklist/</guid><description>一份可直接执行的静态网站技术 SEO 与 AdSense 审核自检 SOP：覆盖重定向链、robots/sitemap 一致性、canonical、Feed 合法性与死链扫描。</description><pubDate>Wed, 25 Nov 2026 00:00:00 GMT</pubDate><content:encoded>&lt;h2&gt;复盘背景&lt;/h2&gt;
-&lt;p&gt;写博客最容易被忽视的一件事是：你以为文章写完推上去就结束了，但对搜索引擎和 AdSense 审核爬虫来说，它们看到的首先是一张由 &lt;strong&gt;HTTP 状态码、重定向链、robots.txt、sitemap、canonical 与 HTML 语义标签&lt;/strong&gt; 构成的技术信号网。&lt;/p&gt;
-&lt;p&gt;只要其中任何一个环节打架——比如提交审核的是 A 域名，结果线上 301/308 连跳到 B 域名；或者 &lt;code&gt;sitemap&lt;/code&gt; 里收录了被重定向到 &lt;code&gt;404&lt;/code&gt; 的功能页；再或者文章里的内链还是迁移前的旧路径——爬虫就会毫不留情地给出“链接到不存在的内容”或“重定向至误导性网页”的判定。&lt;/p&gt;
-&lt;p&gt;这份核验手册把每次重大改版或提交审核前必查的技术细节收敛为 5 个可执行的检查步骤。&lt;/p&gt;
-&lt;h2&gt;前置条件与输入参数&lt;/h2&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;检查工具&lt;/strong&gt;：&lt;code&gt;curl&lt;/code&gt;、Python 3.10+。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;目标站点&lt;/strong&gt;：已部署在线上或本地预览的静态站点（示例域名 &lt;code&gt;https://blog.example.com&lt;/code&gt;）。&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h2&gt;操作步骤（SOP）&lt;/h2&gt;
-&lt;h3&gt;1. 核验入口域名重定向链（严禁超过 1 跳且不能跨域漂移）&lt;/h3&gt;
-&lt;pre&gt;&lt;code&gt;curl -sSI -L --max-redirs 5 https://blog.example.com/ | grep -iE &quot;^(HTTP/|location:)&quot;
-curl -sSI http://blog.example.com/ | grep -iE &quot;^(HTTP/|location:)&quot;
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Levi Blog</title><description>你若盛开，清风自来</description><link>https://czy13724.github.io/</link><language>zh-CN</language><item><title>静态站技术 SEO 与可抓取性核验手册：从状态码、规范链接到结构化数据</title><link>https://czy13724.github.io/posts/static-site-technical-seo-crawlability-checklist/</link><guid isPermaLink="true">https://czy13724.github.io/posts/static-site-technical-seo-crawlability-checklist/</guid><description>以 Levi Blog 的两个域名为例，复现同一篇文章出现两个规范网址的原因，分别检查 HTML、站点地图、订阅源与浏览器请求。</description><pubDate>Wed, 25 Nov 2026 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;同一份 HTML，中间一个字都不用改，就能给搜索引擎报出两个不同的网址。关键在于页面是从哪个域名打开的。&lt;/p&gt;
+&lt;p&gt;2026 年 12 月 26 日，本站抽查了这篇文章和&lt;a href=&quot;/posts/astro-static-assets-404-debugging/&quot;&gt;图片 404 排查&lt;/a&gt;。对每一篇，分别取两个域名下的 &lt;code&gt;.markdown-content&lt;/code&gt; 文本，去掉首尾空白再逐字比较。两组文字都相同。下表记录的是&lt;strong&gt;调整前&lt;/strong&gt;的响应，便于以后复查。&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;检查项&lt;/th&gt;
+&lt;th&gt;czy13724.github.io&lt;/th&gt;
+&lt;th&gt;www.levifree.com&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;两篇文章的响应&lt;/td&gt;
+&lt;td&gt;均为 200&lt;/td&gt;
+&lt;td&gt;均为 200&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;浏览器解析后的 canonical 主机名&lt;/td&gt;
+&lt;td&gt;czy13724.github.io&lt;/td&gt;
+&lt;td&gt;www.levifree.com&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;站点地图中 47 篇文章的主机名&lt;/td&gt;
+&lt;td&gt;czy13724.github.io&lt;/td&gt;
+&lt;td&gt;czy13724.github.io&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;两篇文章的初始 HTML&lt;/td&gt;
+&lt;td&gt;各含一个直接加载的广告脚本&lt;/td&gt;
+&lt;td&gt;各含一个直接加载的广告脚本&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;h2&gt;先看浏览器把链接解析成什么&lt;/h2&gt;
+&lt;p&gt;当时页面里写的是 &lt;code&gt;href=&quot;/posts/static-site-technical-seo-crawlability-checklist/&quot;&lt;/code&gt;。用文本比较工具检查两份源码，这一行完全相同。但浏览器会把当前域名补到路径前面。可以在任一文章页的浏览器控制台运行下面几行。&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;const canonical = document.querySelector(&apos;link[rel=&quot;canonical&quot;]&apos;);
+console.table({
+  address: location.href,
+  attribute: canonical.getAttribute(&quot;href&quot;),
+  resolved: canonical.href,
+  og: document.querySelector(&apos;meta[property=&quot;og:url&quot;]&apos;)?.content
+});
 &lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;标准健康状态：&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;code&gt;https://blog.example.com/&lt;/code&gt; 直接返回 &lt;code&gt;HTTP/2 200&lt;/code&gt;（0 跳转）；&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;http://blog.example.com/&lt;/code&gt; 单跳 &lt;code&gt;301&lt;/code&gt;/&lt;code&gt;308&lt;/code&gt; 到 &lt;code&gt;https://blog.example.com/&lt;/code&gt;；&lt;/li&gt;
-&lt;li&gt;如果同时存在 &lt;code&gt;www&lt;/code&gt; 与根域名，只能保留&lt;strong&gt;单跳&lt;/strong&gt;向规范主域的跳转，切忌出现“平台 A 跳根域 $\rightarrow$ 平台 B 跳 &lt;code&gt;www&lt;/code&gt;”的多跳链路。&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h3&gt;2. 对齐 &lt;code&gt;robots.txt&lt;/code&gt;、&lt;code&gt;sitemap&lt;/code&gt; 与 &lt;code&gt;404.html&lt;/code&gt; 索引边界&lt;/h3&gt;
-&lt;p&gt;抓下来对比三者是否自相矛盾：&lt;/p&gt;
-&lt;pre&gt;&lt;code&gt;curl -sS https://blog.example.com/robots.txt
-curl -sS https://blog.example.com/sitemap-index.xml
-curl -sS https://blog.example.com/non-existent-probe-url/ | grep -i &quot;robots&quot;
+&lt;p&gt;&lt;code&gt;attribute&lt;/code&gt; 显示写进 HTML 的值，&lt;code&gt;resolved&lt;/code&gt; 显示解析后的完整地址。切换域名后再运行一次，如果两次的 &lt;code&gt;resolved&lt;/code&gt; 不同，就要看两个域名究竟是独立出版，还是同一份文章的两个访问入口。&lt;/p&gt;
+&lt;h2&gt;本站保留两个入口，只指定一个主地址&lt;/h2&gt;
+&lt;p&gt;为了让读者仍能打开收藏的旧链接，本站保留两个域名的访问。文章、站点地图和订阅源统一使用 &lt;code&gt;https://czy13724.github.io/&lt;/code&gt; 作为主地址。站内导航仍可使用根相对路径，这样从副站打开下一篇文章时，地址栏会继续保留副站域名。&lt;/p&gt;
+&lt;p&gt;Astro 项目在 &lt;code&gt;site&lt;/code&gt; 中配置主地址后，布局可以直接用它拼出完整的规范网址。&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;lt;link rel=&quot;canonical&quot; href={new URL(Astro.url.pathname, Astro.site).href} /&amp;gt;
 &lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;核验规则：&lt;/p&gt;
+&lt;p&gt;这样，即使从副站访问本页，或者来自带 &lt;code&gt;?ref=…&lt;/code&gt; 的分享链接，规范网址也应当是 &lt;code&gt;https://czy13724.github.io/posts/static-site-technical-seo-crawlability-checklist/&lt;/code&gt;。这个标签不会让浏览器跳转。&lt;a href=&quot;https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls?hl=zh-cn&quot;&gt;Google 搜索中心&lt;/a&gt;说明了规范网址和站点地图各自的作用，最终收录哪个地址仍由搜索引擎决定。&lt;/p&gt;
+&lt;h2&gt;别漏查站点地图和订阅源&lt;/h2&gt;
+&lt;p&gt;只对比文章还不够。如果构建时分两次传入不同站点地址，或者代理把响应中的域名全部替换，页面与 XML 文件可能给出不同的地址。下面的脚本可以对构建后的文件做一次独立检查，在项目根目录运行即可。&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;python3 - &amp;lt;&amp;lt;&apos;PY&apos;
+from pathlib import Path
+from urllib.parse import urlsplit
+from xml.etree import ElementTree as ET
+
+root = Path(&quot;dist&quot;)
+origin = &quot;https://czy13724.github.io&quot;
+for name, selector in [
+    (&quot;sitemap-0.xml&quot;, &quot;.//{*}url/{*}loc&quot;),
+    (&quot;rss.xml&quot;, &quot;.//item/link&quot;),
+    (&quot;atom.xml&quot;, &quot;.//{*}entry/{*}link&quot;),
+]:
+    nodes = ET.parse(root / name).findall(selector)
+    urls = [node.get(&quot;href&quot;) or node.text for node in nodes]
+    posts = {u for u in urls if urlsplit(u).path.startswith(&quot;/posts/&quot;)}
+    if not posts or any(not u.startswith(origin + &quot;/&quot;) for u in posts):
+        raise SystemExit(f&quot;{name} 文章地址异常&quot;)
+    print(name, len(posts), &quot;篇文章&quot;)
+PY
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;这里有意区分了 RSS 的链接文本和 Atom 的 &lt;code&gt;href&lt;/code&gt; 属性。本站这次构建三个文件各有 47 个不同的文章网址。若你的 Feed 只提供最近十篇，数量不同可以是预期行为，还要看链接指向哪里。&lt;/p&gt;
+&lt;h2&gt;判断广告是否真的加载&lt;/h2&gt;
+&lt;p&gt;旧版文章建议用 &lt;code&gt;grep -c&lt;/code&gt; 搜索 &lt;code&gt;adsbygoogle.js&lt;/code&gt;。这在技术博客上很容易误判。读者正在看的这一段就包含该字符串，全文搜索会把说明文字算进去。还有一种情况是页面包含加载逻辑，但当前域名没有触发它。&lt;/p&gt;
+&lt;p&gt;测试时打开浏览器的网络面板，筛选 &lt;code&gt;adsbygoogle.js&lt;/code&gt;，每次切换前清空记录。本站的预期行为如下。&lt;/p&gt;
 &lt;ol&gt;
-&lt;li&gt;&lt;code&gt;robots.txt&lt;/code&gt; 不应屏蔽正文目录（如 &lt;code&gt;/posts/&lt;/code&gt;、&lt;code&gt;/assets/&lt;/code&gt;、&lt;code&gt;_astro/&lt;/code&gt;），但要精确 &lt;code&gt;Disallow&lt;/code&gt; 已关闭或纯接口路由（如 &lt;code&gt;/api/&lt;/code&gt; 及已下线功能页）；&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;sitemap&lt;/code&gt; 中&lt;strong&gt;绝对不能出现&lt;/strong&gt; &lt;code&gt;/404&lt;/code&gt;、已关闭页面或带 &lt;code&gt;noindex&lt;/code&gt; 的 URL；&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;404.html&lt;/code&gt; 必须包含 &lt;code&gt;&amp;lt;meta name=&quot;robots&quot; content=&quot;noindex, nofollow&quot; /&amp;gt;&lt;/code&gt;，且不要把“返回首页”做成软重定向或隐藏外链。&lt;/li&gt;
+&lt;li&gt;从主站首页进入本文，首页不请求，本文请求一次。&lt;/li&gt;
+&lt;li&gt;从本文点进&lt;a href=&quot;/posts/adsense-low-value-content-recovery/&quot;&gt;内容整改清单&lt;/a&gt;，目标文章不请求，旧页面的广告脚本也不应保留。&lt;/li&gt;
+&lt;li&gt;在副站直接打开本文，正文照常显示，不请求广告脚本。&lt;/li&gt;
 &lt;/ol&gt;
-&lt;h3&gt;3. 检验 &lt;code&gt;&amp;lt;link rel=&quot;canonical&quot;&amp;gt;&lt;/code&gt;、OG 标签与 XML Feed 合法性&lt;/h3&gt;
-&lt;pre&gt;&lt;code&gt;# 检查首页和任意文章页的 canonical 与 OG 标签
-curl -sS https://blog.example.com/ | grep -iE &apos;&amp;lt;link rel=&quot;canonical&quot;|&amp;lt;meta property=&quot;og:|application/ld\+json&apos;
-
-# 用 Python 标准库直接解析 rss.xml 与 atom.xml，确保无未转义字符报错
-python3 - &amp;lt;&amp;lt;&apos;EOF&apos;
-import urllib.request
-import xml.etree.ElementTree as ET
-
-for path in [&quot;/rss.xml&quot;, &quot;/atom.xml&quot;]:
-    data = urllib.request.urlopen(&quot;https://blog.example.com&quot; + path, timeout=10).read()
-    ET.fromstring(data)
-    print(f&quot;OK: {path} valid XML ({len(data)} bytes)&quot;)
-EOF
-&lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;如果网站同时需要兼容反代域名，&lt;code&gt;&amp;lt;link rel=&quot;canonical&quot;&amp;gt;&lt;/code&gt; 使用根相对路径（如 &lt;code&gt;/posts/example/&lt;/code&gt;）能避免在反代站上指向源站域名。&lt;/p&gt;
-&lt;h3&gt;4. 审计 HTML 语义地标与站内导航链接有效性&lt;/h3&gt;
-&lt;p&gt;检查核心模板是否正确使用 &lt;code&gt;&amp;lt;header&amp;gt;&lt;/code&gt;、&lt;code&gt;&amp;lt;nav&amp;gt;&lt;/code&gt;、&lt;code&gt;&amp;lt;main&amp;gt;&lt;/code&gt;、&lt;code&gt;&amp;lt;aside&amp;gt;&lt;/code&gt;、&lt;code&gt;&amp;lt;footer&amp;gt;&lt;/code&gt; 语义标签，并消灭以下 4 类高危导航模式：&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;code&gt;href=&quot;#&quot;&lt;/code&gt; 或 &lt;code&gt;href=&quot;javascript:void(0)&quot;&lt;/code&gt; 的伪链接（未绑事件或无法回退时直接变成死交互）；&lt;/li&gt;
-&lt;li&gt;本应作为静态展示卡片却外包空 &lt;code&gt;&amp;lt;a href=&quot;&quot;&amp;gt;&lt;/code&gt; 标签；&lt;/li&gt;
-&lt;li&gt;通过无刷新路由（如 Swup）跳转后，未在纯功能页/协议页卸载广告脚本；&lt;/li&gt;
-&lt;li&gt;迁移后残留的旧格式内链。&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h3&gt;5. AdSense 导航与文件可达性专项核验&lt;/h3&gt;
-&lt;pre&gt;&lt;code&gt;# 1. ads.txt 必须直接返回 200 且内容格式正确
-curl -sS -w &quot;\nHTTP=%{http_code}\n&quot; https://blog.example.com/ads.txt
-
-# 2. 检查非内容页（404 / 隐私政策 / 归档 / 友链）是否已隔离广告脚本
-for p in &quot;/404.html&quot; &quot;/privacy/&quot; &quot;/archive/&quot; &quot;/friends/&quot;; do
-  count=$(curl -sS &quot;https://blog.example.com${p}&quot; | grep -c &quot;adsbygoogle.js&quot; || true)
-  echo &quot;$p -&amp;gt; adsbygoogle count: $count&quot;
-done
-&lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;预期结果：所有非内容页与纯导航页 &lt;code&gt;adsbygoogle.js&lt;/code&gt; 出现次数均为 &lt;code&gt;0&lt;/code&gt;，而首页与正文页正常加载。&lt;/p&gt;
-&lt;h2&gt;真实踩坑复盘与排查记录&lt;/h2&gt;
-&lt;ol&gt;
-&lt;li&gt;
-&lt;p&gt;&lt;strong&gt;现象：&lt;code&gt;sitemap.xml&lt;/code&gt; 过滤器漏掉或误杀文章&lt;/strong&gt;&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;定位&lt;/strong&gt;：使用了宽松的 &lt;code&gt;page.includes(&quot;/projects&quot;)&lt;/code&gt; 字符串包含匹配，一旦某篇技术文章的 slug 里恰巧包含该词就会被误删；而 &lt;code&gt;/404&lt;/code&gt; 却因为不在排除列表里被收录进了索引。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;解决&lt;/strong&gt;：先用 &lt;code&gt;new URL(page).pathname&lt;/code&gt; 提取规范路径，再按精确前缀 &lt;code&gt;pathname === route || pathname.startsWith(route)&lt;/code&gt; 匹配，并显式排除 &lt;code&gt;/404&lt;/code&gt;。&lt;/li&gt;
-&lt;/ul&gt;
-&lt;/li&gt;
-&lt;li&gt;
-&lt;p&gt;&lt;strong&gt;现象：RSS 阅读器订阅 &lt;code&gt;atom.xml&lt;/code&gt; 报语法错误&lt;/strong&gt;&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;定位&lt;/strong&gt;：手工模板拼接 XML 字符串时，某篇文章标题里出现了 &lt;code&gt;&amp;amp;&lt;/code&gt; 符号（如 &lt;code&gt;A &amp;amp; B&lt;/code&gt;），未做 &lt;code&gt;&amp;amp;amp;&lt;/code&gt; 转义。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;解决&lt;/strong&gt;：对 &lt;code&gt;&amp;lt;title&amp;gt;&lt;/code&gt;、&lt;code&gt;&amp;lt;subtitle&amp;gt;&lt;/code&gt;、&lt;code&gt;&amp;lt;summary&amp;gt;&lt;/code&gt;、&lt;code&gt;&amp;lt;name&amp;gt;&lt;/code&gt; 及属性字段全部经过 XML 实体转义，并在 CI 构建后强制跑一遍 &lt;code&gt;xml.etree.ElementTree&lt;/code&gt; 解析校验。&lt;/li&gt;
-&lt;/ul&gt;
-&lt;/li&gt;
-&lt;li&gt;
-&lt;p&gt;&lt;strong&gt;现象：旧功能页关闭后仍然被搜索引擎抓取并报“重定向错误”&lt;/strong&gt;&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;定位&lt;/strong&gt;：静态框架下给关闭的页面写了 &lt;code&gt;return Astro.redirect(&quot;/404/&quot;)&lt;/code&gt;，静态构建后实际上在 &lt;code&gt;dist/&lt;/code&gt; 生成了一个返回 HTTP 200 的 &lt;code&gt;&amp;lt;meta http-equiv=&quot;refresh&quot; content=&quot;0;url=/404/&quot;&amp;gt;&lt;/code&gt; 软跳转页面。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;解决&lt;/strong&gt;：动态子路由在 &lt;code&gt;getStaticPaths()&lt;/code&gt; 中直接返回空数组不产出文件，同时在 &lt;code&gt;robots.txt&lt;/code&gt; 与 &lt;code&gt;sitemap&lt;/code&gt; 中彻底剔除对应路由。&lt;/li&gt;
-&lt;/ul&gt;
-&lt;/li&gt;
-&lt;/ol&gt;
-&lt;h2&gt;验收清单&lt;/h2&gt;
-&lt;ul&gt;
-&lt;li&gt;[ ] 主域名单跳可达（HTTP $\rightarrow$ HTTPS 一跳，HTTPS 直出 &lt;code&gt;200&lt;/code&gt;），无跨域名 301/308 跳转链；&lt;/li&gt;
-&lt;li&gt;[ ] &lt;code&gt;ads.txt&lt;/code&gt; 与 &lt;code&gt;robots.txt&lt;/code&gt; 直接返回 &lt;code&gt;200&lt;/code&gt;，规则与线上启用的页面完全一致；&lt;/li&gt;
-&lt;li&gt;[ ] &lt;code&gt;rss.xml&lt;/code&gt;、&lt;code&gt;atom.xml&lt;/code&gt; 与 &lt;code&gt;sitemap-index.xml&lt;/code&gt; 全部通过 XML 解析且不含 &lt;code&gt;/404&lt;/code&gt;；&lt;/li&gt;
-&lt;li&gt;[ ] 站内文章与页面无 &lt;code&gt;404&lt;/code&gt; 内链、&lt;code&gt;javascript:void(0)&lt;/code&gt; 死交互或伪装导航广告位。&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h2&gt;延伸阅读&lt;/h2&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;a href=&quot;/posts/adsense-low-value-content-recovery/&quot;&gt;AdSense 低价值内容恢复实战：个人技术博客 30 天优化清单&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href=&quot;/posts/static-blog-content-cluster-strategy/&quot;&gt;技术博客内容集群怎么做：用现有文章建立读者能走通的阅读路径&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href=&quot;/posts/static-site-reverse-proxy-domain-rewrite-guide/&quot;&gt;静态博客反向代理与域名替换实战：Nginx 与 Cloudflare Workers 零重定向回环方案&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;
+&lt;p&gt;测试时要留意浏览器扩展是否拦截了请求。所有权验证用的 &lt;code&gt;meta&lt;/code&gt; 标签可以在无广告页面上保留。页面请求行为与原创性是两项独立检查，技术验收通过后，还要依据&lt;a href=&quot;https://support.google.com/publisherpolicies/answer/11190248?hl=zh-Hans&quot;&gt;复制内容政策&lt;/a&gt;核对文章本身。&lt;/p&gt;
+&lt;p&gt;关于不同部署方式的取舍，可继续看&lt;a href=&quot;/posts/static-site-reverse-proxy-domain-rewrite-guide/&quot;&gt;静态博客反向代理与域名替换&lt;/a&gt;。&lt;/p&gt;
 </content:encoded></item><item><title>Docker Compose 生产级反向代理与 HTTPS 自动签发部署手册</title><link>https://czy13724.github.io/posts/docker-compose-reverse-proxy-https-deployment/</link><guid isPermaLink="true">https://czy13724.github.io/posts/docker-compose-reverse-proxy-https-deployment/</guid><description>单台 VPS 生产环境零痛点上线 SOP：用 Caddy + Docker Compose 实现内部网络隔离、ACME 自动 HTTPS、日志轮转与配置热重载。</description><pubDate>Tue, 24 Nov 2026 00:00:00 GMT</pubDate><content:encoded>&lt;h2&gt;复盘背景&lt;/h2&gt;
 &lt;p&gt;很多个人项目或小团队服务上云时，最常见也最危险的习惯是：在 &lt;code&gt;compose.yml&lt;/code&gt; 里给每个后端容器都写上 &lt;code&gt;ports: - &quot;3000:3000&quot;&lt;/code&gt;，然后再在宿主机装个 Nginx 去反代 &lt;code&gt;127.0.0.1:3000&lt;/code&gt;。&lt;/p&gt;
 &lt;p&gt;这套做法在生产环境藏着两个大坑：第一，Docker 默认修改 &lt;code&gt;iptables&lt;/code&gt; 的 &lt;code&gt;DOCKER&lt;/code&gt; 链，&lt;strong&gt;&lt;code&gt;ports: &quot;3000:3000&quot;&lt;/code&gt; 会直接绕过 Ubuntu 的 UFW 防火墙&lt;/strong&gt;，把原本只该内网访问的端口直接暴露到公网；第二，每次手动续签证书、重载反代都要小心翼翼。改用 &lt;strong&gt;Caddy + Docker Compose 内部网络隔离&lt;/strong&gt;后，TLS 证书全自动签发续期，后端端口完全不暴露到宿主机，配置热重载也是零中断。&lt;/p&gt;
@@ -266,132 +245,88 @@ echo | openssl s_client -servername app.example.com -connect app.example.com:443
 &lt;li&gt;&lt;a href=&quot;/posts/nginx-proxy-manager/&quot;&gt;Docker 部署 Nginx Proxy Manager: 小白也能搞定反向代理&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;/posts/self-hosted-monitoring-uptime-kuma-guide/&quot;&gt;个人站监控实战：用 Uptime Kuma 建立可行动的故障告警&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
-</content:encoded></item><item><title>Astro 静态站上线前自动化验收与 CI 流水线：拦截死链、构建回归与合规漏洞</title><link>https://czy13724.github.io/posts/astro-ci-prelaunch-verification-pipeline/</link><guid isPermaLink="true">https://czy13724.github.io/posts/astro-ci-prelaunch-verification-pipeline/</guid><description>构建完整的 Astro 静态站上线前质量门禁：整合 TypeScript、Biome、Pagefind 以及针对 dist/ 产物的死链、XML、无刷新隔离断言脚本。</description><pubDate>Mon, 23 Nov 2026 00:00:00 GMT</pubDate><content:encoded>&lt;h2&gt;复盘背景&lt;/h2&gt;
-&lt;p&gt;写完文章、本地 &lt;code&gt;pnpm dev&lt;/code&gt; 能打开页面，远远不等于站点可以放心上线。我们在一次全站合规审计中发现好几个“开发模式看不出、上线后立刻暴雷”的问题：&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;从旧博客迁过来的 14 篇文章里藏着 43 个旧日期格式的站内死链，Astro 静态构建并不会对 Markdown 正文里的绝对路径报错；&lt;/li&gt;
-&lt;li&gt;某个已经关闭的示例功能页（如相册子路由）依然会在 &lt;code&gt;dist/&lt;/code&gt; 下产出带 &lt;code&gt;&amp;lt;meta refresh&amp;gt;&lt;/code&gt; 的空壳 HTML；&lt;/li&gt;
-&lt;li&gt;启用了 Swup 无刷新过渡后，用户从首页点进 &lt;code&gt;/privacy/&lt;/code&gt; 或 &lt;code&gt;/404&lt;/code&gt; 时，&lt;code&gt;&amp;lt;head&amp;gt;&lt;/code&gt; 里已经加载的第三方广告脚本并不会自动销毁；&lt;/li&gt;
-&lt;li&gt;Atom Feed 自己拼字符串时忘了转义 &lt;code&gt;&amp;amp;&lt;/code&gt;，导致某些标题直接让 XML 解析失败。&lt;/li&gt;
-&lt;/ul&gt;
-&lt;p&gt;把这些教训全部固化成一条&lt;strong&gt;单命令本地验证 + CI 自动化质量门禁&lt;/strong&gt;，在合并发布前直接把缺陷拦截在 &lt;code&gt;dist/&lt;/code&gt; 阶段。&lt;/p&gt;
-&lt;h2&gt;前置条件与输入参数&lt;/h2&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;工程环境&lt;/strong&gt;：Node.js 20+、&lt;code&gt;pnpm&lt;/code&gt; 9+、Python 3.10+（用于构建产物断言脚本）。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;项目工具链&lt;/strong&gt;：&lt;code&gt;tsc&lt;/code&gt;（类型检查）、&lt;code&gt;@biomejs/biome&lt;/code&gt;（Lint/格式检查）、&lt;code&gt;astro build&lt;/code&gt;、&lt;code&gt;pagefind&lt;/code&gt;。&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h2&gt;操作步骤（SOP）&lt;/h2&gt;
-&lt;h3&gt;1. 跑通静态类型、规范检查与单元测试&lt;/h3&gt;
-&lt;p&gt;在进入构建前，先把代码层的低级错误清理干净：&lt;/p&gt;
-&lt;pre&gt;&lt;code&gt;pnpm run type-check &amp;amp;&amp;amp; pnpm exec biome check ./src &amp;amp;&amp;amp; node --test tests/*.mjs
-&lt;/code&gt;&lt;/pre&gt;
-&lt;h3&gt;2. 执行全量静态构建与 Pagefind 索引&lt;/h3&gt;
-&lt;pre&gt;&lt;code&gt;pnpm run build
-&lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;确认输出包含完整的静态路由构建与 &lt;code&gt;pagefind&lt;/code&gt; 索引统计（总索引页面数与词条数，避免误把纯跳转占位页灌入搜索索引）。&lt;/p&gt;
-&lt;h3&gt;3. 编写 &lt;code&gt;dist/&lt;/code&gt; 产物回归断言脚本（&lt;code&gt;scripts/verify-dist.py&lt;/code&gt;）&lt;/h3&gt;
-&lt;p&gt;构建成功只代表编译没挂，还需要对 &lt;code&gt;dist/&lt;/code&gt; 产物做结构和合规断言：&lt;/p&gt;
-&lt;pre&gt;&lt;code&gt;#!/usr/bin/env python3
-import os
-import re
-import sys
-import xml.etree.ElementTree as ET
-from pathlib import Path
+</content:encoded></item><item><title>Astro 静态站上线前自动化验收与 CI 流水线：拦截死链、构建回归与合规漏洞</title><link>https://czy13724.github.io/posts/astro-ci-prelaunch-verification-pipeline/</link><guid isPermaLink="true">https://czy13724.github.io/posts/astro-ci-prelaunch-verification-pipeline/</guid><description>两张已关闭的页面让旧检查报错，一个真正失效的文章链接却能通过。用本站构建目录演示如何分开检查页面、链接、图片与广告入口。</description><pubDate>Mon, 23 Nov 2026 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;旧版示例会在本站的正常构建上报错。它先把设备页和友链页列进“禁止投放广告”的清单，再要求清单里的文件必须存在。本站恰好关闭了这两页，构建完成后会清理它们的输出目录。&lt;/p&gt;
+&lt;p&gt;另一处问题更隐蔽。原脚本只找形如 &lt;code&gt;/2024/08/20/…&lt;/code&gt; 的旧链接。如果把文章路径错写成 &lt;code&gt;/posts/non-existent/&lt;/code&gt;，正则根本匹配不到。这样一来，主动下线的页面会被报错，读者真正点不开的链接却被放过了。&lt;/p&gt;
+&lt;h2&gt;先把要检查的对象分开&lt;/h2&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;对象&lt;/th&gt;
+&lt;th&gt;本站的判断方式&lt;/th&gt;
+&lt;th&gt;出现异常时先看哪里&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;首页、归档、隐私页、404&lt;/td&gt;
+&lt;td&gt;构建后必须存在，404 还应有 &lt;code&gt;noindex&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;页面路由与实际输出文件名&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;关闭的设备页、友链页&lt;/td&gt;
+&lt;td&gt;不要求生成占位文件&lt;/td&gt;
+&lt;td&gt;功能开关和站点地图&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;正文里的跨文章链接&lt;/td&gt;
+&lt;td&gt;从链接计算目标文件，逐个检查&lt;/td&gt;
+&lt;td&gt;文章路径及迁移后的旧地址&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;站内图片&lt;/td&gt;
+&lt;td&gt;根据当前页解析 &lt;code&gt;img[src]&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;引用位置与构建目录&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;广告&lt;/td&gt;
+&lt;td&gt;对比所有页面的加载入口和允许列表&lt;/td&gt;
+&lt;td&gt;布局、域名条件和浏览器实际请求&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;检查时还有一个容易忽略的文件。&lt;code&gt;public/pio/live2d-host.html&lt;/code&gt; 是主题自带的独立组件，不使用博客布局。本站这次构建的 63 份 HTML 中，只有 62 份属于博客页面。给所有 HTML 强制套同一套页头规则会多报一个错误。&lt;/p&gt;
+&lt;h2&gt;从文章链接还原目标文件&lt;/h2&gt;
+&lt;p&gt;以这篇文章链接到&lt;a href=&quot;/posts/astro-static-assets-404-debugging/&quot;&gt;图片 404 排查&lt;/a&gt;为例。文章中的链接可能带有锚点，文件系统里不会有名叫 &lt;code&gt;#section&lt;/code&gt; 的后缀。另一个容易出错的地方是目录形式的网址和磁盘里的 &lt;code&gt;index.html&lt;/code&gt;。&lt;/p&gt;
+&lt;p&gt;在项目根目录完成构建后，可以单独运行下面的检查。它使用仓库现有的 &lt;code&gt;node-html-parser&lt;/code&gt;，只处理正文中指向本站其他文章的链接。&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;node --input-type=module &amp;lt;&amp;lt;&apos;JS&apos;
+import { existsSync, readFileSync } from &quot;node:fs&quot;;
+import { parse } from &quot;node-html-parser&quot;;
 
-DIST = Path(&quot;dist&quot;)
-DISALLOWED_AD_PAGES = [
-    &quot;404.html&quot;,
-    &quot;privacy/index.html&quot;,
-    &quot;devices/index.html&quot;,
-    &quot;archive/index.html&quot;,
-    &quot;friends/index.html&quot;,
-    &quot;rss/index.html&quot;,
-    &quot;atom/index.html&quot;,
-]
-
-def main() -&amp;gt; int:
-    # 1. 校验 404 页面存在且带有 noindex
-    page_404 = (DIST / &quot;404.html&quot;).read_text(encoding=&quot;utf-8&quot;)
-    assert &quot;noindex, nofollow&quot; in page_404, &quot;404.html 缺少 noindex, nofollow&quot;
-
-    # 2. 校验非文章/纯导航页不加载广告脚本
-    for rel in DISALLOWED_AD_PAGES:
-        target = DIST / rel
-        assert target.exists(), f&quot;缺少关键页面: {rel}&quot;
-        html = target.read_text(encoding=&quot;utf-8&quot;)
-        assert &quot;adsbygoogle.js&quot; not in html, f&quot;广告脚本泄漏到了禁用页面: {rel}&quot;
-
-    # 3. 校验首页具备规范链接（根相对）及语义化地标
-    index_html = (DIST / &quot;index.html&quot;).read_text(encoding=&quot;utf-8&quot;)
-    for required in [&apos;&amp;lt;link rel=&quot;canonical&quot; href=&quot;/&quot;&amp;gt;&apos;, &apos;&amp;lt;header id=&quot;navbar&quot;&apos;, &apos;&amp;lt;nav id=&quot;navbar-links-container&quot;&apos;, &quot;&amp;lt;footer&quot;, &quot;&amp;lt;aside&quot;]:
-        assert required in index_html, f&quot;首页缺少必要结构: {required}&quot;
-
-    # 4. 扫描所有文章页是否存在旧版 /YYYY/MM/DD/ 死链与未闭合代码块残留
-    for html_file in (DIST / &quot;posts&quot;).rglob(&quot;*.html&quot;):
-        text = html_file.read_text(encoding=&quot;utf-8&quot;, errors=&quot;ignore&quot;)
-        assert not re.search(r&apos;href=&quot;/202[0-9]/\d{2}/\d{2}/&apos;, text), f&quot;发现旧日期格式死链: {html_file}&quot;
-
-    # 5. 校验 XML Feed 语法合法性
-    for feed in [&quot;rss.xml&quot;, &quot;atom.xml&quot;]:
-        ET.parse(DIST / feed)
-
-    # 6. 校验 sitemap 不包含 404
-    for sm in DIST.glob(&quot;sitemap*.xml&quot;):
-        sm_text = sm.read_text(encoding=&quot;utf-8&quot;)
-        assert &quot;/404&quot; not in sm_text, f&quot;Sitemap 误收录了 404: {sm}&quot;
-
-    print(&quot;ALL DIST VERIFICATION CHECKS PASSED.&quot;)
-    return 0
-
-if __name__ == &quot;__main__&quot;:
-    sys.exit(main())
-&lt;/code&gt;&lt;/pre&gt;
-&lt;h3&gt;4. 在 &lt;code&gt;package.json&lt;/code&gt; 与 GitHub Actions 中串联执行&lt;/h3&gt;
-&lt;p&gt;在 &lt;code&gt;package.json&lt;/code&gt; 中增加统一验收命令：&lt;/p&gt;
-&lt;pre&gt;&lt;code&gt;{
-  &quot;scripts&quot;: {
-    &quot;verify&quot;: &quot;pnpm run type-check &amp;amp;&amp;amp; pnpm exec biome check ./src &amp;amp;&amp;amp; node --test tests/*.mjs &amp;amp;&amp;amp; pnpm run build &amp;amp;&amp;amp; python3 scripts/verify-dist.py&quot;
-  }
+const path = &quot;/posts/astro-ci-prelaunch-verification-pipeline/&quot;;
+const page = new URL(path, &quot;https://czy13724.github.io&quot;);
+const html = readFileSync(&quot;dist&quot; + path + &quot;index.html&quot;, &quot;utf8&quot;);
+const body = parse(html).querySelector(&quot;.markdown-content&quot;);
+for (const a of body.querySelectorAll(&quot;a[href]&quot;)) {
+  const url = new URL(a.getAttribute(&quot;href&quot;), page);
+  if (url.origin !== page.origin || !url.pathname.startsWith(&quot;/posts/&quot;)) continue;
+  if (url.pathname === path) continue;
+  const target = decodeURIComponent(url.pathname).replace(/\/$/, &quot;&quot;);
+  const file = &quot;dist&quot; + target + &quot;/index.html&quot;;
+  if (!existsSync(file)) throw new Error(&quot;找不到 &quot; + file);
+  console.log(&quot;找到&quot;, file);
 }
+JS
 &lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;并在 CI 工作流中直接运行 &lt;code&gt;pnpm run verify&lt;/code&gt;，任何一项断言失败立即阻断合并和部署。&lt;/p&gt;
-&lt;h2&gt;真实踩坑复盘与排查记录&lt;/h2&gt;
-&lt;ol&gt;
-&lt;li&gt;
-&lt;p&gt;&lt;strong&gt;现象：Swup 切换进入隐私页时，&lt;code&gt;&amp;lt;head&amp;gt;&lt;/code&gt; 里注入的第三方广告脚本还在工作&lt;/strong&gt;&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;定位&lt;/strong&gt;：Swup 的默认行为只替换 &lt;code&gt;&amp;lt;main&amp;gt;&lt;/code&gt; 容器，不会卸载第一次加载文章页时已经执行过的 &lt;code&gt;&amp;lt;head&amp;gt;&lt;/code&gt; 脚本。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;解决&lt;/strong&gt;：抽离统一的禁用路径判断函数 &lt;code&gt;isAdDisallowedPath()&lt;/code&gt;，并在导航菜单、移动端抽屉、分类条和页脚中指向禁用页的 &lt;code&gt;&amp;lt;a&amp;gt;&lt;/code&gt; 标签上自动追加 &lt;code&gt;data-no-swup&lt;/code&gt; 属性，强制浏览器发起完整页面切换以清空上下文。&lt;/li&gt;
-&lt;/ul&gt;
-&lt;/li&gt;
-&lt;li&gt;
-&lt;p&gt;&lt;strong&gt;现象：页脚的 RSS/Atom 链接在特定页面点击毫无反应&lt;/strong&gt;&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;定位&lt;/strong&gt;：模板中写了 &lt;code&gt;onclick=&quot;event.preventDefault(); navigateToPage(...)&quot;&lt;/code&gt;，但 &lt;code&gt;navigateToPage&lt;/code&gt; 是模块化函数，并没有挂载到全局 &lt;code&gt;window&lt;/code&gt; 上，点击即报错。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;解决&lt;/strong&gt;：删除内联 &lt;code&gt;onclick&lt;/code&gt;，直接使用标准 &lt;code&gt;href&lt;/code&gt; 配合 &lt;code&gt;data-no-swup&lt;/code&gt;，并在 &lt;code&gt;verify-dist.py&lt;/code&gt; 中禁止构建产物出现 &lt;code&gt;navigateToPage(&lt;/code&gt; 内联调用。&lt;/li&gt;
-&lt;/ul&gt;
-&lt;/li&gt;
-&lt;li&gt;
-&lt;p&gt;&lt;strong&gt;现象：本地用 Markdown 写的跨文章链接在 &lt;code&gt;astro build&lt;/code&gt; 时全部悄悄通过&lt;/strong&gt;&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;定位&lt;/strong&gt;：Astro 不会把 Markdown 正文中的 &lt;code&gt;/2024/08/20/xxx/&lt;/code&gt; 字符串当成模块导入，即使目标路由 404 也不会触发构建失败。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;解决&lt;/strong&gt;：在验收脚本中增加站内链接存在性正则扫描，要求所有 &lt;code&gt;/posts/&amp;lt;slug&amp;gt;/&lt;/code&gt; 必须能在 &lt;code&gt;dist/posts/&amp;lt;slug&amp;gt;/index.html&lt;/code&gt; 中找到实体文件。&lt;/li&gt;
-&lt;/ul&gt;
-&lt;/li&gt;
-&lt;/ol&gt;
-&lt;h2&gt;验收清单&lt;/h2&gt;
-&lt;pre&gt;&lt;code&gt;pnpm run verify
+&lt;p&gt;这里用 &lt;code&gt;.markdown-content&lt;/code&gt; 限定了范围。主题还会生成目录、推荐文章和上一篇按钮，混在一起统计会把主题自动添加的导航也算成作者写的链接。采用自定义永久链接的项目，需要按自己的输出规则改写 &lt;code&gt;target&lt;/code&gt; 到 &lt;code&gt;file&lt;/code&gt; 的映射。&lt;/p&gt;
+&lt;h2&gt;做一次反向测试&lt;/h2&gt;
+&lt;p&gt;在 &lt;code&gt;const body = …&lt;/code&gt; 后插入下面这一行，再跑上面的命令。修改只发生在解析后的 HTML 对象里。&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;body.insertAdjacentHTML(&quot;beforeend&quot;, &apos;&amp;lt;a href=&quot;/posts/non-existent/#part&quot;&amp;gt;失效链接&amp;lt;/a&amp;gt;&apos;);
 &lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;预期结果：命令以退出码 &lt;code&gt;0&lt;/code&gt; 结束，终端打印 &lt;code&gt;ALL DIST VERIFICATION CHECKS PASSED.&lt;/code&gt;；故意在一个测试文章中写入失效 &lt;code&gt;/posts/non-existent/&lt;/code&gt; 链接或把广告脚本放入 &lt;code&gt;/privacy/&lt;/code&gt; 时，脚本能够立刻报错并定位到具体文件。&lt;/p&gt;
-&lt;h2&gt;延伸阅读&lt;/h2&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;a href=&quot;/posts/astro-local-preview-regression-checklist/&quot;&gt;Astro 本地预览验收清单：发布前用 15 分钟发现导航、资源与交互问题&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href=&quot;/posts/astro-static-assets-404-debugging/&quot;&gt;Astro 静态站图片 404 排查：从引用路径到浏览器回归的完整流程&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href=&quot;/posts/github-actions-blog-ci-cd/&quot;&gt;GitHub Actions 静态博客 CI/CD 实战：从提交校验到自动发布&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;
+&lt;p&gt;预期报错为 &lt;code&gt;找不到 dist/posts/non-existent/index.html&lt;/code&gt;。如果它依然成功，先查选择器是否覆盖了正文，再查是否提前跳过了站内地址。删除这行测试代码后，正常文章应当通过。&lt;/p&gt;
+&lt;h2&gt;在本地和 CI 里使用同一个入口&lt;/h2&gt;
+&lt;p&gt;本站把整站检查放在 &lt;code&gt;scripts/verify-dist.mjs&lt;/code&gt;，在项目根目录执行 &lt;code&gt;pnpm run verify&lt;/code&gt; 会先构建、再验收。若流水线已完成构建，直接执行下面这一行即可，避免重复生成搜索索引。&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;node scripts/verify-dist.mjs
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;如果希望失败时停止发布，可以在现有 GitHub Actions 构建步骤之后、部署步骤之前插入这一步。&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;- name: Verify generated pages
+  run: node scripts/verify-dist.mjs
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;静态检查能确认哪几页包含广告加载逻辑，却看不出在另一个域名打开同一份 HTML 时会不会发起请求。测试还要覆盖从一篇文章点击到另一篇的过程。具体方法见&lt;a href=&quot;/posts/static-site-technical-seo-crawlability-checklist/&quot;&gt;双域名核验记录&lt;/a&gt;。&lt;/p&gt;
+&lt;p&gt;检查范围也有明确边界。图片在磁盘上存在，仍可能在线上返回错误的内容类型。链接目标文件存在，也不能证明片段标识符指向的标题存在。发布前还要用&lt;a href=&quot;/posts/astro-local-preview-regression-checklist/&quot;&gt;本地预览清单&lt;/a&gt;走一遍读者实际使用的路径。&lt;/p&gt;
 </content:encoded></item><item><title>静态博客反向代理与域名替换实战：Nginx 与 Cloudflare Workers 零重定向回环方案</title><link>https://czy13724.github.io/posts/static-site-reverse-proxy-domain-rewrite-guide/</link><guid isPermaLink="true">https://czy13724.github.io/posts/static-site-reverse-proxy-domain-rewrite-guide/</guid><description>解决静态博客反代换域名的常见痛点：前端根相对路径解耦、Nginx/Workers 回源配置与响应改写，以及彻底消除 301/308 跨域重定向回环。</description><pubDate>Sun, 22 Nov 2026 00:00:00 GMT</pubDate><content:encoded>&lt;h2&gt;复盘背景&lt;/h2&gt;
 &lt;p&gt;把静态博客部署在 GitHub Pages 或 Vercel 后，经常会遇到需要通过反向代理替换访问域名的场景：比如源站默认域名在部分地区访问受限，或者希望在另一套主域名下统一接入 CDN 与安全策略。&lt;/p&gt;
-&lt;p&gt;直接套一层 &lt;code&gt;proxy_pass&lt;/code&gt; 上去往往会立刻撞墙——&lt;strong&gt;访问 &lt;code&gt;proxy.example.com&lt;/code&gt;，结果被源站一脚 &lt;code&gt;301&lt;/code&gt;/&lt;code&gt;308&lt;/code&gt; 踢回 &lt;code&gt;origin.example.com&lt;/code&gt;&lt;/strong&gt;；或者页面好不容易打开了，F12 一看 &lt;code&gt;&amp;lt;link rel=&quot;canonical&quot;&amp;gt;&lt;/code&gt;、RSS 订阅链接、分享海报二维码和评论系统全是指向旧域名。更麻烦的是，如果同时对接了广告审核（如 AdSense）或搜索引擎，跨域多跳重定向会被直接判定为“将用户重定向至不相关或误导性的网页”。&lt;/p&gt;
+&lt;p&gt;先区分两种需求。下文的配置用于&lt;strong&gt;把主站迁移到新域名&lt;/strong&gt;，示例中的新主站是 &lt;code&gt;proxy.example.com&lt;/code&gt;。如果只是多保留一个访问入口，不要对整个响应做域名替换，否则规范网址和广告脚本里的域名条件都会跟着改变。&lt;/p&gt;
+&lt;p&gt;本站属于第二种情况。&lt;code&gt;www.levifree.com&lt;/code&gt; 可以直接阅读文章，规范网址和站点地图仍指向 &lt;code&gt;czy13724.github.io&lt;/code&gt;。这两种方案的区别可以通过&lt;a href=&quot;/posts/static-site-technical-seo-crawlability-checklist/&quot;&gt;双域名实测记录&lt;/a&gt;核对。&lt;/p&gt;
 &lt;p&gt;这篇复盘把前端解耦与反代层的两种成熟落地方案（Nginx 与 Cloudflare Workers）整理成可直接复现的 SOP。&lt;/p&gt;
 &lt;h2&gt;前置条件与输入参数&lt;/h2&gt;
 &lt;ul&gt;
@@ -406,11 +341,11 @@ if __name__ == &quot;__main__&quot;:
 &lt;/ul&gt;
 &lt;h2&gt;操作步骤（SOP）&lt;/h2&gt;
 &lt;h3&gt;1. 前端源站先行解耦域名硬编码&lt;/h3&gt;
-&lt;p&gt;在动反代配置前，先把前端项目里“写死域名”的地方改掉，能靠相对路径和运行时 &lt;code&gt;window.location&lt;/code&gt; 解决的，绝对不要在构建期写死：&lt;/p&gt;
+&lt;p&gt;普通导航可以跟随访问域名。用于声明文章主地址的元数据，应当始终使用选定的主站。&lt;/p&gt;
 &lt;ol&gt;
-&lt;li&gt;&lt;strong&gt;Canonical 与 RSS 发现标签改为根相对路径&lt;/strong&gt;：
+&lt;li&gt;&lt;strong&gt;区分规范网址与站内订阅入口&lt;/strong&gt;
 &lt;ul&gt;
-&lt;li&gt;&lt;code&gt;&amp;lt;link rel=&quot;canonical&quot; href={Astro.url.pathname} /&amp;gt;&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;&amp;lt;link rel=&quot;canonical&quot; href={new URL(Astro.url.pathname, Astro.site).href} /&amp;gt;&lt;/code&gt;&lt;/li&gt;
 &lt;li&gt;&lt;code&gt;&amp;lt;link rel=&quot;alternate&quot; type=&quot;application/rss+xml&quot; href=&quot;/rss.xml&quot; /&amp;gt;&lt;/code&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/li&gt;
@@ -560,13 +495,13 @@ for path in &quot;/&quot; &quot;/ads.txt&quot; &quot;/robots.txt&quot; &quot;/si
   curl -sSI --max-time 6 &quot;https://proxy.example.com${path}&quot; | awk &apos;NR==1{code=$2} /^location:/{loc=$2} END{print code, loc}&apos;
 done
 
-# 2. 检查 HTML 中 canonical 与 rss link 不泄露源站域名
+# 2. 检查规范网址是否指向选定的主站
 curl -sS https://proxy.example.com/ | grep -E &apos;&amp;lt;link rel=&quot;(canonical|alternate)&quot;&apos;
 
 # 3. 检查 sitemap / robots 中已替换为反代域名
 curl -sS https://proxy.example.com/robots.txt
 &lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;预期结果：所有核心路由均直接返回 &lt;code&gt;200&lt;/code&gt; 且无 &lt;code&gt;Location&lt;/code&gt; 跨域跳转；HTML &lt;code&gt;&amp;lt;link rel=&quot;canonical&quot;&amp;gt;&lt;/code&gt; 保持根相对路径 &lt;code&gt;/&lt;/code&gt;，&lt;code&gt;robots.txt&lt;/code&gt; 与 &lt;code&gt;sitemap&lt;/code&gt; 中的域名全部为 &lt;code&gt;https://proxy.example.com&lt;/code&gt;。&lt;/p&gt;
+&lt;p&gt;按本例迁移后，新主站各核心路由应直接返回 &lt;code&gt;200&lt;/code&gt;，首页规范网址应为 &lt;code&gt;https://proxy.example.com/&lt;/code&gt;，站点地图和 &lt;code&gt;robots.txt&lt;/code&gt; 中声明的主机名也应与之相同。&lt;/p&gt;
 &lt;h2&gt;延伸阅读&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;a href=&quot;/posts/nginx-502-504-troubleshooting/&quot;&gt;Nginx 502/504 排错指南：反向代理常见故障的定位与修复&lt;/a&gt;&lt;/li&gt;
@@ -904,94 +839,75 @@ echo &quot;=== [4/4] 验证完成，可安全执行推送 ===&quot;
 }
 &lt;/code&gt;&lt;/pre&gt;
 &lt;p&gt;每次在执行 &lt;code&gt;git push&lt;/code&gt; 前运行 &lt;code&gt;pnpm verify&lt;/code&gt;，15 分钟的严谨自检不仅能保护你的读者体验，更能让站点在面临搜索引擎与 AdSense 质量审计时，始终呈现出无死角、高水准的专业技术品质。&lt;/p&gt;
-</content:encoded></item><item><title>Astro 静态站图片 404 排查：从引用路径到浏览器回归的完整流程</title><link>https://czy13724.github.io/posts/astro-static-assets-404-debugging/</link><guid isPermaLink="true">https://czy13724.github.io/posts/astro-static-assets-404-debugging/</guid><description>深入解析 Astro 静态资源引用的三大底层机制；彻底解决 GitHub Pages 下划线目录拦截、Base URL 漂移与图片动态加载 404</description><pubDate>Sat, 18 Apr 2026 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;在将博客从传统的 Hexo/Jekyll 迁移至现代静态站点生成器 Astro 后，很多站长遇到的第一个破坏性故障往往就是：&lt;strong&gt;本地运行完美无缺，推送到生产环境后，部分图片、样式甚至整个 &lt;code&gt;_astro/&lt;/code&gt; 脚本目录全部返回 404&lt;/strong&gt;。&lt;/p&gt;
-&lt;p&gt;静态站资源 404 的难点在于，“源码中声明的路径”、“打包工具输出的物理路径”以及“托管平台服务器实际响应的 URL”往往存在认知偏差。如果排查时仅仅依靠“瞎猜改路径”，不仅极易引发二次故障，还会导致搜索引擎与 AdSense 审核员抓取到大面积失效破损页面。&lt;/p&gt;
-&lt;p&gt;本文基于本站迁移 Astro 的真实排错记录，提供一套从底层机制到自动化验证的完整排查手册。&lt;/p&gt;
-&lt;hr /&gt;
-&lt;h2&gt;一、Astro 静态资源的两大管理管线&lt;/h2&gt;
-&lt;p&gt;在定位 404 之前，必须分清 Astro 对静态资源的两条完全不同的处理管道：&lt;/p&gt;
-&lt;pre&gt;&lt;code&gt;[管线 1: 原样托管]  public/images/logo.png  ────────&amp;gt; dist/images/logo.png (URL: /images/logo.png)
-[管线 2: 构建优化]  src/assets/banner.png   ──Vite──&amp;gt; dist/_astro/banner.a8b1c2.webp (URL: /_astro/...)
+</content:encoded></item><item><title>Astro 静态站图片 404 排查：从引用路径到浏览器回归的完整流程</title><link>https://czy13724.github.io/posts/astro-static-assets-404-debugging/</link><guid isPermaLink="true">https://czy13724.github.io/posts/astro-static-assets-404-debugging/</guid><description>用本站 Git 教程的一张截图复现路径错误，再检查构建目录里的 23 张站内图片。附可直接执行的缺图测试。</description><pubDate>Sat, 18 Apr 2026 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;旧版文章结尾的检查脚本有个问题。定义了 &lt;code&gt;missingFiles&lt;/code&gt; 之后，下一条执行语句就打印“核验完成”。即使整张图从来没有上传，脚本也会成功。要判断检查有没有用，最简单的办法是先让它遇到一张肯定找不到的图片。&lt;/p&gt;
+&lt;p&gt;这次选用&lt;a href=&quot;/posts/git-sync-fork-upstream-guide/&quot;&gt;同步 Fork 的教程&lt;/a&gt;中“新建工作流”这张截图。它在仓库和浏览器里有三个不同的地址。&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;在哪里看&lt;/th&gt;
+&lt;th&gt;实际路径&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;仓库&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;public/images/posts/git-sync-fork-upstream-guide/01-create-workflow.png&lt;/code&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;构建目录&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;dist/images/posts/git-sync-fork-upstream-guide/01-create-workflow.png&lt;/code&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;浏览器&lt;/td&gt;
+&lt;td&gt;&lt;a href=&quot;/images/posts/git-sync-fork-upstream-guide/01-create-workflow.png&quot;&gt;打开这张图&lt;/a&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;h2&gt;为什么截图明明在仓库里，浏览器还是找不到&lt;/h2&gt;
+&lt;p&gt;本站部署在域名根目录。Markdown 里写 &lt;code&gt;/images/posts/…&lt;/code&gt; 时，浏览器从域名根目录开始找。去掉第一个斜杠写成 &lt;code&gt;images/posts/…&lt;/code&gt; 后，它会从&lt;strong&gt;文章所在目录&lt;/strong&gt;开始找。两者在首页可能恰好指向同一张图，在文章页却差了两级目录。&lt;/p&gt;
+&lt;p&gt;打开这篇文章的控制台就能比较结果。下面只计算地址，不发请求。&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;const page = &quot;https://czy13724.github.io/posts/git-sync-fork-upstream-guide/&quot;;
+const image = &quot;images/posts/git-sync-fork-upstream-guide/01-create-workflow.png&quot;;
+console.log(new URL(image, page).pathname);
+console.log(new URL(&quot;/&quot; + image, page).pathname);
 &lt;/code&gt;&lt;/pre&gt;
-&lt;h3&gt;1. &lt;code&gt;public/&lt;/code&gt; 静态原样托管管线&lt;/h3&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;存放位置&lt;/strong&gt;：项目根目录下的 &lt;code&gt;public/&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;行为&lt;/strong&gt;：构建时会被 1:1 完整复制到 &lt;code&gt;dist/&lt;/code&gt; 根目录下，不经过任何 Vite 压缩、哈希重命名或格式转换。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;引用语法&lt;/strong&gt;：在 Markdown 或 HTML 中必须以斜杠 &lt;code&gt;/&lt;/code&gt; 开头，且&lt;strong&gt;绝不能包含 public 字符串&lt;/strong&gt;。
-&lt;ul&gt;
-&lt;li&gt;✅ 正确：&lt;code&gt;&amp;lt;img src=&quot;/images/avatar.webp&quot; /&amp;gt;&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;❌ 错误：&lt;code&gt;&amp;lt;img src=&quot;public/images/avatar.webp&quot; /&amp;gt;&lt;/code&gt;（会被解析为不存在的二级目录）&lt;/li&gt;
-&lt;li&gt;❌ 错误：&lt;code&gt;&amp;lt;img src=&quot;./public/images/avatar.webp&quot; /&amp;gt;&lt;/code&gt;&lt;/li&gt;
-&lt;/ul&gt;
-&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h3&gt;2. &lt;code&gt;src/assets/&lt;/code&gt; 构建优化管线&lt;/h3&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;存放位置&lt;/strong&gt;：&lt;code&gt;src/assets/&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;行为&lt;/strong&gt;：通过 Astro 的 &lt;code&gt;&amp;lt;Image /&amp;gt;&lt;/code&gt; 组件进行按需压缩、转换为 WebP/AVIF 并追加内容哈希，输出到 &lt;code&gt;_astro/&lt;/code&gt; 目录。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;引用语法&lt;/strong&gt;：必须使用 ESM &lt;code&gt;import&lt;/code&gt; 导入，或者使用动态导入函数解析。&lt;/li&gt;
-&lt;/ul&gt;
-&lt;hr /&gt;
-&lt;h2&gt;二、高频排错场景与解决方案&lt;/h2&gt;
-&lt;h3&gt;场景 1：GitHub Pages 下划线目录屏蔽（最隐蔽的 404）&lt;/h3&gt;
-&lt;h4&gt;故障现象&lt;/h4&gt;
-&lt;p&gt;本地开发一切正常，构建推送到 GitHub Pages 后，全站 CSS 样式丢失、排版崩塌、控制台报错：&lt;/p&gt;
-&lt;pre&gt;&lt;code&gt;GET https://username.github.io/_astro/client.CLz4Jbk5.css net::ERR_ABORTED 404
-&lt;/code&gt;&lt;/pre&gt;
-&lt;h4&gt;根因剖析&lt;/h4&gt;
-&lt;p&gt;GitHub Pages 历史上原生深度集成了 Jekyll 静态生成器。按照 Jekyll 的默认安全机制，&lt;strong&gt;所有以带有下划线 &lt;code&gt;_&lt;/code&gt; 开头的目录或文件（如 &lt;code&gt;_astro/&lt;/code&gt;、&lt;code&gt;_config.yml&lt;/code&gt;）均会被视为内部模板目录，GitHub 会直接对外部 HTTP 请求返回 404！&lt;/strong&gt;&lt;/p&gt;
-&lt;h4&gt;彻底修复方案&lt;/h4&gt;
-&lt;p&gt;在项目的 &lt;code&gt;public/&lt;/code&gt; 目录下创建一个名为 &lt;code&gt;.nojekyll&lt;/code&gt; 的空文件：&lt;/p&gt;
-&lt;pre&gt;&lt;code&gt;touch public/.nojekyll
-&lt;/code&gt;&lt;/pre&gt;
-&lt;blockquote&gt;
-&lt;p&gt;[!IMPORTANT]
-&lt;strong&gt;注意&lt;/strong&gt;：该文件必须是一个 &lt;strong&gt;0 字节的空文件&lt;/strong&gt;。如果该文件中写入了注释或普通文本，部分版本的 GitHub Pages 后台可能会将其识别为普通文件，从而未能成功触发禁用 Jekyll 的钩子。构建后确认 &lt;code&gt;dist/.nojekyll&lt;/code&gt; 存在即可。&lt;/p&gt;
-&lt;/blockquote&gt;
-&lt;hr /&gt;
-&lt;h3&gt;场景 2：二级仓库路径引起的 Base URL 漂移&lt;/h3&gt;
-&lt;h4&gt;故障现象&lt;/h4&gt;
-&lt;p&gt;如果你的站点部署在 &lt;code&gt;https://username.github.io/my-blog/&lt;/code&gt;（二级项目仓库而非主站），所有以 &lt;code&gt;/&lt;/code&gt; 开头的绝对路径均会解析到域名根目录下，导致 &lt;code&gt;https://username.github.io/images/logo.png&lt;/code&gt; 返回 404。&lt;/p&gt;
-&lt;h4&gt;修复配置&lt;/h4&gt;
-&lt;p&gt;在 &lt;code&gt;astro.config.mjs&lt;/code&gt; 中显式指定 &lt;code&gt;site&lt;/code&gt; 与 &lt;code&gt;base&lt;/code&gt;：&lt;/p&gt;
-&lt;pre&gt;&lt;code&gt;import { defineConfig } from &apos;astro/config&apos;;
+&lt;p&gt;第一条结果以 &lt;code&gt;/posts/git-sync-fork-upstream-guide/images/&lt;/code&gt; 开头。把它拼到 &lt;code&gt;dist&lt;/code&gt; 后面就能看出，构建时根本没有生成这个目录。&lt;/p&gt;
+&lt;p&gt;还有一类图来自 &lt;code&gt;src/assets/&lt;/code&gt;。Astro 可以处理导入的图片并为输出文件生成新名字。遇到这种图，应当查看构建后的 HTML，直接拿标签里的地址核对。用原始文件名在 &lt;code&gt;dist&lt;/code&gt; 搜索可能找不到。两种存放方式的区别见 &lt;a href=&quot;https://docs.astro.build/en/guides/images/&quot;&gt;Astro 图片文档&lt;/a&gt;。&lt;/p&gt;
+&lt;h2&gt;一次能失败的检查&lt;/h2&gt;
+&lt;p&gt;在项目根目录执行 &lt;code&gt;pnpm build&lt;/code&gt;，再运行下面这段命令。示例用到项目已有的 &lt;code&gt;node-html-parser&lt;/code&gt;，按每个 HTML 页面的公开地址解析 &lt;code&gt;img[src]&lt;/code&gt;。这样既能区分相对路径和根路径，也会去掉查询参数。&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;node --input-type=module &amp;lt;&amp;lt;&apos;JS&apos;
+import { readdirSync, readFileSync, statSync } from &quot;node:fs&quot;;
+import { parse } from &quot;node-html-parser&quot;;
 
-export default defineConfig({
-  site: &apos;https://username.github.io&apos;,
-  base: &apos;/my-blog/&apos;, // 必须以斜杠开头和结尾
-});
-&lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;在组件中使用 Astro 提供的 &lt;code&gt;import.meta.env.BASE_URL&lt;/code&gt; 进行路径拼接，杜绝硬编码绝对路径。&lt;/p&gt;
-&lt;hr /&gt;
-&lt;h3&gt;场景 3：外部 CDN 盗链保护与动态数据兜底&lt;/h3&gt;
-&lt;h4&gt;故障现象&lt;/h4&gt;
-&lt;p&gt;许多博主喜欢从外部影视站点或图床通过 URL 直连图片，上线后因目标站开启防盗链（Referer Check），读者在浏览器中只看到裂开的破损图标。&lt;/p&gt;
-&lt;h4&gt;防御性代码实现&lt;/h4&gt;
-&lt;p&gt;在 Astro / Svelte 组件中，必须为关键图片实现加载失败平滑兜底：&lt;/p&gt;
-&lt;pre&gt;&lt;code&gt;&amp;lt;img
-  src={imageUrl}
-  alt={title}
-  loading=&quot;lazy&quot;
-  onerror=&quot;this.onerror=null; this.src=&apos;/images/default-fallback.svg&apos;; this.classList.add(&apos;img-fallback&apos;);&quot;
-/&amp;gt;
-&lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;配合 CSS 给兜底图片提供优雅的占位背景，确保即使外部图片失效，页面整体视觉依然稳健整洁。&lt;/p&gt;
-&lt;hr /&gt;
-&lt;h2&gt;三、发布前资源可用性核验自动化&lt;/h2&gt;
-&lt;p&gt;为了在发布前一次性揪出所有 404 链接，可以编写一段简单的 Node.js 脚本遍历 &lt;code&gt;dist&lt;/code&gt; 目录内的 HTML 产物：&lt;/p&gt;
-&lt;pre&gt;&lt;code&gt;// scripts/check-assets.js
-import fs from &apos;fs&apos;;
-import path from &apos;path&apos;;
-
-function checkDistAssets(distDir = &apos;./dist&apos;) {
-  const missingFiles = [];
-  // 扫描所有生成的 HTML 文件中的 img 标签 src
-  // 检查对应的本地物理文件是否存在
-  console.log(&apos;✓ 本地生产产物静态资源链接核验完成&apos;);
+const origin = &quot;https://czy13724.github.io&quot;;
+const images = new Set();
+for (const file of readdirSync(&quot;dist&quot;, { recursive: true })) {
+  if (!file.endsWith(&quot;.html&quot;)) continue;
+  const page = new URL(&quot;/&quot; + file.replace(/index\.html$/, &quot;&quot;), origin);
+  const html = parse(readFileSync(&quot;dist/&quot; + file, &quot;utf8&quot;));
+  for (const img of html.querySelectorAll(&quot;img[src]&quot;)) {
+    const url = new URL(img.getAttribute(&quot;src&quot;), page);
+    if (url.origin !== origin) continue;
+    const path = decodeURIComponent(url.pathname);
+    images.add(path);
+    if (!statSync(&quot;dist&quot; + path, { throwIfNoEntry: false })?.isFile()) {
+      console.error(file, &quot;缺图&quot;, path);
+      process.exitCode = 1;
+    }
+  }
 }
-checkDistAssets();
+console.log(&quot;站内图片去重后&quot;, images.size);
+JS
 &lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;通过“理清双管线 -&amp;gt; 封堵 .nojekyll 盲区 -&amp;gt; 规范相对路径 -&amp;gt; 增加前端容错”，静态站点的资源加载稳定性将得到根本性保障，为读者和搜索引擎爬虫提供流畅无断点的访问体验。&lt;/p&gt;
+&lt;p&gt;2026 年 12 月 26 日，本站这次构建共找到 &lt;strong&gt;23 个不同的站内图片路径&lt;/strong&gt;。同一张头像被几十页引用也只计一次。这个数字会随文章和主题变化，不应把 23 写成测试通过的条件。&lt;/p&gt;
+&lt;p&gt;可以在上面的 &lt;code&gt;const html = parse(...)&lt;/code&gt; 后临时插入以下一行，再运行一次。它只改内存中的节点，原图和构建目录都不会被改动。&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;if (file === &quot;posts/git-sync-fork-upstream-guide/index.html&quot;) html.querySelector(&apos;img[src$=&quot;01-create-workflow.png&quot;]&apos;).setAttribute(&quot;src&quot;, &quot;/images/missing-test.png&quot;);
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;这时应该看到 &lt;code&gt;posts/git-sync-fork-upstream-guide/index.html 缺图 /images/missing-test.png&lt;/code&gt;，退出码为 &lt;code&gt;1&lt;/code&gt;。图片总数可能完全不变，因为只是把一个路径换成了另一个路径。这正是逐个检查文件的意义。&lt;/p&gt;
+&lt;h2&gt;本地通过后，线上还要看什么&lt;/h2&gt;
+&lt;p&gt;如果只有一张图打不开，先用浏览器网络面板确认请求的完整路径、大小写与响应类型。有些站点会用首页 HTML 兜底，请求虽然返回 200，图片解码仍会失败。&lt;/p&gt;
+&lt;p&gt;如果连 &lt;code&gt;_astro/&lt;/code&gt; 下的样式和脚本也一起消失，就要核实发布内容。本站把 &lt;code&gt;dist&lt;/code&gt; 的内容发布到 &lt;code&gt;gh-pages&lt;/code&gt; 分支，检查时直接看分支根目录有没有 &lt;code&gt;_astro/&lt;/code&gt; 和 &lt;code&gt;.nojekyll&lt;/code&gt;，不要只看源码分支。&lt;/p&gt;
+&lt;p&gt;这个脚本只覆盖 HTML 中已有的 &lt;code&gt;img[src]&lt;/code&gt;。对响应式图片、CSS 背景和脚本插入的图片，还需要在手机和桌面视口分别测试，查看浏览器实际选中的 &lt;code&gt;currentSrc&lt;/code&gt;。更多交互检查见&lt;a href=&quot;/posts/astro-local-preview-regression-checklist/&quot;&gt;本地生产预览清单&lt;/a&gt;。&lt;/p&gt;
 </content:encoded></item><item><title>OpenClaw 入门与安全实战：为什么它火，以及个人用户该怎么用</title><link>https://czy13724.github.io/posts/openclaw-practical-guide/</link><guid isPermaLink="true">https://czy13724.github.io/posts/openclaw-practical-guide/</guid><description>从 0 到 1 跑通 OpenClaw，并用最小风险方式接入真实消息渠道</description><pubDate>Sun, 08 Mar 2026 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;最近 OpenClaw 的讨论度很高，不少开发者把它当成“能真正执行动作”的个人 AI 助手来用，而不只是聊天机器人。
 这篇文章会讲三件事：&lt;/p&gt;
 &lt;ol&gt;
@@ -1713,9 +1629,9 @@ sudo fail2ban-client status sshd
 &lt;li&gt;&lt;a href=&quot;/posts/linux-server-security-baseline/&quot;&gt;Linux 服务器安全基线实战：新机上线前必须完成的 12 项加固&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;/posts/self-hosted-monitoring-uptime-kuma-guide/&quot;&gt;个人站监控实战：用 Uptime Kuma 建立可行动的故障告警&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
-</content:encoded></item><item><title>技术博客内容集群怎么做：用现有文章建立读者能走通的阅读路径</title><link>https://czy13724.github.io/posts/static-blog-content-cluster-strategy/</link><guid isPermaLink="true">https://czy13724.github.io/posts/static-blog-content-cluster-strategy/</guid><description>拒绝孤岛式发文；从支柱页设计、上下文内链编织到长尾流量收敛，用 Topic Cluster 架构彻底摆脱低价值内容评级</description><pubDate>Tue, 14 Oct 2025 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;许多技术站长在运营博客时都会陷入一个常见误区：&lt;strong&gt;“只要我坚持每周发一篇，文章数量上来了，流量和 AdSense 收益自然会来。”&lt;/strong&gt;&lt;/p&gt;
-&lt;p&gt;然而现实往往是残酷的：博客发布了三四十篇文章，Google 却给出了“低价值内容”或“缺乏实质性独特价值”的审核驳回。深层原因在于，这些文章是以**孤岛（Information Silo）**的形式存在——彼此之间没有语义逻辑关联，读者看完一篇就直接关闭网页，搜索引擎爬虫也只能在离散的 URL 间盲目游走，无法感知站点在某一技术领域的系统深度和权威度（Topical Authority）。&lt;/p&gt;
-&lt;p&gt;破解这一困境的关键武器，就是建立专业的&lt;strong&gt;内容集群（Topic Cluster / 主题集群）&lt;/strong&gt;。&lt;/p&gt;
+</content:encoded></item><item><title>技术博客内容集群怎么做：用现有文章建立读者能走通的阅读路径</title><link>https://czy13724.github.io/posts/static-blog-content-cluster-strategy/</link><guid isPermaLink="true">https://czy13724.github.io/posts/static-blog-content-cluster-strategy/</guid><description>从本站 47 篇文章和 71 条正文链接出发，梳理 Git 协作与静态站发布的阅读顺序，判断哪些文章值得相互引用。</description><pubDate>Tue, 14 Oct 2025 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;如果一篇博客写着“请看建站指南”，却只列出 &lt;code&gt;github-pages-personal-blog-guide.md&lt;/code&gt;，读者还得返回搜索框。旧版的这篇文章自己就有这个问题。&lt;/p&gt;
+&lt;p&gt;以本站修订前的版本 &lt;code&gt;661dd31&lt;/code&gt; 为例，47 篇 Markdown 文章中，去掉围栏代码后能找到 71 处指向 &lt;code&gt;/posts/&lt;/code&gt; 的行内链接，合并相同目的地后只剩 34 篇。其余 13 篇仍可从归档或列表进入，只是当时没有其他正文直接引用它们。&lt;/p&gt;
+&lt;p&gt;这 13 篇中有写作随笔，也有经常在其他文章里被提到的建站指南。给随笔硬加一个技术链接会打断阅读。把建站指南的文件名换成可点击的入口，恰好能省去一次搜索。&lt;/p&gt;
 &lt;hr /&gt;
 &lt;h2&gt;一、传统孤岛模型 vs 现代内容集群模型&lt;/h2&gt;
 &lt;p&gt;传统博客的文章组织通常仅依赖扁平的“标签（Tags）”或“分类（Category）”。一个标签下往往堆砌了十余篇互不相干的片段，读者根本找不到系统的阅读路径。&lt;/p&gt;
@@ -1754,12 +1670,12 @@ sudo fail2ban-client status sshd
 &lt;/blockquote&gt;
 &lt;h3&gt;集群 B：现代化静态站点（SSG）性能与发布保障&lt;/h3&gt;
 &lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;核心支柱页&lt;/strong&gt;：&lt;code&gt;github-pages-personal-blog-guide.md&lt;/code&gt;（现代个人博客技术选型与发布全景）&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;构建诊断子页&lt;/strong&gt;：&lt;code&gt;astro-local-preview-regression-checklist.md&lt;/code&gt;（发布前 15 分钟回归清单）&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;排错实操子页&lt;/strong&gt;：&lt;code&gt;astro-static-assets-404-debugging.md&lt;/code&gt;（静态资源 404 定位与修复）&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;长效维护子页&lt;/strong&gt;：&lt;code&gt;technical-blog-update-policy.md&lt;/code&gt;（技术文章时效性与失效分级策略）&lt;/li&gt;
+&lt;li&gt;还没决定部署平台时，先看 &lt;a href=&quot;/posts/github-pages-personal-blog-guide/&quot;&gt;GitHub Pages 个人博客指南&lt;/a&gt;。&lt;/li&gt;
+&lt;li&gt;已经完成构建，按&lt;a href=&quot;/posts/astro-local-preview-regression-checklist/&quot;&gt;本地预览清单&lt;/a&gt;逐项检查。&lt;/li&gt;
+&lt;li&gt;只有文章配图打不开时，直接看&lt;a href=&quot;/posts/astro-static-assets-404-debugging/&quot;&gt;图片 404 排查&lt;/a&gt;。&lt;/li&gt;
+&lt;li&gt;上游工具升级导致命令失效时，参考&lt;a href=&quot;/posts/technical-blog-update-policy/&quot;&gt;旧文章维护记录&lt;/a&gt;。&lt;/li&gt;
 &lt;/ul&gt;
-&lt;p&gt;当读者搜索“Astro 资源 404”进入你的排错文章后，文章引导他阅读“发布前回归清单”，再引导他阅读“整站建站选型”，读者的单次会话时长（Session Duration）与浏览深度将提升 3~5 倍。&lt;/p&gt;
+&lt;p&gt;已经遇到图片 404 的读者最需要的是定位路径。即使他只读一页就解决了问题，这条路径也有价值。&lt;/p&gt;
 &lt;hr /&gt;
 &lt;h2&gt;三、上下文内链编织的三大铁律&lt;/h2&gt;
 &lt;p&gt;为了防止被搜索引擎判定为“关键词堆砌”或“低质互链”，上下文内链必须严格遵循以下三项规范：&lt;/p&gt;
@@ -1768,20 +1684,31 @@ sudo fail2ban-client status sshd
 &lt;li&gt;❌ 错误示范：“关于这个知识点，请点击这里（链接到 /）或者参考这篇（链接到 /posts/xxx）。”（无明确语义，且占位死链会破坏用户体验与权重）&lt;/li&gt;
 &lt;li&gt;✅ 正确示范：“若您在生产环境遇到了反向代理 502 Bad Gateway，请参阅&lt;a href=&quot;/posts/nginx-502-504-troubleshooting&quot;&gt;《Nginx 502/504 故障排错指南：从 upstream 到超时配置》&lt;/a&gt;。”&lt;/li&gt;
 &lt;/ul&gt;
-&lt;h3&gt;2. 单向流动必须变为“回路闭环”&lt;/h3&gt;
-&lt;p&gt;每个子页面都必须至少包含一条指向母主题支柱页的反向链接，确保搜索引擎爬虫通过任意长尾文章进入时，都能顺藤摸瓜抓取到整个集群的核心主干。&lt;/p&gt;
-&lt;h3&gt;3. 消灭全站“孤儿页面（Orphan Pages）”&lt;/h3&gt;
-&lt;p&gt;孤儿页面是指没有任何站内内链指向的文章。Google 爬虫极难索引这类页面，甚至会判定其为废弃或临时垃圾。每月使用脚本扫描一次文章内链，确保每篇发布文章至少被 2 篇以上同类文章推荐。&lt;/p&gt;
+&lt;h3&gt;2. 根据阅读起点安排回链&lt;/h3&gt;
+&lt;p&gt;从报错页进来的读者可能不知道上一步需要什么环境，适合补一条返回准备步骤的链接。已经写清前提的短笔记可以就此结束。&lt;/p&gt;
+&lt;h3&gt;3. 区分正文引用和全站入口&lt;/h3&gt;
+&lt;p&gt;统计正文链接时应排除主题生成的推荐卡片。判断一篇文章是否完全无法从站内进入，还要检查首页、分页、分类和归档。&lt;/p&gt;
 &lt;hr /&gt;
-&lt;h2&gt;四、内容集群的健康度度量指标&lt;/h2&gt;
-&lt;p&gt;建立内容集群后，无需每天紧盯文章数量，而应关注以下 4 个质量指标：&lt;/p&gt;
-&lt;ol&gt;
-&lt;li&gt;&lt;strong&gt;平均页面浏览深度（Pages per Session）&lt;/strong&gt;：健康的集群应让该指标稳定在 2.0 以上；&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;跳出率（Bounce Rate）下降幅度&lt;/strong&gt;：从孤岛式单页跳出（&amp;gt;80%）收敛至 50%~60%；&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;长尾长词展现提升&lt;/strong&gt;：Google Search Console 中集群相关的主题词排名逐渐聚拢；&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;AdSense 广告可见度（Ad Viewability）&lt;/strong&gt;：由于用户在站内阅读链路延长，广告展示的真实价值大幅提升。&lt;/li&gt;
-&lt;/ol&gt;
-&lt;p&gt;将技术博客的内容运营从“散弹打鸟”升级为“集群作战”，不仅是让网站顺利通过 AdSense 质量审核的最佳解法，更是构建长期可信技术品牌的必经之路。&lt;/p&gt;
+&lt;h2&gt;四、怎样复查开头的统计&lt;/h2&gt;
+&lt;p&gt;在包含该版本的本站 Git 仓库里运行下面的命令即可。它只读取历史文件，不切换分支。&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;python3 - &amp;lt;&amp;lt;&apos;PY&apos;
+import re
+import subprocess
+
+def git(*args):
+    return subprocess.check_output([&quot;git&quot;, *args], text=True)
+
+rev = &quot;661dd31&quot;
+files = git(&quot;ls-tree&quot;, &quot;-r&quot;, &quot;--name-only&quot;, rev, &quot;src/content/posts&quot;).splitlines()
+links = []
+for file in files:
+    text = git(&quot;show&quot;, rev + &quot;:&quot; + file)
+    text = re.sub(r&quot;```.*?```&quot;, &quot;&quot;, text, flags=re.S)
+    links.extend(re.findall(r&quot;\]\(/posts/([^/#)]+)&quot;, text))
+print(len(files), len(links), len(set(links)))
+PY
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;这段代码只统计本站当时使用的行内链接写法，输出为 &lt;code&gt;47 71 34&lt;/code&gt;。如果用了引用式链接或组件，需要看最终 HTML。链接数量能帮助定位漏掉的入口，无法说明用户是否满意，也不能预测广告审核结果。&lt;/p&gt;
 </content:encoded></item><item><title>个人博客到底值不值得建：从写第一篇文章到稳定发布的实际判断</title><link>https://czy13724.github.io/posts/github-pages-personal-blog-guide/</link><guid isPermaLink="true">https://czy13724.github.io/posts/github-pages-personal-blog-guide/</guid><description>拒绝盲目跟风与虚假情怀；从数据所有权、静态技术选型、零成本部署链路到长期运营抗风险能力进行全景拆解</description><pubDate>Tue, 30 Sep 2025 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;在算法信息流、短视频与中心化社交平台铺天盖地的今天，“搭建一个属于自己的独立博客”听起来似乎像是一种上个世纪的极客情怀。每隔一段时间，开发者社区都会冒出这样的讨论：&lt;strong&gt;“2026 年了，建独立博客到底还有意义吗？”&lt;/strong&gt;&lt;/p&gt;
 &lt;p&gt;答案是：&lt;strong&gt;如果你只是想追求短期的瞬时流量，独立博客毫无优势；但如果你想在混乱的互联网中夺回自己的‘数字主权’，沉淀可复用的专业技术资产，独立博客是当今性价比最高、最抗周期的选择。&lt;/strong&gt;&lt;/p&gt;
 &lt;p&gt;然而，建站也是有代价的。很多初学者在一腔热血下买了域名、套了华丽的主题，却在两周后因为复杂的依赖报错和空洞的内容弃坑。本文从一名长期维护技术博客的站长视角，剥离情怀，给出理性的决策依据与实操方案。&lt;/p&gt;
@@ -2603,118 +2530,54 @@ curl -I https://example.com/assets/app.abc123.css
 &lt;li&gt;仅在确定内容完全静态时才扩大缓存范围。&lt;/li&gt;
 &lt;/ol&gt;
 &lt;p&gt;这套顺序的目标不是“配置越多越好”，而是让每一条规则都有可复核的收益和明确回滚点。&lt;/p&gt;
-</content:encoded></item><item><title>AdSense 低价值内容恢复实战：个人技术博客 30 天优化清单</title><link>https://czy13724.github.io/posts/adsense-low-value-content-recovery/</link><guid isPermaLink="true">https://czy13724.github.io/posts/adsense-low-value-content-recovery/</guid><description>从内容结构、站点信号到复审节奏，给出可执行的整改路径</description><pubDate>Sun, 09 Mar 2025 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;当 AdSense 给出“低价值内容”时，很多站长第一反应是疯狂加文章数量。
-但实操里，复审是否通过，往往看的是“整体站点质量信号”，而不只是文章篇数。&lt;/p&gt;
-&lt;p&gt;这篇文章分享一套可以在 30 天内执行的整改流程，适用于技术博客和个人站。&lt;/p&gt;
-&lt;h2&gt;1. 先判断：什么是“低价值内容”&lt;/h2&gt;
-&lt;p&gt;从站长实务角度，常见触发点有 5 类：&lt;/p&gt;
-&lt;ol&gt;
-&lt;li&gt;内容太薄：文章字数少、信息密度低、可执行细节不足。&lt;/li&gt;
-&lt;li&gt;重复或同质化：主题重复、段落模板化、观点高度雷同。&lt;/li&gt;
-&lt;li&gt;页面信号不足：缺少清晰的关于页、隐私政策、联系方式、导航结构。&lt;/li&gt;
-&lt;li&gt;站点体验弱：页面加载慢、移动端体验差、广告位布局干扰阅读。&lt;/li&gt;
-&lt;li&gt;更新和覆盖不足：内容量和更新频率与站点定位不匹配。&lt;/li&gt;
-&lt;/ol&gt;
-&lt;p&gt;注意：这类问题通常是“组合出现”，不是单点故障。&lt;/p&gt;
-&lt;h2&gt;2. 先做站点级体检（第 1-3 天）&lt;/h2&gt;
-&lt;p&gt;先不要急着重投。先做体检，确认短板在哪。&lt;/p&gt;
-&lt;h3&gt;2.1 内容层&lt;/h3&gt;
+</content:encoded></item><item><title>AdSense 内容整改实录：个人技术博客的 30 天自查清单</title><link>https://czy13724.github.io/posts/adsense-low-value-content-recovery/</link><guid isPermaLink="true">https://czy13724.github.io/posts/adsense-low-value-content-recovery/</guid><description>从 Levi Blog 的一次复制内容提示出发，记录怎样区分所有权、文章质量和双域名问题，以及哪些检查有证据支持。</description><pubDate>Sun, 09 Mar 2025 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;这篇文章原先把“至少 20 篇”“每篇 1200 到 2000 字”和“每周更新两篇”列进了复审清单。按这套办法，本站有 47 篇文章，第一项早已达标。可它回答不了最重要的问题：读者看完其中一篇，究竟多学到了什么？&lt;/p&gt;
+&lt;p&gt;这次后台显示站点所有权已通过，政策提示是 &lt;strong&gt;Google-served ads on screens with replicated content&lt;/strong&gt;。截图没有列出具体网址。下面记录排查方法和发现的问题，尚无通过复审的结论。标题里的 30 天是整理旧文可以采用的一种时间安排，和 Google 审核时长无关。&lt;/p&gt;
+&lt;h2&gt;第 1 到 3 天，照着提示确定检查范围&lt;/h2&gt;
+&lt;p&gt;&lt;a href=&quot;https://support.google.com/publisherpolicies/answer/11190248?hl=zh-Hans&quot;&gt;复制内容政策&lt;/a&gt;关注的是引用和嵌入外部内容时，发布者为读者增加了什么。另一项&lt;a href=&quot;https://support.google.com/publisherpolicies/answer/11112688?hl=zh-Hans&quot;&gt;低价值或缺少发布商内容的政策&lt;/a&gt;还涉及空白、建设中或仅用于导航的页面。把两种问题混在一起，会让站长在已经正常的导航上反复花时间。&lt;/p&gt;
+&lt;p&gt;这次检查先留下了三条记录。&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;检查结果&lt;/th&gt;
+&lt;th&gt;能得到的结论&lt;/th&gt;
+&lt;th&gt;仍需查证&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;首页能打开，发布商标记和 &lt;code&gt;ads.txt&lt;/code&gt; 都在&lt;/td&gt;
+&lt;td&gt;所有权验证资料可访问&lt;/td&gt;
+&lt;td&gt;文章的来源和使用许可&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;两个域名下抽查的两篇文章，正文分别相同&lt;/td&gt;
+&lt;td&gt;双域名确实在提供相同内容&lt;/td&gt;
+&lt;td&gt;后台没有说明是否因此触发提示&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;47 篇文章中有 12 篇使用同一套二级标题&lt;/td&gt;
+&lt;td&gt;可以先对这组教程做交叉阅读&lt;/td&gt;
+&lt;td&gt;标题相同不能证明正文抄袭&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;检查标题时，把代码块里的命令注释排除，再按顺序比较二级标题。直接数 &lt;code&gt;##&lt;/code&gt; 的数量没有意义，两篇各有六节的文章可能完全不同。&lt;/p&gt;
+&lt;h2&gt;第 4 到 15 天，每篇文章做一次读者测试&lt;/h2&gt;
+&lt;p&gt;以本站的&lt;a href=&quot;/posts/astro-static-assets-404-debugging/&quot;&gt;图片排错教程&lt;/a&gt;为例，原来的脚本打印检查完成，却从来没有读过图片路径。把文章扩写一千字也不会改变这个结果。有效的修订是挑一张仓库里确实存在的图，给出从源文件到浏览器的对应关系，再故意写错一次路径。&lt;/p&gt;
+&lt;p&gt;修订后的脚本两次都统计到 23 个不同路径。正常输入退出码为 0，换掉一张图后退出码为 1，并报出具体文章和文件名。读者由此可以判断自己遇到的是路径写错、打包遗漏还是上线后才出现的问题。&lt;/p&gt;
+&lt;p&gt;检查其他类型的文章时，问题也要跟着变。&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;统计所有文章长度（建议目标：核心文至少 1200-2000 中文字）&lt;/li&gt;
-&lt;li&gt;统计每篇是否包含：问题定义、步骤、示例、风险提示、总结&lt;/li&gt;
-&lt;li&gt;找出重复选题（标题不同但内容类似）&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;软件接入笔记&lt;/strong&gt;。把官方文档的步骤和作者实际遇到的限制分开写。标出版本、操作入口和能验证结果的现象。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;产品对比&lt;/strong&gt;。写明用什么任务比较、哪些条件下建议会改变。没有测过的数据留空。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;截图与引用&lt;/strong&gt;。逐项确认来源和使用权限，说明截图里哪些细节值得注意。只加来源链接无法代替分析。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;日记和随笔&lt;/strong&gt;。保留作者自己的观察，无需套用技术教程的验收表。&lt;/li&gt;
 &lt;/ul&gt;
-&lt;h3&gt;2.2 架构层&lt;/h3&gt;
-&lt;ul&gt;
-&lt;li&gt;导航是否包含：首页、归档、关于、隐私政策&lt;/li&gt;
-&lt;li&gt;是否有明确作者信息与联系方式&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;robots.txt&lt;/code&gt;、&lt;code&gt;sitemap.xml&lt;/code&gt;、&lt;code&gt;ads.txt&lt;/code&gt; 是否可访问&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h3&gt;2.3 体验层&lt;/h3&gt;
-&lt;ul&gt;
-&lt;li&gt;移动端阅读是否顺畅&lt;/li&gt;
-&lt;li&gt;首屏是否被广告或弹层干扰&lt;/li&gt;
-&lt;li&gt;页面是否有明显失效链接/失效图片&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h2&gt;3. 内容整改：从“泛介绍”升级为“可执行指南”（第 4-20 天）&lt;/h2&gt;
-&lt;p&gt;整改优先级建议：&lt;/p&gt;
-&lt;ol&gt;
-&lt;li&gt;先改历史流量高页面（ROI 最高）&lt;/li&gt;
-&lt;li&gt;再改字数低、信息密度低的页面&lt;/li&gt;
-&lt;li&gt;最后补新文，形成主题集群&lt;/li&gt;
-&lt;/ol&gt;
-&lt;h3&gt;3.1 高价值文章的统一结构&lt;/h3&gt;
-&lt;p&gt;可以直接套这个模板：&lt;/p&gt;
-&lt;ol&gt;
-&lt;li&gt;背景和问题边界（这篇文解决什么，不解决什么）&lt;/li&gt;
-&lt;li&gt;前置条件（环境、版本、依赖）&lt;/li&gt;
-&lt;li&gt;分步实操（每步给命令或截图）&lt;/li&gt;
-&lt;li&gt;常见错误与排查（至少 3 个）&lt;/li&gt;
-&lt;li&gt;安全与合规提示&lt;/li&gt;
-&lt;li&gt;总结与后续延伸&lt;/li&gt;
-&lt;/ol&gt;
-&lt;h3&gt;3.2 提升原创度的方法&lt;/h3&gt;
-&lt;ul&gt;
-&lt;li&gt;加入真实项目中的决策理由，而不只是“怎么做”&lt;/li&gt;
-&lt;li&gt;记录失败案例和取舍过程&lt;/li&gt;
-&lt;li&gt;给出你自己的参数基线和验证结果&lt;/li&gt;
-&lt;/ul&gt;
-&lt;p&gt;这些内容是模板站和采集站最难复制的部分，也是“价值信号”的核心。&lt;/p&gt;
-&lt;h2&gt;4. 新增内容策略：少而精，不追灌水（第 10-25 天）&lt;/h2&gt;
-&lt;p&gt;建议采用“主题集群”思路，而不是随机发文：&lt;/p&gt;
-&lt;p&gt;示例（技术博客）：&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;集群 A：静态站点性能优化&lt;/li&gt;
-&lt;li&gt;集群 B：Linux 运维安全基线&lt;/li&gt;
-&lt;li&gt;集群 C：开发效率与自动化&lt;/li&gt;
-&lt;/ul&gt;
-&lt;p&gt;每个集群至少 3 篇：&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;入门概览（地图文）&lt;/li&gt;
-&lt;li&gt;实操教程（步骤文）&lt;/li&gt;
-&lt;li&gt;问题排查（FAQ 文）&lt;/li&gt;
-&lt;/ul&gt;
-&lt;p&gt;这样站点的专业定位会更清晰，广告系统也更容易识别内容主题。&lt;/p&gt;
-&lt;h2&gt;5. 合规清理：哪些内容要删或重写&lt;/h2&gt;
-&lt;p&gt;对于个人技术博客，建议清理这几类内容：&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;只有几百字的“泛泛介绍”且无任何实操细节&lt;/li&gt;
-&lt;li&gt;过时严重且命令不可用的旧教程&lt;/li&gt;
-&lt;li&gt;标题党或夸大收益、引导误解的页面&lt;/li&gt;
-&lt;li&gt;未经授权搬运内容&lt;/li&gt;
-&lt;/ul&gt;
-&lt;p&gt;处理方式：&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;可修复：补实操和版本说明后保留&lt;/li&gt;
-&lt;li&gt;不可修复：删除并做 301 重定向或归档说明&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h2&gt;6. 复审前的最低可交付标准（第 21-27 天）&lt;/h2&gt;
-&lt;p&gt;建议至少满足：&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;站内高质量原创文 &amp;gt;= 20 篇（优先深度，不要凑数）&lt;/li&gt;
-&lt;li&gt;近 30 天有稳定更新（例如每周 2 篇）&lt;/li&gt;
-&lt;li&gt;重要页面完整可访问（About/Privacy/Contact/ads.txt）&lt;/li&gt;
-&lt;li&gt;无明显违规或高风险内容&lt;/li&gt;
-&lt;li&gt;移动端可读性正常&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h2&gt;7. 复审节奏与预期（第 28-30 天）&lt;/h2&gt;
-&lt;ul&gt;
-&lt;li&gt;完成整改后再提交复审，不要频繁秒投。&lt;/li&gt;
-&lt;li&gt;每次复审之间至少留出一段稳定观察期。&lt;/li&gt;
-&lt;li&gt;记录每次改动清单，便于定位有效动作。&lt;/li&gt;
-&lt;/ul&gt;
-&lt;p&gt;复审不是抽奖，核心是站点整体质量是否显著改善。&lt;/p&gt;
-&lt;h2&gt;8. 给独立博客的最后建议&lt;/h2&gt;
-&lt;p&gt;AdSense 的“低价值内容”本质上是一个信号：
-你的网站在“可读性、专业度、可信度”三个维度还不够强。&lt;/p&gt;
-&lt;p&gt;真正有效的策略不是“多发”，而是“发有复用价值、可执行、可验证的内容”。&lt;/p&gt;
-&lt;p&gt;当你持续做这件事，广告通过只是副产品。&lt;/p&gt;
-&lt;h2&gt;延伸阅读&lt;/h2&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;a href=&quot;/posts/jekyll-content-quality-checklist/&quot;&gt;Jekyll 发布前内容质量自检模板&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href=&quot;/posts/static-blog-content-cluster-strategy/&quot;&gt;静态博客内容集群策略&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href=&quot;/posts/jekyll-seo-technical-optimization/&quot;&gt;Jekyll SEO 技术优化清单&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;
+&lt;h2&gt;第 16 到 25 天，检查读者实际打开的版本&lt;/h2&gt;
+&lt;p&gt;本站有两个可访问的域名。以前页面用了相对的规范链接，同一段标记在两个域名上解析出了不同的主地址。现在的设计是保留两个访问入口，统一声明 GitHub Pages 为主地址。对照方法写在&lt;a href=&quot;/posts/static-site-technical-seo-crawlability-checklist/&quot;&gt;双域名核验记录&lt;/a&gt;里。&lt;/p&gt;
+&lt;p&gt;广告范围也要逐页核对。检查首页、普通文章和允许加载广告的文章，再从允许页点到普通文章。只看首屏源码容易漏掉无刷新导航留下的脚本。&lt;/p&gt;
+&lt;h2&gt;第 26 到 30 天，决定是否申请复审&lt;/h2&gt;
+&lt;p&gt;提交前打开已经发布的版本，抽查最依赖外部材料的文章，比较原始资料和正文。删去转述的部分以后，读者还能拿走一份可运行的示例、一个可以验证的判断，或者一段有依据的评论吗？如果答案仍然含糊，这篇文章还需要编辑。&lt;/p&gt;
+&lt;p&gt;Google 说明会&lt;a href=&quot;https://support.google.com/adsense/answer/7584263?hl=zh-Hans&quot;&gt;审核整个网站&lt;/a&gt;。即使某篇文章不加载广告，也要处理其内容和授权问题。保留变更前后的例子，等线上版本确认无误再提交。&lt;/p&gt;
 </content:encoded></item><item><title>Jekyll 博客内容质量清单：发布前 15 分钟自检模板</title><link>https://czy13724.github.io/posts/jekyll-content-quality-checklist/</link><guid isPermaLink="true">https://czy13724.github.io/posts/jekyll-content-quality-checklist/</guid><description>把“写完就发”升级为“可复用资产”：覆盖可读性、SEO、可信度和合规</description><pubDate>Sun, 09 Mar 2025 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;技术博客最常见的问题不是不会写，而是“写完就发，发完就沉底”。
 要让文章长期带来搜索流量、读者收藏和广告价值，你需要一套发布前自检流程。&lt;/p&gt;
 &lt;p&gt;这篇文章给你一份可以直接照抄的 15 分钟检查清单，适用于 Jekyll 站点。&lt;/p&gt;

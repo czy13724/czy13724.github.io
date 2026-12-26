@@ -5,118 +5,97 @@
   <link href="https://czy13724.github.io/" rel="alternate" type="text/html"/>
   <link href="https://czy13724.github.io/atom.xml" rel="self" type="application/atom+xml"/>
   <id>https://czy13724.github.io/</id>
-  <updated>2026-12-07T07:16:17.706Z</updated>
+  <updated>2026-12-26T08:54:50.918Z</updated>
   <entry>
     <title>静态站技术 SEO 与可抓取性核验手册：从状态码、规范链接到结构化数据</title>
     <link href="https://czy13724.github.io/posts/static-site-technical-seo-crawlability-checklist/" rel="alternate" type="text/html"/>
     <id>https://czy13724.github.io/posts/static-site-technical-seo-crawlability-checklist/</id>
     <published>2026-11-25T00:00:00.000Z</published>
-    <updated>2026-11-25T00:00:00.000Z</updated>
-    <summary>一份可直接执行的静态网站技术 SEO 与 AdSense 审核自检 SOP：覆盖重定向链、robots/sitemap 一致性、canonical、Feed 合法性与死链扫描。</summary>
-    <content type="html"><![CDATA[<h2>复盘背景</h2>
-<p>写博客最容易被忽视的一件事是：你以为文章写完推上去就结束了，但对搜索引擎和 AdSense 审核爬虫来说，它们看到的首先是一张由 <strong>HTTP 状态码、重定向链、robots.txt、sitemap、canonical 与 HTML 语义标签</strong> 构成的技术信号网。</p>
-<p>只要其中任何一个环节打架——比如提交审核的是 A 域名，结果线上 301/308 连跳到 B 域名；或者 <code>sitemap</code> 里收录了被重定向到 <code>404</code> 的功能页；再或者文章里的内链还是迁移前的旧路径——爬虫就会毫不留情地给出“链接到不存在的内容”或“重定向至误导性网页”的判定。</p>
-<p>这份核验手册把每次重大改版或提交审核前必查的技术细节收敛为 5 个可执行的检查步骤。</p>
-<h2>前置条件与输入参数</h2>
-<ul>
-<li><strong>检查工具</strong>：<code>curl</code>、Python 3.10+。</li>
-<li><strong>目标站点</strong>：已部署在线上或本地预览的静态站点（示例域名 <code>https://blog.example.com</code>）。</li>
-</ul>
-<h2>操作步骤（SOP）</h2>
-<h3>1. 核验入口域名重定向链（严禁超过 1 跳且不能跨域漂移）</h3>
-<pre><code>curl -sSI -L --max-redirs 5 https://blog.example.com/ | grep -iE "^(HTTP/|location:)"
-curl -sSI http://blog.example.com/ | grep -iE "^(HTTP/|location:)"
+    <updated>2026-12-26T00:00:00.000Z</updated>
+    <summary>以 Levi Blog 的两个域名为例，复现同一篇文章出现两个规范网址的原因，分别检查 HTML、站点地图、订阅源与浏览器请求。</summary>
+    <content type="html"><![CDATA[<p>同一份 HTML，中间一个字都不用改，就能给搜索引擎报出两个不同的网址。关键在于页面是从哪个域名打开的。</p>
+<p>2026 年 12 月 26 日，本站抽查了这篇文章和<a href="/posts/astro-static-assets-404-debugging/">图片 404 排查</a>。对每一篇，分别取两个域名下的 <code>.markdown-content</code> 文本，去掉首尾空白再逐字比较。两组文字都相同。下表记录的是<strong>调整前</strong>的响应，便于以后复查。</p>
+<table>
+<thead>
+<tr>
+<th>检查项</th>
+<th>czy13724.github.io</th>
+<th>www.levifree.com</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>两篇文章的响应</td>
+<td>均为 200</td>
+<td>均为 200</td>
+</tr>
+<tr>
+<td>浏览器解析后的 canonical 主机名</td>
+<td>czy13724.github.io</td>
+<td>www.levifree.com</td>
+</tr>
+<tr>
+<td>站点地图中 47 篇文章的主机名</td>
+<td>czy13724.github.io</td>
+<td>czy13724.github.io</td>
+</tr>
+<tr>
+<td>两篇文章的初始 HTML</td>
+<td>各含一个直接加载的广告脚本</td>
+<td>各含一个直接加载的广告脚本</td>
+</tr>
+</tbody>
+</table>
+<h2>先看浏览器把链接解析成什么</h2>
+<p>当时页面里写的是 <code>href="/posts/static-site-technical-seo-crawlability-checklist/"</code>。用文本比较工具检查两份源码，这一行完全相同。但浏览器会把当前域名补到路径前面。可以在任一文章页的浏览器控制台运行下面几行。</p>
+<pre><code>const canonical = document.querySelector('link[rel="canonical"]');
+console.table({
+  address: location.href,
+  attribute: canonical.getAttribute("href"),
+  resolved: canonical.href,
+  og: document.querySelector('meta[property="og:url"]')?.content
+});
 </code></pre>
-<p>标准健康状态：</p>
-<ul>
-<li><code>https://blog.example.com/</code> 直接返回 <code>HTTP/2 200</code>（0 跳转）；</li>
-<li><code>http://blog.example.com/</code> 单跳 <code>301</code>/<code>308</code> 到 <code>https://blog.example.com/</code>；</li>
-<li>如果同时存在 <code>www</code> 与根域名，只能保留<strong>单跳</strong>向规范主域的跳转，切忌出现“平台 A 跳根域 $\rightarrow$ 平台 B 跳 <code>www</code>”的多跳链路。</li>
-</ul>
-<h3>2. 对齐 <code>robots.txt</code>、<code>sitemap</code> 与 <code>404.html</code> 索引边界</h3>
-<p>抓下来对比三者是否自相矛盾：</p>
-<pre><code>curl -sS https://blog.example.com/robots.txt
-curl -sS https://blog.example.com/sitemap-index.xml
-curl -sS https://blog.example.com/non-existent-probe-url/ | grep -i "robots"
+<p><code>attribute</code> 显示写进 HTML 的值，<code>resolved</code> 显示解析后的完整地址。切换域名后再运行一次，如果两次的 <code>resolved</code> 不同，就要看两个域名究竟是独立出版，还是同一份文章的两个访问入口。</p>
+<h2>本站保留两个入口，只指定一个主地址</h2>
+<p>为了让读者仍能打开收藏的旧链接，本站保留两个域名的访问。文章、站点地图和订阅源统一使用 <code>https://czy13724.github.io/</code> 作为主地址。站内导航仍可使用根相对路径，这样从副站打开下一篇文章时，地址栏会继续保留副站域名。</p>
+<p>Astro 项目在 <code>site</code> 中配置主地址后，布局可以直接用它拼出完整的规范网址。</p>
+<pre><code>&lt;link rel="canonical" href={new URL(Astro.url.pathname, Astro.site).href} /&gt;
 </code></pre>
-<p>核验规则：</p>
+<p>这样，即使从副站访问本页，或者来自带 <code>?ref=…</code> 的分享链接，规范网址也应当是 <code>https://czy13724.github.io/posts/static-site-technical-seo-crawlability-checklist/</code>。这个标签不会让浏览器跳转。<a href="https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls?hl=zh-cn">Google 搜索中心</a>说明了规范网址和站点地图各自的作用，最终收录哪个地址仍由搜索引擎决定。</p>
+<h2>别漏查站点地图和订阅源</h2>
+<p>只对比文章还不够。如果构建时分两次传入不同站点地址，或者代理把响应中的域名全部替换，页面与 XML 文件可能给出不同的地址。下面的脚本可以对构建后的文件做一次独立检查，在项目根目录运行即可。</p>
+<pre><code>python3 - &lt;&lt;'PY'
+from pathlib import Path
+from urllib.parse import urlsplit
+from xml.etree import ElementTree as ET
+
+root = Path("dist")
+origin = "https://czy13724.github.io"
+for name, selector in [
+    ("sitemap-0.xml", ".//{*}url/{*}loc"),
+    ("rss.xml", ".//item/link"),
+    ("atom.xml", ".//{*}entry/{*}link"),
+]:
+    nodes = ET.parse(root / name).findall(selector)
+    urls = [node.get("href") or node.text for node in nodes]
+    posts = {u for u in urls if urlsplit(u).path.startswith("/posts/")}
+    if not posts or any(not u.startswith(origin + "/") for u in posts):
+        raise SystemExit(f"{name} 文章地址异常")
+    print(name, len(posts), "篇文章")
+PY
+</code></pre>
+<p>这里有意区分了 RSS 的链接文本和 Atom 的 <code>href</code> 属性。本站这次构建三个文件各有 47 个不同的文章网址。若你的 Feed 只提供最近十篇，数量不同可以是预期行为，还要看链接指向哪里。</p>
+<h2>判断广告是否真的加载</h2>
+<p>旧版文章建议用 <code>grep -c</code> 搜索 <code>adsbygoogle.js</code>。这在技术博客上很容易误判。读者正在看的这一段就包含该字符串，全文搜索会把说明文字算进去。还有一种情况是页面包含加载逻辑，但当前域名没有触发它。</p>
+<p>测试时打开浏览器的网络面板，筛选 <code>adsbygoogle.js</code>，每次切换前清空记录。本站的预期行为如下。</p>
 <ol>
-<li><code>robots.txt</code> 不应屏蔽正文目录（如 <code>/posts/</code>、<code>/assets/</code>、<code>_astro/</code>），但要精确 <code>Disallow</code> 已关闭或纯接口路由（如 <code>/api/</code> 及已下线功能页）；</li>
-<li><code>sitemap</code> 中<strong>绝对不能出现</strong> <code>/404</code>、已关闭页面或带 <code>noindex</code> 的 URL；</li>
-<li><code>404.html</code> 必须包含 <code>&lt;meta name="robots" content="noindex, nofollow" /&gt;</code>，且不要把“返回首页”做成软重定向或隐藏外链。</li>
+<li>从主站首页进入本文，首页不请求，本文请求一次。</li>
+<li>从本文点进<a href="/posts/adsense-low-value-content-recovery/">内容整改清单</a>，目标文章不请求，旧页面的广告脚本也不应保留。</li>
+<li>在副站直接打开本文，正文照常显示，不请求广告脚本。</li>
 </ol>
-<h3>3. 检验 <code>&lt;link rel="canonical"&gt;</code>、OG 标签与 XML Feed 合法性</h3>
-<pre><code># 检查首页和任意文章页的 canonical 与 OG 标签
-curl -sS https://blog.example.com/ | grep -iE '&lt;link rel="canonical"|&lt;meta property="og:|application/ld\+json'
-
-# 用 Python 标准库直接解析 rss.xml 与 atom.xml，确保无未转义字符报错
-python3 - &lt;&lt;'EOF'
-import urllib.request
-import xml.etree.ElementTree as ET
-
-for path in ["/rss.xml", "/atom.xml"]:
-    data = urllib.request.urlopen("https://blog.example.com" + path, timeout=10).read()
-    ET.fromstring(data)
-    print(f"OK: {path} valid XML ({len(data)} bytes)")
-EOF
-</code></pre>
-<p>如果网站同时需要兼容反代域名，<code>&lt;link rel="canonical"&gt;</code> 使用根相对路径（如 <code>/posts/example/</code>）能避免在反代站上指向源站域名。</p>
-<h3>4. 审计 HTML 语义地标与站内导航链接有效性</h3>
-<p>检查核心模板是否正确使用 <code>&lt;header&gt;</code>、<code>&lt;nav&gt;</code>、<code>&lt;main&gt;</code>、<code>&lt;aside&gt;</code>、<code>&lt;footer&gt;</code> 语义标签，并消灭以下 4 类高危导航模式：</p>
-<ul>
-<li><code>href="#"</code> 或 <code>href="javascript:void(0)"</code> 的伪链接（未绑事件或无法回退时直接变成死交互）；</li>
-<li>本应作为静态展示卡片却外包空 <code>&lt;a href=""&gt;</code> 标签；</li>
-<li>通过无刷新路由（如 Swup）跳转后，未在纯功能页/协议页卸载广告脚本；</li>
-<li>迁移后残留的旧格式内链。</li>
-</ul>
-<h3>5. AdSense 导航与文件可达性专项核验</h3>
-<pre><code># 1. ads.txt 必须直接返回 200 且内容格式正确
-curl -sS -w "\nHTTP=%{http_code}\n" https://blog.example.com/ads.txt
-
-# 2. 检查非内容页（404 / 隐私政策 / 归档 / 友链）是否已隔离广告脚本
-for p in "/404.html" "/privacy/" "/archive/" "/friends/"; do
-  count=$(curl -sS "https://blog.example.com${p}" | grep -c "adsbygoogle.js" || true)
-  echo "$p -&gt; adsbygoogle count: $count"
-done
-</code></pre>
-<p>预期结果：所有非内容页与纯导航页 <code>adsbygoogle.js</code> 出现次数均为 <code>0</code>，而首页与正文页正常加载。</p>
-<h2>真实踩坑复盘与排查记录</h2>
-<ol>
-<li>
-<p><strong>现象：<code>sitemap.xml</code> 过滤器漏掉或误杀文章</strong></p>
-<ul>
-<li><strong>定位</strong>：使用了宽松的 <code>page.includes("/projects")</code> 字符串包含匹配，一旦某篇技术文章的 slug 里恰巧包含该词就会被误删；而 <code>/404</code> 却因为不在排除列表里被收录进了索引。</li>
-<li><strong>解决</strong>：先用 <code>new URL(page).pathname</code> 提取规范路径，再按精确前缀 <code>pathname === route || pathname.startsWith(route)</code> 匹配，并显式排除 <code>/404</code>。</li>
-</ul>
-</li>
-<li>
-<p><strong>现象：RSS 阅读器订阅 <code>atom.xml</code> 报语法错误</strong></p>
-<ul>
-<li><strong>定位</strong>：手工模板拼接 XML 字符串时，某篇文章标题里出现了 <code>&amp;</code> 符号（如 <code>A &amp; B</code>），未做 <code>&amp;amp;</code> 转义。</li>
-<li><strong>解决</strong>：对 <code>&lt;title&gt;</code>、<code>&lt;subtitle&gt;</code>、<code>&lt;summary&gt;</code>、<code>&lt;name&gt;</code> 及属性字段全部经过 XML 实体转义，并在 CI 构建后强制跑一遍 <code>xml.etree.ElementTree</code> 解析校验。</li>
-</ul>
-</li>
-<li>
-<p><strong>现象：旧功能页关闭后仍然被搜索引擎抓取并报“重定向错误”</strong></p>
-<ul>
-<li><strong>定位</strong>：静态框架下给关闭的页面写了 <code>return Astro.redirect("/404/")</code>，静态构建后实际上在 <code>dist/</code> 生成了一个返回 HTTP 200 的 <code>&lt;meta http-equiv="refresh" content="0;url=/404/"&gt;</code> 软跳转页面。</li>
-<li><strong>解决</strong>：动态子路由在 <code>getStaticPaths()</code> 中直接返回空数组不产出文件，同时在 <code>robots.txt</code> 与 <code>sitemap</code> 中彻底剔除对应路由。</li>
-</ul>
-</li>
-</ol>
-<h2>验收清单</h2>
-<ul>
-<li>[ ] 主域名单跳可达（HTTP $\rightarrow$ HTTPS 一跳，HTTPS 直出 <code>200</code>），无跨域名 301/308 跳转链；</li>
-<li>[ ] <code>ads.txt</code> 与 <code>robots.txt</code> 直接返回 <code>200</code>，规则与线上启用的页面完全一致；</li>
-<li>[ ] <code>rss.xml</code>、<code>atom.xml</code> 与 <code>sitemap-index.xml</code> 全部通过 XML 解析且不含 <code>/404</code>；</li>
-<li>[ ] 站内文章与页面无 <code>404</code> 内链、<code>javascript:void(0)</code> 死交互或伪装导航广告位。</li>
-</ul>
-<h2>延伸阅读</h2>
-<ul>
-<li><a href="/posts/adsense-low-value-content-recovery/">AdSense 低价值内容恢复实战：个人技术博客 30 天优化清单</a></li>
-<li><a href="/posts/static-blog-content-cluster-strategy/">技术博客内容集群怎么做：用现有文章建立读者能走通的阅读路径</a></li>
-<li><a href="/posts/static-site-reverse-proxy-domain-rewrite-guide/">静态博客反向代理与域名替换实战：Nginx 与 Cloudflare Workers 零重定向回环方案</a></li>
-</ul>
+<p>测试时要留意浏览器扩展是否拦截了请求。所有权验证用的 <code>meta</code> 标签可以在无广告页面上保留。页面请求行为与原创性是两项独立检查，技术验收通过后，还要依据<a href="https://support.google.com/publisherpolicies/answer/11190248?hl=zh-Hans">复制内容政策</a>核对文章本身。</p>
+<p>关于不同部署方式的取舍，可继续看<a href="/posts/static-site-reverse-proxy-domain-rewrite-guide/">静态博客反向代理与域名替换</a>。</p>
 ]]></content>
     <author>
       <name>Levi</name>
@@ -305,131 +284,86 @@ echo | openssl s_client -servername app.example.com -connect app.example.com:443
     <link href="https://czy13724.github.io/posts/astro-ci-prelaunch-verification-pipeline/" rel="alternate" type="text/html"/>
     <id>https://czy13724.github.io/posts/astro-ci-prelaunch-verification-pipeline/</id>
     <published>2026-11-23T00:00:00.000Z</published>
-    <updated>2026-11-23T00:00:00.000Z</updated>
-    <summary>构建完整的 Astro 静态站上线前质量门禁：整合 TypeScript、Biome、Pagefind 以及针对 dist/ 产物的死链、XML、无刷新隔离断言脚本。</summary>
-    <content type="html"><![CDATA[<h2>复盘背景</h2>
-<p>写完文章、本地 <code>pnpm dev</code> 能打开页面，远远不等于站点可以放心上线。我们在一次全站合规审计中发现好几个“开发模式看不出、上线后立刻暴雷”的问题：</p>
-<ul>
-<li>从旧博客迁过来的 14 篇文章里藏着 43 个旧日期格式的站内死链，Astro 静态构建并不会对 Markdown 正文里的绝对路径报错；</li>
-<li>某个已经关闭的示例功能页（如相册子路由）依然会在 <code>dist/</code> 下产出带 <code>&lt;meta refresh&gt;</code> 的空壳 HTML；</li>
-<li>启用了 Swup 无刷新过渡后，用户从首页点进 <code>/privacy/</code> 或 <code>/404</code> 时，<code>&lt;head&gt;</code> 里已经加载的第三方广告脚本并不会自动销毁；</li>
-<li>Atom Feed 自己拼字符串时忘了转义 <code>&amp;</code>，导致某些标题直接让 XML 解析失败。</li>
-</ul>
-<p>把这些教训全部固化成一条<strong>单命令本地验证 + CI 自动化质量门禁</strong>，在合并发布前直接把缺陷拦截在 <code>dist/</code> 阶段。</p>
-<h2>前置条件与输入参数</h2>
-<ul>
-<li><strong>工程环境</strong>：Node.js 20+、<code>pnpm</code> 9+、Python 3.10+（用于构建产物断言脚本）。</li>
-<li><strong>项目工具链</strong>：<code>tsc</code>（类型检查）、<code>@biomejs/biome</code>（Lint/格式检查）、<code>astro build</code>、<code>pagefind</code>。</li>
-</ul>
-<h2>操作步骤（SOP）</h2>
-<h3>1. 跑通静态类型、规范检查与单元测试</h3>
-<p>在进入构建前，先把代码层的低级错误清理干净：</p>
-<pre><code>pnpm run type-check &amp;&amp; pnpm exec biome check ./src &amp;&amp; node --test tests/*.mjs
-</code></pre>
-<h3>2. 执行全量静态构建与 Pagefind 索引</h3>
-<pre><code>pnpm run build
-</code></pre>
-<p>确认输出包含完整的静态路由构建与 <code>pagefind</code> 索引统计（总索引页面数与词条数，避免误把纯跳转占位页灌入搜索索引）。</p>
-<h3>3. 编写 <code>dist/</code> 产物回归断言脚本（<code>scripts/verify-dist.py</code>）</h3>
-<p>构建成功只代表编译没挂，还需要对 <code>dist/</code> 产物做结构和合规断言：</p>
-<pre><code>#!/usr/bin/env python3
-import os
-import re
-import sys
-import xml.etree.ElementTree as ET
-from pathlib import Path
+    <updated>2026-12-26T00:00:00.000Z</updated>
+    <summary>两张已关闭的页面让旧检查报错，一个真正失效的文章链接却能通过。用本站构建目录演示如何分开检查页面、链接、图片与广告入口。</summary>
+    <content type="html"><![CDATA[<p>旧版示例会在本站的正常构建上报错。它先把设备页和友链页列进“禁止投放广告”的清单，再要求清单里的文件必须存在。本站恰好关闭了这两页，构建完成后会清理它们的输出目录。</p>
+<p>另一处问题更隐蔽。原脚本只找形如 <code>/2024/08/20/…</code> 的旧链接。如果把文章路径错写成 <code>/posts/non-existent/</code>，正则根本匹配不到。这样一来，主动下线的页面会被报错，读者真正点不开的链接却被放过了。</p>
+<h2>先把要检查的对象分开</h2>
+<table>
+<thead>
+<tr>
+<th>对象</th>
+<th>本站的判断方式</th>
+<th>出现异常时先看哪里</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>首页、归档、隐私页、404</td>
+<td>构建后必须存在，404 还应有 <code>noindex</code></td>
+<td>页面路由与实际输出文件名</td>
+</tr>
+<tr>
+<td>关闭的设备页、友链页</td>
+<td>不要求生成占位文件</td>
+<td>功能开关和站点地图</td>
+</tr>
+<tr>
+<td>正文里的跨文章链接</td>
+<td>从链接计算目标文件，逐个检查</td>
+<td>文章路径及迁移后的旧地址</td>
+</tr>
+<tr>
+<td>站内图片</td>
+<td>根据当前页解析 <code>img[src]</code></td>
+<td>引用位置与构建目录</td>
+</tr>
+<tr>
+<td>广告</td>
+<td>对比所有页面的加载入口和允许列表</td>
+<td>布局、域名条件和浏览器实际请求</td>
+</tr>
+</tbody>
+</table>
+<p>检查时还有一个容易忽略的文件。<code>public/pio/live2d-host.html</code> 是主题自带的独立组件，不使用博客布局。本站这次构建的 63 份 HTML 中，只有 62 份属于博客页面。给所有 HTML 强制套同一套页头规则会多报一个错误。</p>
+<h2>从文章链接还原目标文件</h2>
+<p>以这篇文章链接到<a href="/posts/astro-static-assets-404-debugging/">图片 404 排查</a>为例。文章中的链接可能带有锚点，文件系统里不会有名叫 <code>#section</code> 的后缀。另一个容易出错的地方是目录形式的网址和磁盘里的 <code>index.html</code>。</p>
+<p>在项目根目录完成构建后，可以单独运行下面的检查。它使用仓库现有的 <code>node-html-parser</code>，只处理正文中指向本站其他文章的链接。</p>
+<pre><code>node --input-type=module &lt;&lt;'JS'
+import { existsSync, readFileSync } from "node:fs";
+import { parse } from "node-html-parser";
 
-DIST = Path("dist")
-DISALLOWED_AD_PAGES = [
-    "404.html",
-    "privacy/index.html",
-    "devices/index.html",
-    "archive/index.html",
-    "friends/index.html",
-    "rss/index.html",
-    "atom/index.html",
-]
-
-def main() -&gt; int:
-    # 1. 校验 404 页面存在且带有 noindex
-    page_404 = (DIST / "404.html").read_text(encoding="utf-8")
-    assert "noindex, nofollow" in page_404, "404.html 缺少 noindex, nofollow"
-
-    # 2. 校验非文章/纯导航页不加载广告脚本
-    for rel in DISALLOWED_AD_PAGES:
-        target = DIST / rel
-        assert target.exists(), f"缺少关键页面: {rel}"
-        html = target.read_text(encoding="utf-8")
-        assert "adsbygoogle.js" not in html, f"广告脚本泄漏到了禁用页面: {rel}"
-
-    # 3. 校验首页具备规范链接（根相对）及语义化地标
-    index_html = (DIST / "index.html").read_text(encoding="utf-8")
-    for required in ['&lt;link rel="canonical" href="/"&gt;', '&lt;header id="navbar"', '&lt;nav id="navbar-links-container"', "&lt;footer", "&lt;aside"]:
-        assert required in index_html, f"首页缺少必要结构: {required}"
-
-    # 4. 扫描所有文章页是否存在旧版 /YYYY/MM/DD/ 死链与未闭合代码块残留
-    for html_file in (DIST / "posts").rglob("*.html"):
-        text = html_file.read_text(encoding="utf-8", errors="ignore")
-        assert not re.search(r'href="/202[0-9]/\d{2}/\d{2}/', text), f"发现旧日期格式死链: {html_file}"
-
-    # 5. 校验 XML Feed 语法合法性
-    for feed in ["rss.xml", "atom.xml"]:
-        ET.parse(DIST / feed)
-
-    # 6. 校验 sitemap 不包含 404
-    for sm in DIST.glob("sitemap*.xml"):
-        sm_text = sm.read_text(encoding="utf-8")
-        assert "/404" not in sm_text, f"Sitemap 误收录了 404: {sm}"
-
-    print("ALL DIST VERIFICATION CHECKS PASSED.")
-    return 0
-
-if __name__ == "__main__":
-    sys.exit(main())
-</code></pre>
-<h3>4. 在 <code>package.json</code> 与 GitHub Actions 中串联执行</h3>
-<p>在 <code>package.json</code> 中增加统一验收命令：</p>
-<pre><code>{
-  "scripts": {
-    "verify": "pnpm run type-check &amp;&amp; pnpm exec biome check ./src &amp;&amp; node --test tests/*.mjs &amp;&amp; pnpm run build &amp;&amp; python3 scripts/verify-dist.py"
-  }
+const path = "/posts/astro-ci-prelaunch-verification-pipeline/";
+const page = new URL(path, "https://czy13724.github.io");
+const html = readFileSync("dist" + path + "index.html", "utf8");
+const body = parse(html).querySelector(".markdown-content");
+for (const a of body.querySelectorAll("a[href]")) {
+  const url = new URL(a.getAttribute("href"), page);
+  if (url.origin !== page.origin || !url.pathname.startsWith("/posts/")) continue;
+  if (url.pathname === path) continue;
+  const target = decodeURIComponent(url.pathname).replace(/\/$/, "");
+  const file = "dist" + target + "/index.html";
+  if (!existsSync(file)) throw new Error("找不到 " + file);
+  console.log("找到", file);
 }
+JS
 </code></pre>
-<p>并在 CI 工作流中直接运行 <code>pnpm run verify</code>，任何一项断言失败立即阻断合并和部署。</p>
-<h2>真实踩坑复盘与排查记录</h2>
-<ol>
-<li>
-<p><strong>现象：Swup 切换进入隐私页时，<code>&lt;head&gt;</code> 里注入的第三方广告脚本还在工作</strong></p>
-<ul>
-<li><strong>定位</strong>：Swup 的默认行为只替换 <code>&lt;main&gt;</code> 容器，不会卸载第一次加载文章页时已经执行过的 <code>&lt;head&gt;</code> 脚本。</li>
-<li><strong>解决</strong>：抽离统一的禁用路径判断函数 <code>isAdDisallowedPath()</code>，并在导航菜单、移动端抽屉、分类条和页脚中指向禁用页的 <code>&lt;a&gt;</code> 标签上自动追加 <code>data-no-swup</code> 属性，强制浏览器发起完整页面切换以清空上下文。</li>
-</ul>
-</li>
-<li>
-<p><strong>现象：页脚的 RSS/Atom 链接在特定页面点击毫无反应</strong></p>
-<ul>
-<li><strong>定位</strong>：模板中写了 <code>onclick="event.preventDefault(); navigateToPage(...)"</code>，但 <code>navigateToPage</code> 是模块化函数，并没有挂载到全局 <code>window</code> 上，点击即报错。</li>
-<li><strong>解决</strong>：删除内联 <code>onclick</code>，直接使用标准 <code>href</code> 配合 <code>data-no-swup</code>，并在 <code>verify-dist.py</code> 中禁止构建产物出现 <code>navigateToPage(</code> 内联调用。</li>
-</ul>
-</li>
-<li>
-<p><strong>现象：本地用 Markdown 写的跨文章链接在 <code>astro build</code> 时全部悄悄通过</strong></p>
-<ul>
-<li><strong>定位</strong>：Astro 不会把 Markdown 正文中的 <code>/2024/08/20/xxx/</code> 字符串当成模块导入，即使目标路由 404 也不会触发构建失败。</li>
-<li><strong>解决</strong>：在验收脚本中增加站内链接存在性正则扫描，要求所有 <code>/posts/&lt;slug&gt;/</code> 必须能在 <code>dist/posts/&lt;slug&gt;/index.html</code> 中找到实体文件。</li>
-</ul>
-</li>
-</ol>
-<h2>验收清单</h2>
-<pre><code>pnpm run verify
+<p>这里用 <code>.markdown-content</code> 限定了范围。主题还会生成目录、推荐文章和上一篇按钮，混在一起统计会把主题自动添加的导航也算成作者写的链接。采用自定义永久链接的项目，需要按自己的输出规则改写 <code>target</code> 到 <code>file</code> 的映射。</p>
+<h2>做一次反向测试</h2>
+<p>在 <code>const body = …</code> 后插入下面这一行，再跑上面的命令。修改只发生在解析后的 HTML 对象里。</p>
+<pre><code>body.insertAdjacentHTML("beforeend", '&lt;a href="/posts/non-existent/#part"&gt;失效链接&lt;/a&gt;');
 </code></pre>
-<p>预期结果：命令以退出码 <code>0</code> 结束，终端打印 <code>ALL DIST VERIFICATION CHECKS PASSED.</code>；故意在一个测试文章中写入失效 <code>/posts/non-existent/</code> 链接或把广告脚本放入 <code>/privacy/</code> 时，脚本能够立刻报错并定位到具体文件。</p>
-<h2>延伸阅读</h2>
-<ul>
-<li><a href="/posts/astro-local-preview-regression-checklist/">Astro 本地预览验收清单：发布前用 15 分钟发现导航、资源与交互问题</a></li>
-<li><a href="/posts/astro-static-assets-404-debugging/">Astro 静态站图片 404 排查：从引用路径到浏览器回归的完整流程</a></li>
-<li><a href="/posts/github-actions-blog-ci-cd/">GitHub Actions 静态博客 CI/CD 实战：从提交校验到自动发布</a></li>
-</ul>
+<p>预期报错为 <code>找不到 dist/posts/non-existent/index.html</code>。如果它依然成功，先查选择器是否覆盖了正文，再查是否提前跳过了站内地址。删除这行测试代码后，正常文章应当通过。</p>
+<h2>在本地和 CI 里使用同一个入口</h2>
+<p>本站把整站检查放在 <code>scripts/verify-dist.mjs</code>，在项目根目录执行 <code>pnpm run verify</code> 会先构建、再验收。若流水线已完成构建，直接执行下面这一行即可，避免重复生成搜索索引。</p>
+<pre><code>node scripts/verify-dist.mjs
+</code></pre>
+<p>如果希望失败时停止发布，可以在现有 GitHub Actions 构建步骤之后、部署步骤之前插入这一步。</p>
+<pre><code>- name: Verify generated pages
+  run: node scripts/verify-dist.mjs
+</code></pre>
+<p>静态检查能确认哪几页包含广告加载逻辑，却看不出在另一个域名打开同一份 HTML 时会不会发起请求。测试还要覆盖从一篇文章点击到另一篇的过程。具体方法见<a href="/posts/static-site-technical-seo-crawlability-checklist/">双域名核验记录</a>。</p>
+<p>检查范围也有明确边界。图片在磁盘上存在，仍可能在线上返回错误的内容类型。链接目标文件存在，也不能证明片段标识符指向的标题存在。发布前还要用<a href="/posts/astro-local-preview-regression-checklist/">本地预览清单</a>走一遍读者实际使用的路径。</p>
 ]]></content>
     <author>
       <name>Levi</name>
@@ -441,11 +375,12 @@ if __name__ == "__main__":
     <link href="https://czy13724.github.io/posts/static-site-reverse-proxy-domain-rewrite-guide/" rel="alternate" type="text/html"/>
     <id>https://czy13724.github.io/posts/static-site-reverse-proxy-domain-rewrite-guide/</id>
     <published>2026-11-22T00:00:00.000Z</published>
-    <updated>2026-11-22T00:00:00.000Z</updated>
+    <updated>2026-12-26T00:00:00.000Z</updated>
     <summary>解决静态博客反代换域名的常见痛点：前端根相对路径解耦、Nginx/Workers 回源配置与响应改写，以及彻底消除 301/308 跨域重定向回环。</summary>
     <content type="html"><![CDATA[<h2>复盘背景</h2>
 <p>把静态博客部署在 GitHub Pages 或 Vercel 后，经常会遇到需要通过反向代理替换访问域名的场景：比如源站默认域名在部分地区访问受限，或者希望在另一套主域名下统一接入 CDN 与安全策略。</p>
-<p>直接套一层 <code>proxy_pass</code> 上去往往会立刻撞墙——<strong>访问 <code>proxy.example.com</code>，结果被源站一脚 <code>301</code>/<code>308</code> 踢回 <code>origin.example.com</code></strong>；或者页面好不容易打开了，F12 一看 <code>&lt;link rel="canonical"&gt;</code>、RSS 订阅链接、分享海报二维码和评论系统全是指向旧域名。更麻烦的是，如果同时对接了广告审核（如 AdSense）或搜索引擎，跨域多跳重定向会被直接判定为“将用户重定向至不相关或误导性的网页”。</p>
+<p>先区分两种需求。下文的配置用于<strong>把主站迁移到新域名</strong>，示例中的新主站是 <code>proxy.example.com</code>。如果只是多保留一个访问入口，不要对整个响应做域名替换，否则规范网址和广告脚本里的域名条件都会跟着改变。</p>
+<p>本站属于第二种情况。<code>www.levifree.com</code> 可以直接阅读文章，规范网址和站点地图仍指向 <code>czy13724.github.io</code>。这两种方案的区别可以通过<a href="/posts/static-site-technical-seo-crawlability-checklist/">双域名实测记录</a>核对。</p>
 <p>这篇复盘把前端解耦与反代层的两种成熟落地方案（Nginx 与 Cloudflare Workers）整理成可直接复现的 SOP。</p>
 <h2>前置条件与输入参数</h2>
 <ul>
@@ -460,11 +395,11 @@ if __name__ == "__main__":
 </ul>
 <h2>操作步骤（SOP）</h2>
 <h3>1. 前端源站先行解耦域名硬编码</h3>
-<p>在动反代配置前，先把前端项目里“写死域名”的地方改掉，能靠相对路径和运行时 <code>window.location</code> 解决的，绝对不要在构建期写死：</p>
+<p>普通导航可以跟随访问域名。用于声明文章主地址的元数据，应当始终使用选定的主站。</p>
 <ol>
-<li><strong>Canonical 与 RSS 发现标签改为根相对路径</strong>：
+<li><strong>区分规范网址与站内订阅入口</strong>
 <ul>
-<li><code>&lt;link rel="canonical" href={Astro.url.pathname} /&gt;</code></li>
+<li><code>&lt;link rel="canonical" href={new URL(Astro.url.pathname, Astro.site).href} /&gt;</code></li>
 <li><code>&lt;link rel="alternate" type="application/rss+xml" href="/rss.xml" /&gt;</code></li>
 </ul>
 </li>
@@ -614,13 +549,13 @@ for path in "/" "/ads.txt" "/robots.txt" "/sitemap-index.xml" "/rss.xml" "/atom.
   curl -sSI --max-time 6 "https://proxy.example.com${path}" | awk 'NR==1{code=$2} /^location:/{loc=$2} END{print code, loc}'
 done
 
-# 2. 检查 HTML 中 canonical 与 rss link 不泄露源站域名
+# 2. 检查规范网址是否指向选定的主站
 curl -sS https://proxy.example.com/ | grep -E '&lt;link rel="(canonical|alternate)"'
 
 # 3. 检查 sitemap / robots 中已替换为反代域名
 curl -sS https://proxy.example.com/robots.txt
 </code></pre>
-<p>预期结果：所有核心路由均直接返回 <code>200</code> 且无 <code>Location</code> 跨域跳转；HTML <code>&lt;link rel="canonical"&gt;</code> 保持根相对路径 <code>/</code>，<code>robots.txt</code> 与 <code>sitemap</code> 中的域名全部为 <code>https://proxy.example.com</code>。</p>
+<p>按本例迁移后，新主站各核心路由应直接返回 <code>200</code>，首页规范网址应为 <code>https://proxy.example.com/</code>，站点地图和 <code>robots.txt</code> 中声明的主机名也应与之相同。</p>
 <h2>延伸阅读</h2>
 <ul>
 <li><a href="/posts/nginx-502-504-troubleshooting/">Nginx 502/504 排错指南：反向代理常见故障的定位与修复</a></li>
@@ -1034,96 +969,77 @@ echo "=== [4/4] 验证完成，可安全执行推送 ==="
     <link href="https://czy13724.github.io/posts/astro-static-assets-404-debugging/" rel="alternate" type="text/html"/>
     <id>https://czy13724.github.io/posts/astro-static-assets-404-debugging/</id>
     <published>2026-04-18T00:00:00.000Z</published>
-    <updated>2026-10-28T00:00:00.000Z</updated>
-    <summary>深入解析 Astro 静态资源引用的三大底层机制；彻底解决 GitHub Pages 下划线目录拦截、Base URL 漂移与图片动态加载 404</summary>
-    <content type="html"><![CDATA[<p>在将博客从传统的 Hexo/Jekyll 迁移至现代静态站点生成器 Astro 后，很多站长遇到的第一个破坏性故障往往就是：<strong>本地运行完美无缺，推送到生产环境后，部分图片、样式甚至整个 <code>_astro/</code> 脚本目录全部返回 404</strong>。</p>
-<p>静态站资源 404 的难点在于，“源码中声明的路径”、“打包工具输出的物理路径”以及“托管平台服务器实际响应的 URL”往往存在认知偏差。如果排查时仅仅依靠“瞎猜改路径”，不仅极易引发二次故障，还会导致搜索引擎与 AdSense 审核员抓取到大面积失效破损页面。</p>
-<p>本文基于本站迁移 Astro 的真实排错记录，提供一套从底层机制到自动化验证的完整排查手册。</p>
-<hr />
-<h2>一、Astro 静态资源的两大管理管线</h2>
-<p>在定位 404 之前，必须分清 Astro 对静态资源的两条完全不同的处理管道：</p>
-<pre><code>[管线 1: 原样托管]  public/images/logo.png  ────────&gt; dist/images/logo.png (URL: /images/logo.png)
-[管线 2: 构建优化]  src/assets/banner.png   ──Vite──&gt; dist/_astro/banner.a8b1c2.webp (URL: /_astro/...)
+    <updated>2026-12-26T00:00:00.000Z</updated>
+    <summary>用本站 Git 教程的一张截图复现路径错误，再检查构建目录里的 23 张站内图片。附可直接执行的缺图测试。</summary>
+    <content type="html"><![CDATA[<p>旧版文章结尾的检查脚本有个问题。定义了 <code>missingFiles</code> 之后，下一条执行语句就打印“核验完成”。即使整张图从来没有上传，脚本也会成功。要判断检查有没有用，最简单的办法是先让它遇到一张肯定找不到的图片。</p>
+<p>这次选用<a href="/posts/git-sync-fork-upstream-guide/">同步 Fork 的教程</a>中“新建工作流”这张截图。它在仓库和浏览器里有三个不同的地址。</p>
+<table>
+<thead>
+<tr>
+<th>在哪里看</th>
+<th>实际路径</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>仓库</td>
+<td><code>public/images/posts/git-sync-fork-upstream-guide/01-create-workflow.png</code></td>
+</tr>
+<tr>
+<td>构建目录</td>
+<td><code>dist/images/posts/git-sync-fork-upstream-guide/01-create-workflow.png</code></td>
+</tr>
+<tr>
+<td>浏览器</td>
+<td><a href="/images/posts/git-sync-fork-upstream-guide/01-create-workflow.png">打开这张图</a></td>
+</tr>
+</tbody>
+</table>
+<h2>为什么截图明明在仓库里，浏览器还是找不到</h2>
+<p>本站部署在域名根目录。Markdown 里写 <code>/images/posts/…</code> 时，浏览器从域名根目录开始找。去掉第一个斜杠写成 <code>images/posts/…</code> 后，它会从<strong>文章所在目录</strong>开始找。两者在首页可能恰好指向同一张图，在文章页却差了两级目录。</p>
+<p>打开这篇文章的控制台就能比较结果。下面只计算地址，不发请求。</p>
+<pre><code>const page = "https://czy13724.github.io/posts/git-sync-fork-upstream-guide/";
+const image = "images/posts/git-sync-fork-upstream-guide/01-create-workflow.png";
+console.log(new URL(image, page).pathname);
+console.log(new URL("/" + image, page).pathname);
 </code></pre>
-<h3>1. <code>public/</code> 静态原样托管管线</h3>
-<ul>
-<li><strong>存放位置</strong>：项目根目录下的 <code>public/</code></li>
-<li><strong>行为</strong>：构建时会被 1:1 完整复制到 <code>dist/</code> 根目录下，不经过任何 Vite 压缩、哈希重命名或格式转换。</li>
-<li><strong>引用语法</strong>：在 Markdown 或 HTML 中必须以斜杠 <code>/</code> 开头，且<strong>绝不能包含 public 字符串</strong>。
-<ul>
-<li>✅ 正确：<code>&lt;img src="/images/avatar.webp" /&gt;</code></li>
-<li>❌ 错误：<code>&lt;img src="public/images/avatar.webp" /&gt;</code>（会被解析为不存在的二级目录）</li>
-<li>❌ 错误：<code>&lt;img src="./public/images/avatar.webp" /&gt;</code></li>
-</ul>
-</li>
-</ul>
-<h3>2. <code>src/assets/</code> 构建优化管线</h3>
-<ul>
-<li><strong>存放位置</strong>：<code>src/assets/</code></li>
-<li><strong>行为</strong>：通过 Astro 的 <code>&lt;Image /&gt;</code> 组件进行按需压缩、转换为 WebP/AVIF 并追加内容哈希，输出到 <code>_astro/</code> 目录。</li>
-<li><strong>引用语法</strong>：必须使用 ESM <code>import</code> 导入，或者使用动态导入函数解析。</li>
-</ul>
-<hr />
-<h2>二、高频排错场景与解决方案</h2>
-<h3>场景 1：GitHub Pages 下划线目录屏蔽（最隐蔽的 404）</h3>
-<h4>故障现象</h4>
-<p>本地开发一切正常，构建推送到 GitHub Pages 后，全站 CSS 样式丢失、排版崩塌、控制台报错：</p>
-<pre><code>GET https://username.github.io/_astro/client.CLz4Jbk5.css net::ERR_ABORTED 404
-</code></pre>
-<h4>根因剖析</h4>
-<p>GitHub Pages 历史上原生深度集成了 Jekyll 静态生成器。按照 Jekyll 的默认安全机制，<strong>所有以带有下划线 <code>_</code> 开头的目录或文件（如 <code>_astro/</code>、<code>_config.yml</code>）均会被视为内部模板目录，GitHub 会直接对外部 HTTP 请求返回 404！</strong></p>
-<h4>彻底修复方案</h4>
-<p>在项目的 <code>public/</code> 目录下创建一个名为 <code>.nojekyll</code> 的空文件：</p>
-<pre><code>touch public/.nojekyll
-</code></pre>
-<blockquote>
-<p>[!IMPORTANT]
-<strong>注意</strong>：该文件必须是一个 <strong>0 字节的空文件</strong>。如果该文件中写入了注释或普通文本，部分版本的 GitHub Pages 后台可能会将其识别为普通文件，从而未能成功触发禁用 Jekyll 的钩子。构建后确认 <code>dist/.nojekyll</code> 存在即可。</p>
-</blockquote>
-<hr />
-<h3>场景 2：二级仓库路径引起的 Base URL 漂移</h3>
-<h4>故障现象</h4>
-<p>如果你的站点部署在 <code>https://username.github.io/my-blog/</code>（二级项目仓库而非主站），所有以 <code>/</code> 开头的绝对路径均会解析到域名根目录下，导致 <code>https://username.github.io/images/logo.png</code> 返回 404。</p>
-<h4>修复配置</h4>
-<p>在 <code>astro.config.mjs</code> 中显式指定 <code>site</code> 与 <code>base</code>：</p>
-<pre><code>import { defineConfig } from 'astro/config';
+<p>第一条结果以 <code>/posts/git-sync-fork-upstream-guide/images/</code> 开头。把它拼到 <code>dist</code> 后面就能看出，构建时根本没有生成这个目录。</p>
+<p>还有一类图来自 <code>src/assets/</code>。Astro 可以处理导入的图片并为输出文件生成新名字。遇到这种图，应当查看构建后的 HTML，直接拿标签里的地址核对。用原始文件名在 <code>dist</code> 搜索可能找不到。两种存放方式的区别见 <a href="https://docs.astro.build/en/guides/images/">Astro 图片文档</a>。</p>
+<h2>一次能失败的检查</h2>
+<p>在项目根目录执行 <code>pnpm build</code>，再运行下面这段命令。示例用到项目已有的 <code>node-html-parser</code>，按每个 HTML 页面的公开地址解析 <code>img[src]</code>。这样既能区分相对路径和根路径，也会去掉查询参数。</p>
+<pre><code>node --input-type=module &lt;&lt;'JS'
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { parse } from "node-html-parser";
 
-export default defineConfig({
-  site: 'https://username.github.io',
-  base: '/my-blog/', // 必须以斜杠开头和结尾
-});
-</code></pre>
-<p>在组件中使用 Astro 提供的 <code>import.meta.env.BASE_URL</code> 进行路径拼接，杜绝硬编码绝对路径。</p>
-<hr />
-<h3>场景 3：外部 CDN 盗链保护与动态数据兜底</h3>
-<h4>故障现象</h4>
-<p>许多博主喜欢从外部影视站点或图床通过 URL 直连图片，上线后因目标站开启防盗链（Referer Check），读者在浏览器中只看到裂开的破损图标。</p>
-<h4>防御性代码实现</h4>
-<p>在 Astro / Svelte 组件中，必须为关键图片实现加载失败平滑兜底：</p>
-<pre><code>&lt;img
-  src={imageUrl}
-  alt={title}
-  loading="lazy"
-  onerror="this.onerror=null; this.src='/images/default-fallback.svg'; this.classList.add('img-fallback');"
-/&gt;
-</code></pre>
-<p>配合 CSS 给兜底图片提供优雅的占位背景，确保即使外部图片失效，页面整体视觉依然稳健整洁。</p>
-<hr />
-<h2>三、发布前资源可用性核验自动化</h2>
-<p>为了在发布前一次性揪出所有 404 链接，可以编写一段简单的 Node.js 脚本遍历 <code>dist</code> 目录内的 HTML 产物：</p>
-<pre><code>// scripts/check-assets.js
-import fs from 'fs';
-import path from 'path';
-
-function checkDistAssets(distDir = './dist') {
-  const missingFiles = [];
-  // 扫描所有生成的 HTML 文件中的 img 标签 src
-  // 检查对应的本地物理文件是否存在
-  console.log('✓ 本地生产产物静态资源链接核验完成');
+const origin = "https://czy13724.github.io";
+const images = new Set();
+for (const file of readdirSync("dist", { recursive: true })) {
+  if (!file.endsWith(".html")) continue;
+  const page = new URL("/" + file.replace(/index\.html$/, ""), origin);
+  const html = parse(readFileSync("dist/" + file, "utf8"));
+  for (const img of html.querySelectorAll("img[src]")) {
+    const url = new URL(img.getAttribute("src"), page);
+    if (url.origin !== origin) continue;
+    const path = decodeURIComponent(url.pathname);
+    images.add(path);
+    if (!statSync("dist" + path, { throwIfNoEntry: false })?.isFile()) {
+      console.error(file, "缺图", path);
+      process.exitCode = 1;
+    }
+  }
 }
-checkDistAssets();
+console.log("站内图片去重后", images.size);
+JS
 </code></pre>
-<p>通过“理清双管线 -&gt; 封堵 .nojekyll 盲区 -&gt; 规范相对路径 -&gt; 增加前端容错”，静态站点的资源加载稳定性将得到根本性保障，为读者和搜索引擎爬虫提供流畅无断点的访问体验。</p>
+<p>2026 年 12 月 26 日，本站这次构建共找到 <strong>23 个不同的站内图片路径</strong>。同一张头像被几十页引用也只计一次。这个数字会随文章和主题变化，不应把 23 写成测试通过的条件。</p>
+<p>可以在上面的 <code>const html = parse(...)</code> 后临时插入以下一行，再运行一次。它只改内存中的节点，原图和构建目录都不会被改动。</p>
+<pre><code>if (file === "posts/git-sync-fork-upstream-guide/index.html") html.querySelector('img[src$="01-create-workflow.png"]').setAttribute("src", "/images/missing-test.png");
+</code></pre>
+<p>这时应该看到 <code>posts/git-sync-fork-upstream-guide/index.html 缺图 /images/missing-test.png</code>，退出码为 <code>1</code>。图片总数可能完全不变，因为只是把一个路径换成了另一个路径。这正是逐个检查文件的意义。</p>
+<h2>本地通过后，线上还要看什么</h2>
+<p>如果只有一张图打不开，先用浏览器网络面板确认请求的完整路径、大小写与响应类型。有些站点会用首页 HTML 兜底，请求虽然返回 200，图片解码仍会失败。</p>
+<p>如果连 <code>_astro/</code> 下的样式和脚本也一起消失，就要核实发布内容。本站把 <code>dist</code> 的内容发布到 <code>gh-pages</code> 分支，检查时直接看分支根目录有没有 <code>_astro/</code> 和 <code>.nojekyll</code>，不要只看源码分支。</p>
+<p>这个脚本只覆盖 HTML 中已有的 <code>img[src]</code>。对响应式图片、CSS 背景和脚本插入的图片，还需要在手机和桌面视口分别测试，查看浏览器实际选中的 <code>currentSrc</code>。更多交互检查见<a href="/posts/astro-local-preview-regression-checklist/">本地生产预览清单</a>。</p>
 ]]></content>
     <author>
       <name>Levi</name>
@@ -1960,11 +1876,11 @@ sudo fail2ban-client status sshd
     <link href="https://czy13724.github.io/posts/static-blog-content-cluster-strategy/" rel="alternate" type="text/html"/>
     <id>https://czy13724.github.io/posts/static-blog-content-cluster-strategy/</id>
     <published>2025-10-14T00:00:00.000Z</published>
-    <updated>2026-10-28T00:00:00.000Z</updated>
-    <summary>拒绝孤岛式发文；从支柱页设计、上下文内链编织到长尾流量收敛，用 Topic Cluster 架构彻底摆脱低价值内容评级</summary>
-    <content type="html"><![CDATA[<p>许多技术站长在运营博客时都会陷入一个常见误区：<strong>“只要我坚持每周发一篇，文章数量上来了，流量和 AdSense 收益自然会来。”</strong></p>
-<p>然而现实往往是残酷的：博客发布了三四十篇文章，Google 却给出了“低价值内容”或“缺乏实质性独特价值”的审核驳回。深层原因在于，这些文章是以**孤岛（Information Silo）**的形式存在——彼此之间没有语义逻辑关联，读者看完一篇就直接关闭网页，搜索引擎爬虫也只能在离散的 URL 间盲目游走，无法感知站点在某一技术领域的系统深度和权威度（Topical Authority）。</p>
-<p>破解这一困境的关键武器，就是建立专业的<strong>内容集群（Topic Cluster / 主题集群）</strong>。</p>
+    <updated>2026-12-26T00:00:00.000Z</updated>
+    <summary>从本站 47 篇文章和 71 条正文链接出发，梳理 Git 协作与静态站发布的阅读顺序，判断哪些文章值得相互引用。</summary>
+    <content type="html"><![CDATA[<p>如果一篇博客写着“请看建站指南”，却只列出 <code>github-pages-personal-blog-guide.md</code>，读者还得返回搜索框。旧版的这篇文章自己就有这个问题。</p>
+<p>以本站修订前的版本 <code>661dd31</code> 为例，47 篇 Markdown 文章中，去掉围栏代码后能找到 71 处指向 <code>/posts/</code> 的行内链接，合并相同目的地后只剩 34 篇。其余 13 篇仍可从归档或列表进入，只是当时没有其他正文直接引用它们。</p>
+<p>这 13 篇中有写作随笔，也有经常在其他文章里被提到的建站指南。给随笔硬加一个技术链接会打断阅读。把建站指南的文件名换成可点击的入口，恰好能省去一次搜索。</p>
 <hr />
 <h2>一、传统孤岛模型 vs 现代内容集群模型</h2>
 <p>传统博客的文章组织通常仅依赖扁平的“标签（Tags）”或“分类（Category）”。一个标签下往往堆砌了十余篇互不相干的片段，读者根本找不到系统的阅读路径。</p>
@@ -2003,12 +1919,12 @@ sudo fail2ban-client status sshd
 </blockquote>
 <h3>集群 B：现代化静态站点（SSG）性能与发布保障</h3>
 <ul>
-<li><strong>核心支柱页</strong>：<code>github-pages-personal-blog-guide.md</code>（现代个人博客技术选型与发布全景）</li>
-<li><strong>构建诊断子页</strong>：<code>astro-local-preview-regression-checklist.md</code>（发布前 15 分钟回归清单）</li>
-<li><strong>排错实操子页</strong>：<code>astro-static-assets-404-debugging.md</code>（静态资源 404 定位与修复）</li>
-<li><strong>长效维护子页</strong>：<code>technical-blog-update-policy.md</code>（技术文章时效性与失效分级策略）</li>
+<li>还没决定部署平台时，先看 <a href="/posts/github-pages-personal-blog-guide/">GitHub Pages 个人博客指南</a>。</li>
+<li>已经完成构建，按<a href="/posts/astro-local-preview-regression-checklist/">本地预览清单</a>逐项检查。</li>
+<li>只有文章配图打不开时，直接看<a href="/posts/astro-static-assets-404-debugging/">图片 404 排查</a>。</li>
+<li>上游工具升级导致命令失效时，参考<a href="/posts/technical-blog-update-policy/">旧文章维护记录</a>。</li>
 </ul>
-<p>当读者搜索“Astro 资源 404”进入你的排错文章后，文章引导他阅读“发布前回归清单”，再引导他阅读“整站建站选型”，读者的单次会话时长（Session Duration）与浏览深度将提升 3~5 倍。</p>
+<p>已经遇到图片 404 的读者最需要的是定位路径。即使他只读一页就解决了问题，这条路径也有价值。</p>
 <hr />
 <h2>三、上下文内链编织的三大铁律</h2>
 <p>为了防止被搜索引擎判定为“关键词堆砌”或“低质互链”，上下文内链必须严格遵循以下三项规范：</p>
@@ -2017,20 +1933,31 @@ sudo fail2ban-client status sshd
 <li>❌ 错误示范：“关于这个知识点，请点击这里（链接到 /）或者参考这篇（链接到 /posts/xxx）。”（无明确语义，且占位死链会破坏用户体验与权重）</li>
 <li>✅ 正确示范：“若您在生产环境遇到了反向代理 502 Bad Gateway，请参阅<a href="/posts/nginx-502-504-troubleshooting">《Nginx 502/504 故障排错指南：从 upstream 到超时配置》</a>。”</li>
 </ul>
-<h3>2. 单向流动必须变为“回路闭环”</h3>
-<p>每个子页面都必须至少包含一条指向母主题支柱页的反向链接，确保搜索引擎爬虫通过任意长尾文章进入时，都能顺藤摸瓜抓取到整个集群的核心主干。</p>
-<h3>3. 消灭全站“孤儿页面（Orphan Pages）”</h3>
-<p>孤儿页面是指没有任何站内内链指向的文章。Google 爬虫极难索引这类页面，甚至会判定其为废弃或临时垃圾。每月使用脚本扫描一次文章内链，确保每篇发布文章至少被 2 篇以上同类文章推荐。</p>
+<h3>2. 根据阅读起点安排回链</h3>
+<p>从报错页进来的读者可能不知道上一步需要什么环境，适合补一条返回准备步骤的链接。已经写清前提的短笔记可以就此结束。</p>
+<h3>3. 区分正文引用和全站入口</h3>
+<p>统计正文链接时应排除主题生成的推荐卡片。判断一篇文章是否完全无法从站内进入，还要检查首页、分页、分类和归档。</p>
 <hr />
-<h2>四、内容集群的健康度度量指标</h2>
-<p>建立内容集群后，无需每天紧盯文章数量，而应关注以下 4 个质量指标：</p>
-<ol>
-<li><strong>平均页面浏览深度（Pages per Session）</strong>：健康的集群应让该指标稳定在 2.0 以上；</li>
-<li><strong>跳出率（Bounce Rate）下降幅度</strong>：从孤岛式单页跳出（&gt;80%）收敛至 50%~60%；</li>
-<li><strong>长尾长词展现提升</strong>：Google Search Console 中集群相关的主题词排名逐渐聚拢；</li>
-<li><strong>AdSense 广告可见度（Ad Viewability）</strong>：由于用户在站内阅读链路延长，广告展示的真实价值大幅提升。</li>
-</ol>
-<p>将技术博客的内容运营从“散弹打鸟”升级为“集群作战”，不仅是让网站顺利通过 AdSense 质量审核的最佳解法，更是构建长期可信技术品牌的必经之路。</p>
+<h2>四、怎样复查开头的统计</h2>
+<p>在包含该版本的本站 Git 仓库里运行下面的命令即可。它只读取历史文件，不切换分支。</p>
+<pre><code>python3 - &lt;&lt;'PY'
+import re
+import subprocess
+
+def git(*args):
+    return subprocess.check_output(["git", *args], text=True)
+
+rev = "661dd31"
+files = git("ls-tree", "-r", "--name-only", rev, "src/content/posts").splitlines()
+links = []
+for file in files:
+    text = git("show", rev + ":" + file)
+    text = re.sub(r"```.*?```", "", text, flags=re.S)
+    links.extend(re.findall(r"\]\(/posts/([^/#)]+)", text))
+print(len(files), len(links), len(set(links)))
+PY
+</code></pre>
+<p>这段代码只统计本站当时使用的行内链接写法，输出为 <code>47 71 34</code>。如果用了引用式链接或组件，需要看最终 HTML。链接数量能帮助定位漏掉的入口，无法说明用户是否满意，也不能预测广告审核结果。</p>
 ]]></content>
     <author>
       <name>Levi</name>
@@ -2963,124 +2890,60 @@ curl -I https://example.com/assets/app.abc123.css
     <category term="Cloudflare"></category>
   </entry>
   <entry>
-    <title>AdSense 低价值内容恢复实战：个人技术博客 30 天优化清单</title>
+    <title>AdSense 内容整改实录：个人技术博客的 30 天自查清单</title>
     <link href="https://czy13724.github.io/posts/adsense-low-value-content-recovery/" rel="alternate" type="text/html"/>
     <id>https://czy13724.github.io/posts/adsense-low-value-content-recovery/</id>
     <published>2025-03-09T00:00:00.000Z</published>
-    <updated>2025-03-09T00:00:00.000Z</updated>
-    <summary>从内容结构、站点信号到复审节奏，给出可执行的整改路径</summary>
-    <content type="html"><![CDATA[<p>当 AdSense 给出“低价值内容”时，很多站长第一反应是疯狂加文章数量。
-但实操里，复审是否通过，往往看的是“整体站点质量信号”，而不只是文章篇数。</p>
-<p>这篇文章分享一套可以在 30 天内执行的整改流程，适用于技术博客和个人站。</p>
-<h2>1. 先判断：什么是“低价值内容”</h2>
-<p>从站长实务角度，常见触发点有 5 类：</p>
-<ol>
-<li>内容太薄：文章字数少、信息密度低、可执行细节不足。</li>
-<li>重复或同质化：主题重复、段落模板化、观点高度雷同。</li>
-<li>页面信号不足：缺少清晰的关于页、隐私政策、联系方式、导航结构。</li>
-<li>站点体验弱：页面加载慢、移动端体验差、广告位布局干扰阅读。</li>
-<li>更新和覆盖不足：内容量和更新频率与站点定位不匹配。</li>
-</ol>
-<p>注意：这类问题通常是“组合出现”，不是单点故障。</p>
-<h2>2. 先做站点级体检（第 1-3 天）</h2>
-<p>先不要急着重投。先做体检，确认短板在哪。</p>
-<h3>2.1 内容层</h3>
+    <updated>2026-12-26T00:00:00.000Z</updated>
+    <summary>从 Levi Blog 的一次复制内容提示出发，记录怎样区分所有权、文章质量和双域名问题，以及哪些检查有证据支持。</summary>
+    <content type="html"><![CDATA[<p>这篇文章原先把“至少 20 篇”“每篇 1200 到 2000 字”和“每周更新两篇”列进了复审清单。按这套办法，本站有 47 篇文章，第一项早已达标。可它回答不了最重要的问题：读者看完其中一篇，究竟多学到了什么？</p>
+<p>这次后台显示站点所有权已通过，政策提示是 <strong>Google-served ads on screens with replicated content</strong>。截图没有列出具体网址。下面记录排查方法和发现的问题，尚无通过复审的结论。标题里的 30 天是整理旧文可以采用的一种时间安排，和 Google 审核时长无关。</p>
+<h2>第 1 到 3 天，照着提示确定检查范围</h2>
+<p><a href="https://support.google.com/publisherpolicies/answer/11190248?hl=zh-Hans">复制内容政策</a>关注的是引用和嵌入外部内容时，发布者为读者增加了什么。另一项<a href="https://support.google.com/publisherpolicies/answer/11112688?hl=zh-Hans">低价值或缺少发布商内容的政策</a>还涉及空白、建设中或仅用于导航的页面。把两种问题混在一起，会让站长在已经正常的导航上反复花时间。</p>
+<p>这次检查先留下了三条记录。</p>
+<table>
+<thead>
+<tr>
+<th>检查结果</th>
+<th>能得到的结论</th>
+<th>仍需查证</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>首页能打开，发布商标记和 <code>ads.txt</code> 都在</td>
+<td>所有权验证资料可访问</td>
+<td>文章的来源和使用许可</td>
+</tr>
+<tr>
+<td>两个域名下抽查的两篇文章，正文分别相同</td>
+<td>双域名确实在提供相同内容</td>
+<td>后台没有说明是否因此触发提示</td>
+</tr>
+<tr>
+<td>47 篇文章中有 12 篇使用同一套二级标题</td>
+<td>可以先对这组教程做交叉阅读</td>
+<td>标题相同不能证明正文抄袭</td>
+</tr>
+</tbody>
+</table>
+<p>检查标题时，把代码块里的命令注释排除，再按顺序比较二级标题。直接数 <code>##</code> 的数量没有意义，两篇各有六节的文章可能完全不同。</p>
+<h2>第 4 到 15 天，每篇文章做一次读者测试</h2>
+<p>以本站的<a href="/posts/astro-static-assets-404-debugging/">图片排错教程</a>为例，原来的脚本打印检查完成，却从来没有读过图片路径。把文章扩写一千字也不会改变这个结果。有效的修订是挑一张仓库里确实存在的图，给出从源文件到浏览器的对应关系，再故意写错一次路径。</p>
+<p>修订后的脚本两次都统计到 23 个不同路径。正常输入退出码为 0，换掉一张图后退出码为 1，并报出具体文章和文件名。读者由此可以判断自己遇到的是路径写错、打包遗漏还是上线后才出现的问题。</p>
+<p>检查其他类型的文章时，问题也要跟着变。</p>
 <ul>
-<li>统计所有文章长度（建议目标：核心文至少 1200-2000 中文字）</li>
-<li>统计每篇是否包含：问题定义、步骤、示例、风险提示、总结</li>
-<li>找出重复选题（标题不同但内容类似）</li>
+<li><strong>软件接入笔记</strong>。把官方文档的步骤和作者实际遇到的限制分开写。标出版本、操作入口和能验证结果的现象。</li>
+<li><strong>产品对比</strong>。写明用什么任务比较、哪些条件下建议会改变。没有测过的数据留空。</li>
+<li><strong>截图与引用</strong>。逐项确认来源和使用权限，说明截图里哪些细节值得注意。只加来源链接无法代替分析。</li>
+<li><strong>日记和随笔</strong>。保留作者自己的观察，无需套用技术教程的验收表。</li>
 </ul>
-<h3>2.2 架构层</h3>
-<ul>
-<li>导航是否包含：首页、归档、关于、隐私政策</li>
-<li>是否有明确作者信息与联系方式</li>
-<li><code>robots.txt</code>、<code>sitemap.xml</code>、<code>ads.txt</code> 是否可访问</li>
-</ul>
-<h3>2.3 体验层</h3>
-<ul>
-<li>移动端阅读是否顺畅</li>
-<li>首屏是否被广告或弹层干扰</li>
-<li>页面是否有明显失效链接/失效图片</li>
-</ul>
-<h2>3. 内容整改：从“泛介绍”升级为“可执行指南”（第 4-20 天）</h2>
-<p>整改优先级建议：</p>
-<ol>
-<li>先改历史流量高页面（ROI 最高）</li>
-<li>再改字数低、信息密度低的页面</li>
-<li>最后补新文，形成主题集群</li>
-</ol>
-<h3>3.1 高价值文章的统一结构</h3>
-<p>可以直接套这个模板：</p>
-<ol>
-<li>背景和问题边界（这篇文解决什么，不解决什么）</li>
-<li>前置条件（环境、版本、依赖）</li>
-<li>分步实操（每步给命令或截图）</li>
-<li>常见错误与排查（至少 3 个）</li>
-<li>安全与合规提示</li>
-<li>总结与后续延伸</li>
-</ol>
-<h3>3.2 提升原创度的方法</h3>
-<ul>
-<li>加入真实项目中的决策理由，而不只是“怎么做”</li>
-<li>记录失败案例和取舍过程</li>
-<li>给出你自己的参数基线和验证结果</li>
-</ul>
-<p>这些内容是模板站和采集站最难复制的部分，也是“价值信号”的核心。</p>
-<h2>4. 新增内容策略：少而精，不追灌水（第 10-25 天）</h2>
-<p>建议采用“主题集群”思路，而不是随机发文：</p>
-<p>示例（技术博客）：</p>
-<ul>
-<li>集群 A：静态站点性能优化</li>
-<li>集群 B：Linux 运维安全基线</li>
-<li>集群 C：开发效率与自动化</li>
-</ul>
-<p>每个集群至少 3 篇：</p>
-<ul>
-<li>入门概览（地图文）</li>
-<li>实操教程（步骤文）</li>
-<li>问题排查（FAQ 文）</li>
-</ul>
-<p>这样站点的专业定位会更清晰，广告系统也更容易识别内容主题。</p>
-<h2>5. 合规清理：哪些内容要删或重写</h2>
-<p>对于个人技术博客，建议清理这几类内容：</p>
-<ul>
-<li>只有几百字的“泛泛介绍”且无任何实操细节</li>
-<li>过时严重且命令不可用的旧教程</li>
-<li>标题党或夸大收益、引导误解的页面</li>
-<li>未经授权搬运内容</li>
-</ul>
-<p>处理方式：</p>
-<ul>
-<li>可修复：补实操和版本说明后保留</li>
-<li>不可修复：删除并做 301 重定向或归档说明</li>
-</ul>
-<h2>6. 复审前的最低可交付标准（第 21-27 天）</h2>
-<p>建议至少满足：</p>
-<ul>
-<li>站内高质量原创文 &gt;= 20 篇（优先深度，不要凑数）</li>
-<li>近 30 天有稳定更新（例如每周 2 篇）</li>
-<li>重要页面完整可访问（About/Privacy/Contact/ads.txt）</li>
-<li>无明显违规或高风险内容</li>
-<li>移动端可读性正常</li>
-</ul>
-<h2>7. 复审节奏与预期（第 28-30 天）</h2>
-<ul>
-<li>完成整改后再提交复审，不要频繁秒投。</li>
-<li>每次复审之间至少留出一段稳定观察期。</li>
-<li>记录每次改动清单，便于定位有效动作。</li>
-</ul>
-<p>复审不是抽奖，核心是站点整体质量是否显著改善。</p>
-<h2>8. 给独立博客的最后建议</h2>
-<p>AdSense 的“低价值内容”本质上是一个信号：
-你的网站在“可读性、专业度、可信度”三个维度还不够强。</p>
-<p>真正有效的策略不是“多发”，而是“发有复用价值、可执行、可验证的内容”。</p>
-<p>当你持续做这件事，广告通过只是副产品。</p>
-<h2>延伸阅读</h2>
-<ul>
-<li><a href="/posts/jekyll-content-quality-checklist/">Jekyll 发布前内容质量自检模板</a></li>
-<li><a href="/posts/static-blog-content-cluster-strategy/">静态博客内容集群策略</a></li>
-<li><a href="/posts/jekyll-seo-technical-optimization/">Jekyll SEO 技术优化清单</a></li>
-</ul>
+<h2>第 16 到 25 天，检查读者实际打开的版本</h2>
+<p>本站有两个可访问的域名。以前页面用了相对的规范链接，同一段标记在两个域名上解析出了不同的主地址。现在的设计是保留两个访问入口，统一声明 GitHub Pages 为主地址。对照方法写在<a href="/posts/static-site-technical-seo-crawlability-checklist/">双域名核验记录</a>里。</p>
+<p>广告范围也要逐页核对。检查首页、普通文章和允许加载广告的文章，再从允许页点到普通文章。只看首屏源码容易漏掉无刷新导航留下的脚本。</p>
+<h2>第 26 到 30 天，决定是否申请复审</h2>
+<p>提交前打开已经发布的版本，抽查最依赖外部材料的文章，比较原始资料和正文。删去转述的部分以后，读者还能拿走一份可运行的示例、一个可以验证的判断，或者一段有依据的评论吗？如果答案仍然含糊，这篇文章还需要编辑。</p>
+<p>Google 说明会<a href="https://support.google.com/adsense/answer/7584263?hl=zh-Hans">审核整个网站</a>。即使某篇文章不加载广告，也要处理其内容和授权问题。保留变更前后的例子，等线上版本确认无误再提交。</p>
 ]]></content>
     <author>
       <name>Levi</name>
