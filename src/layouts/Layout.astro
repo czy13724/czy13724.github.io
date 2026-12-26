@@ -10,6 +10,7 @@ import {
 	profileConfig,
 	siteConfig,
 } from "@/config";
+import { adPaths } from "@/config/siteConfig";
 
 const BANNER_HEIGHT = 35;
 const BANNER_HEIGHT_EXTEND = 30;
@@ -48,7 +49,7 @@ let {
 	coverImage,
 } = Astro.props;
 
-// 遵守 AdSense 政策：严禁在 404 错误页、纯协议页面或低内容/纯导航功能页展示广告
+// 静态构建先筛选文章，浏览器再核对访问域名。
 const isAdDisallowedPage = isAdDisallowedPath(Astro.url.pathname);
 
 // defines global css variables
@@ -147,6 +148,7 @@ const bannerOffset =
 	lang={siteLang}
 	class="bg-(--page-bg) text-[14px] md:text-[16px]"
 	data-overlayscrollbars-initialize
+	data-ad-paths={adPaths.join(" ")}
 	data-waves-config-enabled={siteConfig.banner?.waves?.enable ? "true" : "false"}
 	data-banner-title-config-enabled={siteConfig.banner?.homeText?.enable ? "true" : "false"}
 	data-post-list-layout-enabled={siteConfig.postListLayout?.enable ? "true" : "false"}
@@ -185,14 +187,16 @@ const bannerOffset =
 			thirdPartyAnalytics={siteConfig.thirdPartyAnalytics}
 		/>
 
-		<!-- Google AdSense Auto Ads：遵守 AdSense 合作规范，仅在合规内容页面加载 -->
 		{!isAdDisallowedPage && (
-			<script
-				is:inline
-				async
-				src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9823824864995295"
-				crossorigin="anonymous"
-			></script>
+			<script is:inline data-adsense-origin={Astro.site?.origin} data-swup-ignore-script>
+				if (location.origin === document.currentScript.dataset.adsenseOrigin) {
+					const ads = document.createElement("script");
+					ads.async = true;
+					ads.crossOrigin = "anonymous";
+					ads.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9823824864995295";
+					document.head.append(ads);
+				}
+			</script>
 		)}
 
 		<!-- SEO Meta Tags, Open Graph, Twitter Card, Favicons, Theme Init -->

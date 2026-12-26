@@ -130,11 +130,13 @@ export default defineConfig({
 			globalInstance: true,
 			// 滚动相关配置优化
 			resolveUrl: (url) => url,
+			// 进入或离开广告文章时重载文档，避免脚本随 Swup 留在下一页。
 			ignore: (targetUrl) => {
-				const targetPath = new URL(targetUrl, window.location.origin).pathname;
-				const currentIsPost = window.location.pathname.startsWith("/posts/");
-				const targetIsPost = targetPath.startsWith("/posts/");
-				return currentIsPost !== targetIsPost;
+				const targetPath = new URL(targetUrl, window.location.href).pathname;
+				const currentPath = window.location.pathname;
+				const adPaths = document.documentElement.dataset.adPaths.split(" ");
+				return currentPath.startsWith("/posts/") !== targetPath.startsWith("/posts/") ||
+					(currentPath !== targetPath && (adPaths.includes(currentPath) || adPaths.includes(targetPath)));
 			},
 			animateHistoryBrowsing: false,
 			skipPopStateHandling: (event) => {

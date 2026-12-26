@@ -14,6 +14,7 @@
     "update-bangumi": "node scripts/update-bangumi.mjs",
     "update-bilibili": "node scripts/update-bilibili.mjs",
     "build": "node scripts/update-anime.mjs && astro build && pagefind --site dist",
+    "verify": "pnpm run build && node scripts/verify-dist.mjs",
     "submit": "node scripts/indexnow-submit.js",
     "preview": "astro preview",
     "astro": "astro",

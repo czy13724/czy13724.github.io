@@ -1,123 +1,83 @@
 ---
 title: "Astro 静态站图片 404 排查：从引用路径到浏览器回归的完整流程"
 published: 2026-04-18
-updated: 2026-10-28
-description: "深入解析 Astro 静态资源引用的三大底层机制；彻底解决 GitHub Pages 下划线目录拦截、Base URL 漂移与图片动态加载 404"
+updated: 2026-12-26
+description: "用本站 Git 教程的一张截图复现路径错误，再检查构建目录里的 23 张站内图片。附可直接执行的缺图测试。"
 tags: ["Astro", "静态网站", "前端排错", "GitHub Pages", "运维"]
 category: "Astro"
 ---
 
-在将博客从传统的 Hexo/Jekyll 迁移至现代静态站点生成器 Astro 后，很多站长遇到的第一个破坏性故障往往就是：**本地运行完美无缺，推送到生产环境后，部分图片、样式甚至整个 `_astro/` 脚本目录全部返回 404**。
+旧版文章结尾的检查脚本有个问题。定义了 `missingFiles` 之后，下一条执行语句就打印“核验完成”。即使整张图从来没有上传，脚本也会成功。要判断检查有没有用，最简单的办法是先让它遇到一张肯定找不到的图片。
 
-静态站资源 404 的难点在于，“源码中声明的路径”、“打包工具输出的物理路径”以及“托管平台服务器实际响应的 URL”往往存在认知偏差。如果排查时仅仅依靠“瞎猜改路径”，不仅极易引发二次故障，还会导致搜索引擎与 AdSense 审核员抓取到大面积失效破损页面。
+这次选用[同步 Fork 的教程](/posts/git-sync-fork-upstream-guide/)中“新建工作流”这张截图。它在仓库和浏览器里有三个不同的地址。
 
-本文基于本站迁移 Astro 的真实排错记录，提供一套从底层机制到自动化验证的完整排查手册。
+| 在哪里看 | 实际路径 |
+| --- | --- |
+| 仓库 | `public/images/posts/git-sync-fork-upstream-guide/01-create-workflow.png` |
+| 构建目录 | `dist/images/posts/git-sync-fork-upstream-guide/01-create-workflow.png` |
+| 浏览器 | [打开这张图](/images/posts/git-sync-fork-upstream-guide/01-create-workflow.png) |
 
----
+## 为什么截图明明在仓库里，浏览器还是找不到
 
-## 一、Astro 静态资源的两大管理管线
+本站部署在域名根目录。Markdown 里写 `/images/posts/…` 时，浏览器从域名根目录开始找。去掉第一个斜杠写成 `images/posts/…` 后，它会从**文章所在目录**开始找。两者在首页可能恰好指向同一张图，在文章页却差了两级目录。
 
-在定位 404 之前，必须分清 Astro 对静态资源的两条完全不同的处理管道：
+打开这篇文章的控制台就能比较结果。下面只计算地址，不发请求。
 
-```
-[管线 1: 原样托管]  public/images/logo.png  ────────> dist/images/logo.png (URL: /images/logo.png)
-[管线 2: 构建优化]  src/assets/banner.png   ──Vite──> dist/_astro/banner.a8b1c2.webp (URL: /_astro/...)
-```
-
-### 1. `public/` 静态原样托管管线
-- **存放位置**：项目根目录下的 `public/`
-- **行为**：构建时会被 1:1 完整复制到 `dist/` 根目录下，不经过任何 Vite 压缩、哈希重命名或格式转换。
-- **引用语法**：在 Markdown 或 HTML 中必须以斜杠 `/` 开头，且**绝不能包含 public 字符串**。
-  - ✅ 正确：`<img src="/images/avatar.webp" />`
-  - ❌ 错误：`<img src="public/images/avatar.webp" />`（会被解析为不存在的二级目录）
-  - ❌ 错误：`<img src="./public/images/avatar.webp" />`
-
-### 2. `src/assets/` 构建优化管线
-- **存放位置**：`src/assets/`
-- **行为**：通过 Astro 的 `<Image />` 组件进行按需压缩、转换为 WebP/AVIF 并追加内容哈希，输出到 `_astro/` 目录。
-- **引用语法**：必须使用 ESM `import` 导入，或者使用动态导入函数解析。
-
----
-
-## 二、高频排错场景与解决方案
-
-### 场景 1：GitHub Pages 下划线目录屏蔽（最隐蔽的 404）
-
-#### 故障现象
-本地开发一切正常，构建推送到 GitHub Pages 后，全站 CSS 样式丢失、排版崩塌、控制台报错：
-```text
-GET https://username.github.io/_astro/client.CLz4Jbk5.css net::ERR_ABORTED 404
+```js
+const page = "https://czy13724.github.io/posts/git-sync-fork-upstream-guide/";
+const image = "images/posts/git-sync-fork-upstream-guide/01-create-workflow.png";
+console.log(new URL(image, page).pathname);
+console.log(new URL("/" + image, page).pathname);
 ```
 
-#### 根因剖析
-GitHub Pages 历史上原生深度集成了 Jekyll 静态生成器。按照 Jekyll 的默认安全机制，**所有以带有下划线 `_` 开头的目录或文件（如 `_astro/`、`_config.yml`）均会被视为内部模板目录，GitHub 会直接对外部 HTTP 请求返回 404！**
+第一条结果以 `/posts/git-sync-fork-upstream-guide/images/` 开头。把它拼到 `dist` 后面就能看出，构建时根本没有生成这个目录。
 
-#### 彻底修复方案
-在项目的 `public/` 目录下创建一个名为 `.nojekyll` 的空文件：
+还有一类图来自 `src/assets/`。Astro 可以处理导入的图片并为输出文件生成新名字。遇到这种图，应当查看构建后的 HTML，直接拿标签里的地址核对。用原始文件名在 `dist` 搜索可能找不到。两种存放方式的区别见 [Astro 图片文档](https://docs.astro.build/en/guides/images/)。
+
+## 一次能失败的检查
+
+在项目根目录执行 `pnpm build`，再运行下面这段命令。示例用到项目已有的 `node-html-parser`，按每个 HTML 页面的公开地址解析 `img[src]`。这样既能区分相对路径和根路径，也会去掉查询参数。
+
 ```bash
-touch public/.nojekyll
-```
-> [!IMPORTANT]
-> **注意**：该文件必须是一个 **0 字节的空文件**。如果该文件中写入了注释或普通文本，部分版本的 GitHub Pages 后台可能会将其识别为普通文件，从而未能成功触发禁用 Jekyll 的钩子。构建后确认 `dist/.nojekyll` 存在即可。
+node --input-type=module <<'JS'
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { parse } from "node-html-parser";
 
----
-
-### 场景 2：二级仓库路径引起的 Base URL 漂移
-
-#### 故障现象
-如果你的站点部署在 `https://username.github.io/my-blog/`（二级项目仓库而非主站），所有以 `/` 开头的绝对路径均会解析到域名根目录下，导致 `https://username.github.io/images/logo.png` 返回 404。
-
-#### 修复配置
-在 `astro.config.mjs` 中显式指定 `site` 与 `base`：
-```js
-import { defineConfig } from 'astro/config';
-
-export default defineConfig({
-  site: 'https://username.github.io',
-  base: '/my-blog/', // 必须以斜杠开头和结尾
-});
-```
-在组件中使用 Astro 提供的 `import.meta.env.BASE_URL` 进行路径拼接，杜绝硬编码绝对路径。
-
----
-
-### 场景 3：外部 CDN 盗链保护与动态数据兜底
-
-#### 故障现象
-许多博主喜欢从外部影视站点或图床通过 URL 直连图片，上线后因目标站开启防盗链（Referer Check），读者在浏览器中只看到裂开的破损图标。
-
-#### 防御性代码实现
-在 Astro / Svelte 组件中，必须为关键图片实现加载失败平滑兜底：
-
-```html
-<img
-  src={imageUrl}
-  alt={title}
-  loading="lazy"
-  onerror="this.onerror=null; this.src='/images/default-fallback.svg'; this.classList.add('img-fallback');"
-/>
-```
-
-配合 CSS 给兜底图片提供优雅的占位背景，确保即使外部图片失效，页面整体视觉依然稳健整洁。
-
----
-
-## 三、发布前资源可用性核验自动化
-
-为了在发布前一次性揪出所有 404 链接，可以编写一段简单的 Node.js 脚本遍历 `dist` 目录内的 HTML 产物：
-
-```js
-// scripts/check-assets.js
-import fs from 'fs';
-import path from 'path';
-
-function checkDistAssets(distDir = './dist') {
-  const missingFiles = [];
-  // 扫描所有生成的 HTML 文件中的 img 标签 src
-  // 检查对应的本地物理文件是否存在
-  console.log('✓ 本地生产产物静态资源链接核验完成');
+const origin = "https://czy13724.github.io";
+const images = new Set();
+for (const file of readdirSync("dist", { recursive: true })) {
+  if (!file.endsWith(".html")) continue;
+  const page = new URL("/" + file.replace(/index\.html$/, ""), origin);
+  const html = parse(readFileSync("dist/" + file, "utf8"));
+  for (const img of html.querySelectorAll("img[src]")) {
+    const url = new URL(img.getAttribute("src"), page);
+    if (url.origin !== origin) continue;
+    const path = decodeURIComponent(url.pathname);
+    images.add(path);
+    if (!statSync("dist" + path, { throwIfNoEntry: false })?.isFile()) {
+      console.error(file, "缺图", path);
+      process.exitCode = 1;
+    }
+  }
 }
-checkDistAssets();
+console.log("站内图片去重后", images.size);
+JS
 ```
 
-通过“理清双管线 -> 封堵 .nojekyll 盲区 -> 规范相对路径 -> 增加前端容错”，静态站点的资源加载稳定性将得到根本性保障，为读者和搜索引擎爬虫提供流畅无断点的访问体验。
+2026 年 12 月 26 日，本站这次构建共找到 **23 个不同的站内图片路径**。同一张头像被几十页引用也只计一次。这个数字会随文章和主题变化，不应把 23 写成测试通过的条件。
+
+可以在上面的 `const html = parse(...)` 后临时插入以下一行，再运行一次。它只改内存中的节点，原图和构建目录都不会被改动。
+
+```js
+if (file === "posts/git-sync-fork-upstream-guide/index.html") html.querySelector('img[src$="01-create-workflow.png"]').setAttribute("src", "/images/missing-test.png");
+```
+
+这时应该看到 `posts/git-sync-fork-upstream-guide/index.html 缺图 /images/missing-test.png`，退出码为 `1`。图片总数可能完全不变，因为只是把一个路径换成了另一个路径。这正是逐个检查文件的意义。
+
+## 本地通过后，线上还要看什么
+
+如果只有一张图打不开，先用浏览器网络面板确认请求的完整路径、大小写与响应类型。有些站点会用首页 HTML 兜底，请求虽然返回 200，图片解码仍会失败。
+
+如果连 `_astro/` 下的样式和脚本也一起消失，就要核实发布内容。本站把 `dist` 的内容发布到 `gh-pages` 分支，检查时直接看分支根目录有没有 `_astro/` 和 `.nojekyll`，不要只看源码分支。
+
+这个脚本只覆盖 HTML 中已有的 `img[src]`。对响应式图片、CSS 背景和脚本插入的图片，还需要在手机和桌面视口分别测试，查看浏览器实际选中的 `currentSrc`。更多交互检查见[本地生产预览清单](/posts/astro-local-preview-regression-checklist/)。

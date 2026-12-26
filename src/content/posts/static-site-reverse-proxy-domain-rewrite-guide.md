@@ -1,6 +1,7 @@
 ---
 title: "静态博客反向代理与域名替换实战：Nginx 与 Cloudflare Workers 零重定向回环方案"
 published: 2026-11-22
+updated: 2026-12-26
 description: "解决静态博客反代换域名的常见痛点：前端根相对路径解耦、Nginx/Workers 回源配置与响应改写，以及彻底消除 301/308 跨域重定向回环。"
 tags: ["Nginx", "Cloudflare Workers", "反向代理", "域名架构"]
 category: "Nginx"
@@ -10,7 +11,9 @@ category: "Nginx"
 
 把静态博客部署在 GitHub Pages 或 Vercel 后，经常会遇到需要通过反向代理替换访问域名的场景：比如源站默认域名在部分地区访问受限，或者希望在另一套主域名下统一接入 CDN 与安全策略。
 
-直接套一层 `proxy_pass` 上去往往会立刻撞墙——**访问 `proxy.example.com`，结果被源站一脚 `301`/`308` 踢回 `origin.example.com`**；或者页面好不容易打开了，F12 一看 `<link rel="canonical">`、RSS 订阅链接、分享海报二维码和评论系统全是指向旧域名。更麻烦的是，如果同时对接了广告审核（如 AdSense）或搜索引擎，跨域多跳重定向会被直接判定为“将用户重定向至不相关或误导性的网页”。
+先区分两种需求。下文的配置用于**把主站迁移到新域名**，示例中的新主站是 `proxy.example.com`。如果只是多保留一个访问入口，不要对整个响应做域名替换，否则规范网址和广告脚本里的域名条件都会跟着改变。
+
+本站属于第二种情况。`www.levifree.com` 可以直接阅读文章，规范网址和站点地图仍指向 `czy13724.github.io`。这两种方案的区别可以通过[双域名实测记录](/posts/static-site-technical-seo-crawlability-checklist/)核对。
 
 这篇复盘把前端解耦与反代层的两种成熟落地方案（Nginx 与 Cloudflare Workers）整理成可直接复现的 SOP。
 
@@ -26,10 +29,10 @@ category: "Nginx"
 
 ### 1. 前端源站先行解耦域名硬编码
 
-在动反代配置前，先把前端项目里“写死域名”的地方改掉，能靠相对路径和运行时 `window.location` 解决的，绝对不要在构建期写死：
+普通导航可以跟随访问域名。用于声明文章主地址的元数据，应当始终使用选定的主站。
 
-1. **Canonical 与 RSS 发现标签改为根相对路径**：
-   - `<link rel="canonical" href={Astro.url.pathname} />`
+1. **区分规范网址与站内订阅入口**
+   - `<link rel="canonical" href={new URL(Astro.url.pathname, Astro.site).href} />`
    - `<link rel="alternate" type="application/rss+xml" href="/rss.xml" />`
 2. **版权声明、订阅复制框与二维码使用运行时源站**：
    - 页面展示链接文本、RSS 复制框和分享二维码在客户端用 `window.location.origin` 与 `window.location.href` 动态生成，避免反代站点复制出源站链接。
@@ -173,14 +176,14 @@ for path in "/" "/ads.txt" "/robots.txt" "/sitemap-index.xml" "/rss.xml" "/atom.
   curl -sSI --max-time 6 "https://proxy.example.com${path}" | awk 'NR==1{code=$2} /^location:/{loc=$2} END{print code, loc}'
 done
 
-# 2. 检查 HTML 中 canonical 与 rss link 不泄露源站域名
+# 2. 检查规范网址是否指向选定的主站
 curl -sS https://proxy.example.com/ | grep -E '<link rel="(canonical|alternate)"'
 
 # 3. 检查 sitemap / robots 中已替换为反代域名
 curl -sS https://proxy.example.com/robots.txt
 ```
 
-预期结果：所有核心路由均直接返回 `200` 且无 `Location` 跨域跳转；HTML `<link rel="canonical">` 保持根相对路径 `/`，`robots.txt` 与 `sitemap` 中的域名全部为 `https://proxy.example.com`。
+按本例迁移后，新主站各核心路由应直接返回 `200`，首页规范网址应为 `https://proxy.example.com/`，站点地图和 `robots.txt` 中声明的主机名也应与之相同。
 
 ## 延伸阅读
 

@@ -3,6 +3,7 @@ import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 
 import { permalinkConfig } from "../config";
+import { adPaths } from "../config/siteConfig";
 import { generatePermalinkSlug } from "./permalink-utils";
 
 /**
@@ -102,5 +103,5 @@ export function url(path: string) {
 
 export function isAdDisallowedPath(pathname: string): boolean {
 	const normalized = pathname.startsWith("/") ? pathname : `/${pathname}`;
-	return !normalized.startsWith("/posts/");
+	return !adPaths.includes(normalized);
 }

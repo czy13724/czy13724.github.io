@@ -3,15 +3,17 @@ import type { SiteConfig } from "../types/config";
 // 定义站点语言
 const SITE_LANG = "zh_CN"; // 语言代码，例如：'en', 'zh_CN', 'ja' 等。
 
-const rawSiteUrl =
-	(typeof process !== "undefined" ? process.env?.SITE_URL : undefined) ||
-	"https://czy13724.github.io/";
-const SITE_URL = rawSiteUrl.endsWith("/") ? rawSiteUrl : `${rawSiteUrl}/`;
+// 只在已核对正文和示例的文章开启自动广告。
+export const adPaths = [
+	"/posts/astro-ci-prelaunch-verification-pipeline/",
+	"/posts/astro-static-assets-404-debugging/",
+	"/posts/static-site-technical-seo-crawlability-checklist/",
+];
 
 export const siteConfig: SiteConfig = {
 	title: "Levi Blog",
 	subtitle: "你若盛开，清风自来",
-	siteURL: SITE_URL, // 默认域名，支持构建时通过 SITE_URL 环境变量覆盖
+	siteURL: "https://czy13724.github.io/", // 两个访问域名共用同一个规范网址
 	siteStartDate: "2023-05-01", // 站点开始运行日期，用于站点统计组件计算运行天数
 
 	lang: SITE_LANG,
