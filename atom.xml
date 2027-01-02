@@ -5,15 +5,15 @@
   <link href="https://czy13724.github.io/" rel="alternate" type="text/html"/>
   <link href="https://czy13724.github.io/atom.xml" rel="self" type="application/atom+xml"/>
   <id>https://czy13724.github.io/</id>
-  <updated>2026-12-26T09:22:12.533Z</updated>
+  <updated>2027-01-02T10:38:40.016Z</updated>
   <entry>
-    <title>静态站技术 SEO 与可抓取性核验手册：从状态码、规范链接到结构化数据</title>
+    <title>三处网址指向同一篇文章：用响应头查清 canonical 和跳转的区别</title>
     <link href="https://czy13724.github.io/posts/static-site-technical-seo-crawlability-checklist/" rel="alternate" type="text/html"/>
     <id>https://czy13724.github.io/posts/static-site-technical-seo-crawlability-checklist/</id>
     <published>2026-11-25T00:00:00.000Z</published>
-    <updated>2026-12-26T00:00:00.000Z</updated>
-    <summary>以 Levi Blog 的两个域名为例，复现同一篇文章出现两个规范网址的原因，分别检查 HTML、站点地图、订阅源与浏览器请求。</summary>
-    <content type="html"><![CDATA[<p>同一份 HTML，中间一个字都不用改，就能给搜索引擎报出两个不同的网址。关键在于页面是从哪个域名打开的。</p>
+    <updated>2027-01-02T00:00:00.000Z</updated>
+    <summary>一次 GitHub Pages 与 Vercel 并行发布的排查记录。对照三篇文章的九个响应，检查旧链接的第一跳、最终地址和查询参数。</summary>
+    <content type="html"><![CDATA[<p>博客的规范网址改回 GitHub Pages 之后，用旧域名请求文章仍然会得到全文。响应状态是 200，页面源码里的 canonical 却已经指向主站。再查上次提交的部署记录，同一次推送还发布到了 Vercel。除了自定义域名，项目默认域名也能读到文章。</p>
 <p>2026 年 12 月 26 日，本站抽查了这篇文章和<a href="/posts/astro-static-assets-404-debugging/">图片 404 排查</a>。对每一篇，分别取两个域名下的 <code>.markdown-content</code> 文本，去掉首尾空白再逐字比较。两组文字都相同。下表记录的是<strong>调整前</strong>的响应，便于以后复查。</p>
 <table>
 <thead>
@@ -57,12 +57,52 @@ console.table({
 });
 </code></pre>
 <p><code>attribute</code> 显示写进 HTML 的值，<code>resolved</code> 显示解析后的完整地址。切换域名后再运行一次，如果两次的 <code>resolved</code> 不同，就要看两个域名究竟是独立出版，还是同一份文章的两个访问入口。</p>
-<h2>本站保留两个入口，只指定一个主地址</h2>
-<p>为了让读者仍能打开收藏的旧链接，本站保留两个域名的访问。文章、站点地图和订阅源统一使用 <code>https://czy13724.github.io/</code> 作为主地址。站内导航仍可使用根相对路径，这样从副站打开下一篇文章时，地址栏会继续保留副站域名。</p>
-<p>Astro 项目在 <code>site</code> 中配置主地址后，布局可以直接用它拼出完整的规范网址。</p>
+<h2>第二次检查，三个入口都返回了全文</h2>
+<p>第一次修订把 Astro 的 <code>site</code> 设为 <code>https://czy13724.github.io/</code>，再在布局中拼出完整网址。</p>
 <pre><code>&lt;link rel="canonical" href={new URL(Astro.url.pathname, Astro.site).href} /&gt;
 </code></pre>
-<p>这样，即使从副站访问本页，或者来自带 <code>?ref=…</code> 的分享链接，规范网址也应当是 <code>https://czy13724.github.io/posts/static-site-technical-seo-crawlability-checklist/</code>。这个标签不会让浏览器跳转。<a href="https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls?hl=zh-cn">Google 搜索中心</a>说明了规范网址和站点地图各自的作用，最终收录哪个地址仍由搜索引擎决定。</p>
+<p>2027 年 1 月 2 日，针对<a href="https://github.com/czy13724/czy13724.github.io/commit/cabd377219e0d664f81f741d6ffde785b1d647d9">版本 cabd377</a>，复查了本文、<a href="/posts/astro-static-assets-404-debugging/">图片排错</a>和<a href="/posts/astro-ci-prelaunch-verification-pipeline/">构建验收</a>。请求时不跟随重定向，取每页 <code>.markdown-content</code> 的文字，合并连续空白后按相同路径比较。</p>
+<table>
+<thead>
+<tr>
+<th>请求的域名</th>
+<th>三篇文章的首次响应</th>
+<th>规范网址指向 GitHub</th>
+<th>与主站正文一致</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>czy13724.github.io</code></td>
+<td>全部 200</td>
+<td>3 篇</td>
+<td>对照组</td>
+</tr>
+<tr>
+<td><code>www.levifree.com</code></td>
+<td>全部 200</td>
+<td>3 篇</td>
+<td>3 篇</td>
+</tr>
+<tr>
+<td><code>czy13724-github-io.vercel.app</code></td>
+<td>全部 200</td>
+<td>3 篇</td>
+<td>3 篇</td>
+</tr>
+</tbody>
+</table>
+<p>只验 canonical，九次检查都会通过。可是旧域名的服务器已经把文章发给了浏览器。想让旧链接打开主站，需要让旧入口返回指向同一路径的永久重定向。<a href="https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls?hl=zh-cn">Google 搜索中心的说明</a>也区分了这两种用途。</p>
+<h2>分两次检查旧链接</h2>
+<p>先挑一篇有层级的文章，加一个便于辨认的查询参数。只测试首页时，就算所有文章都错误地跳到首页，也看不出区别。</p>
+<pre><code>for host in www.levifree.com czy13724-github-io.vercel.app; do
+  url="https://$host/posts/astro-static-assets-404-debugging/?ref=alias"
+  curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' "$url"
+  curl -sSL --max-redirs 4 -o /dev/null -w '%{http_code} %{url_effective}\n' "$url"
+done
+</code></pre>
+<p>第一行检查旧入口，目标是 <code>308</code> 并指向 <code>https://czy13724.github.io/posts/astro-static-assets-404-debugging/?ref=alias</code>。第二行跟到最后，目标是同一地址返回 <code>200</code>。若第一行就是 <code>200</code>，旧入口仍在直接响应。若结尾丢了文章路径或参数，要检查跳转规则怎样拼接目标网址。</p>
+<p>另一个容易误判的入口是裸域名。调整前，<code>levifree.com</code> 已返回 308，但它只跳到了 <code>www.levifree.com</code>。只看第一行的状态码，会漏掉下一跳仍在提供全文的情况。</p>
 <h2>别漏查站点地图和订阅源</h2>
 <p>只对比文章还不够。如果构建时分两次传入不同站点地址，或者代理把响应中的域名全部替换，页面与 XML 文件可能给出不同的地址。下面的脚本可以对构建后的文件做一次独立检查，在项目根目录运行即可。</p>
 <pre><code>python3 - &lt;&lt;'PY'
@@ -92,7 +132,7 @@ PY
 <ol>
 <li>从主站首页进入本文，首页不请求，本文请求一次。</li>
 <li>从本文点进<a href="/posts/adsense-low-value-content-recovery/">内容整改清单</a>，目标文章不请求，旧页面的广告脚本也不应保留。</li>
-<li>在副站直接打开本文，正文照常显示，不请求广告脚本。</li>
+<li>从旧链接进入本文时，先确认地址栏已变成主站。跳转响应没有文章正文，最终页面按主站的规则加载广告。</li>
 </ol>
 <p>测试时要留意浏览器扩展是否拦截了请求。所有权验证用的 <code>meta</code> 标签可以在无广告页面上保留。页面请求行为与原创性是两项独立检查，技术验收通过后，还要依据<a href="https://support.google.com/publisherpolicies/answer/11190248?hl=zh-Hans">复制内容政策</a>核对文章本身。</p>
 <p>关于不同部署方式的取舍，可继续看<a href="/posts/static-site-reverse-proxy-domain-rewrite-guide/">静态博客反向代理与域名替换</a>。</p>
@@ -284,7 +324,7 @@ echo | openssl s_client -servername app.example.com -connect app.example.com:443
     <link href="https://czy13724.github.io/posts/astro-ci-prelaunch-verification-pipeline/" rel="alternate" type="text/html"/>
     <id>https://czy13724.github.io/posts/astro-ci-prelaunch-verification-pipeline/</id>
     <published>2026-11-23T00:00:00.000Z</published>
-    <updated>2026-12-26T00:00:00.000Z</updated>
+    <updated>2027-01-02T00:00:00.000Z</updated>
     <summary>两张已关闭的页面让旧检查报错，一个真正失效的文章链接却能通过。用本站构建目录演示如何分开检查页面、链接、图片与广告入口。</summary>
     <content type="html"><![CDATA[<p>旧版示例会在本站的正常构建上报错。它先把设备页和友链页列进“禁止投放广告”的清单，再要求清单里的文件必须存在。本站恰好关闭了这两页，构建完成后会清理它们的输出目录。</p>
 <p>另一处问题更隐蔽。原脚本只找形如 <code>/2024/08/20/…</code> 的旧链接。如果把文章路径错写成 <code>/posts/non-existent/</code>，正则根本匹配不到。这样一来，主动下线的页面会被报错，读者真正点不开的链接却被放过了。</p>
@@ -362,7 +402,7 @@ JS
 <pre><code>- name: Verify generated pages
   run: node scripts/verify-dist.mjs
 </code></pre>
-<p>静态检查能确认哪几页包含广告加载逻辑，却看不出在另一个域名打开同一份 HTML 时会不会发起请求。测试还要覆盖从一篇文章点击到另一篇的过程。具体方法见<a href="/posts/static-site-technical-seo-crawlability-checklist/">双域名核验记录</a>。</p>
+<p>构建目录里只有一份 HTML，线上却可能有多个域名直接返回这份文件。发布后还要核对旧链接的首个响应、最终地址，以及从一篇文章切换到另一篇时的广告请求。具体方法见<a href="/posts/static-site-technical-seo-crawlability-checklist/">三个入口的检查记录</a>。</p>
 <p>检查范围也有明确边界。图片在磁盘上存在，仍可能在线上返回错误的内容类型。链接目标文件存在，也不能证明片段标识符指向的标题存在。发布前还要用<a href="/posts/astro-local-preview-regression-checklist/">本地预览清单</a>走一遍读者实际使用的路径。</p>
 ]]></content>
     <author>
@@ -375,12 +415,12 @@ JS
     <link href="https://czy13724.github.io/posts/static-site-reverse-proxy-domain-rewrite-guide/" rel="alternate" type="text/html"/>
     <id>https://czy13724.github.io/posts/static-site-reverse-proxy-domain-rewrite-guide/</id>
     <published>2026-11-22T00:00:00.000Z</published>
-    <updated>2026-12-26T00:00:00.000Z</updated>
+    <updated>2027-01-02T00:00:00.000Z</updated>
     <summary>解决静态博客反代换域名的常见痛点：前端根相对路径解耦、Nginx/Workers 回源配置与响应改写，以及彻底消除 301/308 跨域重定向回环。</summary>
     <content type="html"><![CDATA[<h2>复盘背景</h2>
 <p>把静态博客部署在 GitHub Pages 或 Vercel 后，经常会遇到需要通过反向代理替换访问域名的场景：比如源站默认域名在部分地区访问受限，或者希望在另一套主域名下统一接入 CDN 与安全策略。</p>
 <p>先区分两种需求。下文的配置用于<strong>把主站迁移到新域名</strong>，示例中的新主站是 <code>proxy.example.com</code>。如果只是多保留一个访问入口，不要对整个响应做域名替换，否则规范网址和广告脚本里的域名条件都会跟着改变。</p>
-<p>本站属于第二种情况。<code>www.levifree.com</code> 可以直接阅读文章，规范网址和站点地图仍指向 <code>czy13724.github.io</code>。这两种方案的区别可以通过<a href="/posts/static-site-technical-seo-crawlability-checklist/">双域名实测记录</a>核对。</p>
+<p>本站最终选择保留 GitHub Pages 为主站。对于已经停用的域名，目标是让读者打开原来的文章地址后到达主站同一篇文章。继续反代会让两个网址都返回正文，这种情况下更适合用永久重定向。实际的响应对比见<a href="/posts/static-site-technical-seo-crawlability-checklist/">三个入口的检查记录</a>。</p>
 <p>这篇复盘把前端解耦与反代层的两种成熟落地方案（Nginx 与 Cloudflare Workers）整理成可直接复现的 SOP。</p>
 <h2>前置条件与输入参数</h2>
 <ul>
@@ -2888,8 +2928,8 @@ curl -I https://example.com/assets/app.abc123.css
     <link href="https://czy13724.github.io/posts/adsense-low-value-content-recovery/" rel="alternate" type="text/html"/>
     <id>https://czy13724.github.io/posts/adsense-low-value-content-recovery/</id>
     <published>2025-03-09T00:00:00.000Z</published>
-    <updated>2026-12-26T00:00:00.000Z</updated>
-    <summary>从 Levi Blog 的一次复制内容提示出发，记录怎样区分所有权、文章质量和双域名问题，以及哪些检查有证据支持。</summary>
+    <updated>2027-01-02T00:00:00.000Z</updated>
+    <summary>从 Levi Blog 的复制内容提示出发，记录怎样核对文章、复现失败样例，以及发现仍在返回全文的旧域名。</summary>
     <content type="html"><![CDATA[<p>这篇文章原先把“至少 20 篇”“每篇 1200 到 2000 字”和“每周更新两篇”列进了复审清单。按这套办法，本站有 47 篇文章，第一项早已达标。可它回答不了最重要的问题：读者看完其中一篇，究竟多学到了什么？</p>
 <p>这次后台显示站点所有权已通过，政策提示是 <strong>Google-served ads on screens with replicated content</strong>。截图没有列出具体网址。下面记录排查方法和发现的问题，尚无通过复审的结论。标题里的 30 天是整理旧文可以采用的一种时间安排，和 Google 审核时长无关。</p>
 <h2>第 1 到 3 天，照着提示确定检查范围</h2>
@@ -2933,7 +2973,8 @@ curl -I https://example.com/assets/app.abc123.css
 <li><strong>日记和随笔</strong>。保留作者自己的观察，无需套用技术教程的验收表。</li>
 </ul>
 <h2>第 16 到 25 天，检查读者实际打开的版本</h2>
-<p>本站有两个可访问的域名。以前页面用了相对的规范链接，同一段标记在两个域名上解析出了不同的主地址。现在的设计是保留两个访问入口，统一声明 GitHub Pages 为主地址。对照方法写在<a href="/posts/static-site-technical-seo-crawlability-checklist/">双域名核验记录</a>里。</p>
+<p>第一次把规范网址统一到 GitHub Pages 后，复审仍收到相同的复制内容提示。第二次检查时，从发布记录里找到了 Vercel 的项目默认域名。它和已经停止使用的自定义域名一样，仍能直接读到三篇抽查文章。对照过程和旧链接的验收方法写在<a href="/posts/static-site-technical-seo-crawlability-checklist/">三个入口的检查记录</a>里。</p>
+<p>这次能确认的是同一篇文章被多个地址完整提供。审核通知没有给出具体页面，不能据此断定拒绝原因。对旧地址做跳转解决的是重复发布问题，文章本身还要有独立的分析和可验证的结果。</p>
 <p>广告范围也要逐页核对。检查首页、普通文章和允许加载广告的文章，再从允许页点到普通文章。只看首屏源码容易漏掉无刷新导航留下的脚本。</p>
 <h2>第 26 到 30 天，决定是否申请复审</h2>
 <p>提交前打开已经发布的版本，抽查最依赖外部材料的文章，比较原始资料和正文。删去转述的部分以后，读者还能拿走一份可运行的示例、一个可以验证的判断，或者一段有依据的评论吗？如果答案仍然含糊，这篇文章还需要编辑。</p>
