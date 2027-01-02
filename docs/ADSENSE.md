@@ -2,7 +2,7 @@
 
 ## 哪些页面会请求广告
 
-两个域名共用一份静态页面。只有访问来源为 `https://czy13724.github.io` 且文章路径在 [adPaths 清单](../src/config/siteConfig.ts) 中时，浏览器才加载自动广告。副站、预览环境、其他文章和功能页不请求广告。跨文章进入或离开清单内的页面时，浏览器重新加载文档，防止广告脚本随 Swup 保留。
+只有页面位于 `https://czy13724.github.io` 且文章路径在 [adPaths 清单](../src/config/siteConfig.ts) 中时，浏览器才加载自动广告。旧入口的跳转响应不提供正文。浏览器抵达主站后按目标页面判断广告资格。预览环境、其他文章和功能页不请求广告。跨文章进入或离开清单内的页面时，浏览器重新加载文档，防止广告脚本随 Swup 保留。
 
 保留原有的 `google-adsense-account` 元标记和 [ads.txt](../public/ads.txt)。这两项用于验证和发布商声明，不能证明广告已获批准。广告清单是本站的编辑决定。Google 会[审核整个网站](https://support.google.com/adsense/answer/7584263?hl=zh-Hans)，所有公开内容仍需满足[复制内容政策](https://support.google.com/publisherpolicies/answer/11190248?hl=zh-Hans)。
 
@@ -30,9 +30,15 @@ AMH、Git 同步和飞书教程原有的 10 张截图已退出发布目录。需
 
 图片 404 教程现在用 `public/img/header_ic.jpg` 验证错误路径。构建后执行文中检查，再按文中说明只修改内存中的一个引用。正常检查应成功，反例应退出 1 并标出缺图页面。Python 批量改名教程另附临时目录自测。内容核验和广告资格分别判断，本轮未提交 AdSense 复审。
 
+## 2027-01-02 复审后检查
+
+上次复审仍收到复制内容提示，通知没有给出具体违规页面。版本 `cabd377` 在 GitHub Pages、自定义域名和 Vercel 项目默认域名上分别提供了相同的三篇广告候选文章。九个请求均直接返回 200，正文按路径比较相同，规范网址全部指向主站。规范标签解决了网址声明，仍然有多个主机在发布相同内容。
+
+将两个旧入口改为 [Vercel 永久跳转](DEPLOYMENT.md#发布后检查旧链接)，不改变主站文章地址、广告清单或验证资料。此举解决了实测的重复入口，无法确认 Google 的具体拒审原因。复审前仍应核对引用许可和文章独立价值，参见 [Google 的站点质量建议](https://adsense.googleblog.com/2012/04/tips-for-creating-high-quality-sites.html)。
+
 ## 验收与维护
 
 1. 在项目根目录运行 `pnpm run verify`。已有构建时可直接运行 `node scripts/verify-dist.mjs`。本轮使用 Node.js 26 和 pnpm 11.5.3。脚本检查博客 HTML、主站规范网址、验证标记、广告入口、正文跨文章链接和站内图片。
-2. 发布后在两个域名分别打开 `/posts/static-site-technical-seo-crawlability-checklist/`。两边的规范网址都应指向主站同一路径。查看浏览器网络面板，主站应请求一次 `adsbygoogle.js`，副站应为零。检查时排除浏览器扩展拦截的影响，无需点击广告。
-3. 从上文点进内容整改清单，再进入图片排错文章。主站从有广告到无广告再到有广告，副站全程无广告。核对首页、归档、404、隐私页无广告，主站 `/ads.txt` 仍正常返回。
+2. 发布后按照部署说明检查两个旧入口。再从旧入口打开 `/posts/static-site-technical-seo-crawlability-checklist/`，确认地址栏和规范网址均指向主站同一路径。用网络面板检查最终文章页应请求一次 `adsbygoogle.js`，无需点击广告。
+3. 从上文点进内容整改清单，再进入图片排错文章。主站从有广告到无广告再到有广告。核对首页、归档、404、隐私页无广告，主站 `/ads.txt` 仍正常返回。
 4. 新文默认无广告。确认来源、素材使用权限和正文提供的实际价值后，才将带首尾斜杠的完整路径加入 `adPaths` 并重新验收。移出清单即可停止该页加载广告，不影响文章访问。

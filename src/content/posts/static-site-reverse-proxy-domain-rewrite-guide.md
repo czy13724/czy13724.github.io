@@ -1,7 +1,7 @@
 ---
 title: "静态博客反向代理与域名替换实战：Nginx 与 Cloudflare Workers 零重定向回环方案"
 published: 2026-11-22
-updated: 2026-12-26
+updated: 2027-01-02
 description: "解决静态博客反代换域名的常见痛点：前端根相对路径解耦、Nginx/Workers 回源配置与响应改写，以及彻底消除 301/308 跨域重定向回环。"
 tags: ["Nginx", "Cloudflare Workers", "反向代理", "域名架构"]
 category: "Nginx"
@@ -13,7 +13,7 @@ category: "Nginx"
 
 先区分两种需求。下文的配置用于**把主站迁移到新域名**，示例中的新主站是 `proxy.example.com`。如果只是多保留一个访问入口，不要对整个响应做域名替换，否则规范网址和广告脚本里的域名条件都会跟着改变。
 
-本站属于第二种情况。`www.levifree.com` 可以直接阅读文章，规范网址和站点地图仍指向 `czy13724.github.io`。这两种方案的区别可以通过[双域名实测记录](/posts/static-site-technical-seo-crawlability-checklist/)核对。
+本站最终选择保留 GitHub Pages 为主站。对于已经停用的域名，目标是让读者打开原来的文章地址后到达主站同一篇文章。继续反代会让两个网址都返回正文，这种情况下更适合用永久重定向。实际的响应对比见[三个入口的检查记录](/posts/static-site-technical-seo-crawlability-checklist/)。
 
 这篇复盘把前端解耦与反代层的两种成熟落地方案（Nginx 与 Cloudflare Workers）整理成可直接复现的 SOP。
 

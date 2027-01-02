@@ -1,7 +1,7 @@
 ---
 title: "Astro 静态站上线前自动化验收与 CI 流水线：拦截死链、构建回归与合规漏洞"
 published: 2026-11-23
-updated: 2026-12-26
+updated: 2027-01-02
 description: "两张已关闭的页面让旧检查报错，一个真正失效的文章链接却能通过。用本站构建目录演示如何分开检查页面、链接、图片与广告入口。"
 tags: ["Astro", "CI/CD", "自动化验收", "静态网站"]
 category: "Astro"
@@ -77,6 +77,6 @@ node scripts/verify-dist.mjs
   run: node scripts/verify-dist.mjs
 ```
 
-静态检查能确认哪几页包含广告加载逻辑，却看不出在另一个域名打开同一份 HTML 时会不会发起请求。测试还要覆盖从一篇文章点击到另一篇的过程。具体方法见[双域名核验记录](/posts/static-site-technical-seo-crawlability-checklist/)。
+构建目录里只有一份 HTML，线上却可能有多个域名直接返回这份文件。发布后还要核对旧链接的首个响应、最终地址，以及从一篇文章切换到另一篇时的广告请求。具体方法见[三个入口的检查记录](/posts/static-site-technical-seo-crawlability-checklist/)。
 
 检查范围也有明确边界。图片在磁盘上存在，仍可能在线上返回错误的内容类型。链接目标文件存在，也不能证明片段标识符指向的标题存在。发布前还要用[本地预览清单](/posts/astro-local-preview-regression-checklist/)走一遍读者实际使用的路径。

@@ -4,6 +4,19 @@
 	"installCommand": "pnpm install",
 	"framework": "astro",
 	"ignoreCommand": "if [ \"$VERCEL_GIT_COMMIT_REF\" = \"gh-pages\" ]; then exit 0; else exit 1; fi",
+	"redirects": [
+		{
+			"source": "/:path((?!api(?:/|$)).*)",
+			"has": [
+				{
+					"type": "host",
+					"value": { "inc": ["www.levifree.com", "czy13724-github-io.vercel.app"] }
+				}
+			],
+			"destination": "https://czy13724.github.io/:path*",
+			"permanent": true
+		}
+	],
 	"headers": [
 		{
 			"source": "/(.*)",

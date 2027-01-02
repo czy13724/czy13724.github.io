@@ -13,7 +13,7 @@ export const adPaths = [
 export const siteConfig: SiteConfig = {
 	title: "Levi Blog",
 	subtitle: "你若盛开，清风自来",
-	siteURL: "https://czy13724.github.io/", // 两个访问域名共用同一个规范网址
+	siteURL: "https://czy13724.github.io/", // 博客正文的唯一发布地址
 	siteStartDate: "2023-05-01", // 站点开始运行日期，用于站点统计组件计算运行天数
 
 	lang: SITE_LANG,
